@@ -6,3 +6,4 @@ local.properties
 *.keystore
 .env
 previous-vehicles.json
+/고종한 계획서.md
