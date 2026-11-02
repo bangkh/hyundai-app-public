@@ -1,0 +1,1 @@
+{"name":"firstdrive-pleos","private":true,"version":"0.1.0","scripts":{"test":"node --test tests/*.test.cjs","preview":"python3 -m http.server 8080 --directory app/src/main/assets/ui"}}
