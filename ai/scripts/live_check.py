@@ -48,7 +48,7 @@ async def turn(client: httpx.AsyncClient, **body: object) -> None:
 async def main() -> None:
     async with httpx.AsyncClient(base_url=BASE, timeout=30) as client:
         print("health", (await client.get("/health")).json())
-        vehicle = {"gear": "P", "passengerPresent": False, "destinationLabel": "집"}
+        vehicle = {"passengerSeated": False, "speedKmh": 0.0, "gear": "PARK", "turnSignalOn": False, "source": "pleos"}
         start = await client.post("/trip/start", json={"tripId": TRIP_ID, "vehicle": vehicle}, headers=HEADERS)
         print("trip/start", start.status_code, start.json())
         await asyncio.sleep(4)  # 먼저 걸 말을 준비할 시간
@@ -56,21 +56,21 @@ async def main() -> None:
             client,
             type="proactive",
             canSpeak=True,
-            vehicle={"speedKph": 70, "gear": "D", "drivingMinutes": 12, "navigating": True},
+            vehicle={"speedKmh": 70.0, "gear": "DRIVE", "drivingMinutes": 12, "navigating": True},
         )
         await turn(
             client,
             type="reply",
             canSpeak=True,
             driverSaid="응 오늘 회의가 길어서 좀 피곤하네",
-            vehicle={"speedKph": 72, "gear": "D", "drivingMinutes": 13},
+            vehicle={"speedKmh": 72.0, "gear": "DRIVE", "drivingMinutes": 13},
         )
         await turn(
             client,
             type="reply",
             canSpeak=True,
             driverSaid="주말에는 집에서 푹 쉬려고",
-            vehicle={"speedKph": 68, "gear": "D", "drivingMinutes": 14},
+            vehicle={"speedKmh": 68.0, "gear": "DRIVE", "drivingMinutes": 14},
         )
         await turn(client, type="proactive", canSpeak=False)
         plain = await client.post(

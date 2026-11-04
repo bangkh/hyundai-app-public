@@ -49,7 +49,7 @@
 {
   "tripId": "3f6c2a9e-8b1d-4c57-9e0a-1d2b3c4d5e6f",
   "driverId": "driver_a",
-  "vehicle": { "gear": "P", "passengerPresent": false, "destinationLabel": "집" }
+  "vehicle": { "passengerSeated": false, "speedKmh": 0.0, "gear": "PARK", "turnSignalOn": false, "source": "pleos" }
 }
 ```
 
@@ -79,7 +79,7 @@
   "type": "reply",
   "driverSaid": "응 오늘 회의가 길어서 좀 피곤하네",
   "canSpeak": true,
-  "vehicle": { "speedKph": 72, "gear": "D", "drivingMinutes": 13 }
+  "vehicle": { "passengerSeated": false, "speedKmh": 72.0, "gear": "DRIVE", "turnSignalOn": false, "source": "pleos" }
 }
 ```
 
@@ -183,18 +183,32 @@ Android에서는 `com.squareup.okhttp3:okhttp-sse` 라이브러리로 받을 수
 
 ## 차량 상태 `vehicle`
 
+A의 `VehicleState`([차량 이벤트](vehicle-events.md), `a/vehicle-events` 브랜치)를 JSON으로 바꿔 그대로 보낸다.
+
+```json
+{ "passengerSeated": false, "passengerDoorOpen": false, "speedKmh": 62.0, "gear": "DRIVE", "turnSignalOn": false, "source": "pleos" }
+```
+
 | 필드 | 형식 | 뜻 |
 |---|---|---|
-| `speedKph` | 숫자, 0~300 | 속도(km/h) |
-| `gear` | `P` / `R` / `N` / `D` | 기어 |
-| `passengerPresent` | boolean | 운전자 말고 탄 사람이 있는지 |
+| `passengerSeated` | boolean / null | 조수석에 사람이 앉아 있는지 |
+| `passengerDoorOpen` | boolean / null | 조수석 문이 열려 있는지 |
+| `speedKmh` | 숫자 0~300 / null | 속도(km/h) |
+| `gear` | `PARK` / `REVERSE` / `NEUTRAL` / `DRIVE` / `UNKNOWN` | 기어 |
+| `turnSignalOn` | boolean / null | 방향지시등이 켜져 있는지 |
+| `source` | `pleos` / `mock` | 실제 차량인지 Mock인지 |
+
+A의 `VehicleState`에는 아직 없지만, 앱이 채워 보낼 수 있는 필드:
+
+| 필드 | 형식 | 뜻 |
+|---|---|---|
 | `drivingMinutes` | 정수, 0~1440 | 운행을 시작한 뒤 지난 시간(분) |
-| `navigating` | boolean | 길 안내 중인지 |
+| `navigating` | boolean | 길 안내 중인지. NaviHelper 연동 후 |
 | `destinationLabel` | 문자열, 20자 이하 | "집", "회사" 같은 목적지 이름. 주소는 보내지 않는다 |
 
-- 모두 선택이다. 읽을 수 없는 값은 빼고 보낸다.
+- 모두 선택이다. `null`과 `UNKNOWN`은 "모름"으로 보고 LLM에 넘기지 않는다.
 - 서버는 이 값을 대화 소재로만 쓴다. 예를 들어 두 시간째 운전 중이면 쉬어 가자고 권한다. 말해도 되는지는 `canSpeak`로만 정한다.
-- 목록에 없는 필드는 400으로 거절한다. 오타를 빨리 찾기 위해서다. 필드를 늘리려면 B에게 말해 주세요.
+- 목록에 없는 필드는 400으로 거절한다. 오타를 빨리 찾기 위해서다. 필드를 늘리려면 A·B가 같이 정한다.
 
 ## 직접 시험하기
 
@@ -218,7 +232,7 @@ curl -X POST localhost:8000/trip/end -H 'Content-Type: application/json' \
 ## 회의에서 정할 것
 
 1. **정책 엔진의 위치:** 이 초안은 앱(Kotlin)이 `canSpeak`를 계산해서 보낸다고 가정했다. 정책 엔진을 서버(Python)에 두기로 하면 `canSpeak`는 빠지고 `vehicle`을 더 자세히 받는다.
-2. **`vehicle` 필드(A):** Pleos SDK에서 실제로 읽을 수 있는 값으로 확정한다.
+2. **`vehicle` 필드(A):** A의 `VehicleState`에 맞췄다. `drivingMinutes`, `navigating`, `destinationLabel`을 누가 채울지 정한다.
 3. **`proactive`를 부르는 조건(D):** 예: 직진 순항이 1분 이상 이어지고 길 안내 음성이 없을 때.
 4. **`driverId`:** 무엇으로 만들지. 예: 차량 프로필 ID, 앱 설치 ID.
 5. **도구 동작:** 휴게소 경유지 추가처럼 앱이 실행할 동작을 `end`에 어떻게 담을지. 도구 목록을 정한 뒤 추가한다. 예: `"tool": { "name": "add_rest_stop" }`

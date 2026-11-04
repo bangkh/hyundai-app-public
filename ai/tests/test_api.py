@@ -105,7 +105,13 @@ async def test_llm_config_error_is_503():
 async def test_trip_start_prepares_first_line():
     client, sessions = make()
     async with client:
-        started = await client.post("/trip/start", json={"tripId": "trip-1", "vehicle": {"gear": "P", "passengerPresent": False}})
+        started = await client.post(
+            "/trip/start",
+            json={
+                "tripId": "trip-1",
+                "vehicle": {"passengerSeated": False, "speedKmh": 0.0, "gear": "PARK", "turnSignalOn": False, "source": "mock"},
+            },
+        )
         assert started.json() == {"ok": True, "tripId": "trip-1"}
         await sessions.get_or_create("trip-1", T0).preparation
         events = read_sse(

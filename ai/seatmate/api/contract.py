@@ -16,9 +16,16 @@ T = TypeVar("T")
 _ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 MAX_DRIVER_SAID_LENGTH = 300
 MAX_DESTINATION_LABEL_LENGTH = 20
-GEARS = ("P", "R", "N", "D")
+# 차량 상태 필드는 A의 VehicleState(app/.../vehicle/VehicleEvents.kt, docs/vehicle-events.md)와 같은 이름을 쓴다.
+GEARS = ("PARK", "REVERSE", "NEUTRAL", "DRIVE", "UNKNOWN")
+VEHICLE_SOURCES = ("pleos", "mock")
 TURN_TYPES = ("reply", "proactive")
-VEHICLE_KEYS = ("speedKph", "gear", "passengerPresent", "drivingMinutes", "navigating", "destinationLabel")
+# A가 보내는 필드
+A_VEHICLE_KEYS = ("passengerSeated", "passengerDoorOpen", "speedKmh", "gear", "turnSignalOn", "source")
+# 앱이 따로 채울 수 있는 필드(A의 VehicleState에는 아직 없음)
+EXTRA_VEHICLE_KEYS = ("drivingMinutes", "navigating", "destinationLabel")
+VEHICLE_KEYS = A_VEHICLE_KEYS + EXTRA_VEHICLE_KEYS
+_VEHICLE_BOOLEANS = ("passengerSeated", "passengerDoorOpen", "turnSignalOn", "navigating")
 
 
 @dataclass(frozen=True)
@@ -71,7 +78,10 @@ def _check_id(value: Any, name: str) -> str | None:
 
 
 def parse_vehicle(value: Any) -> Parsed[dict[str, Any] | None]:
-    """차량 상태. 모두 선택 항목이다. LLM에는 대화 소재로만 넘긴다. 말해도 되는지는 canSpeak가 정한다."""
+    """차량 상태. 모두 선택 항목이고 null은 "모름"이다. LLM에는 대화 소재로만 넘긴다.
+
+    말해도 되는지는 canSpeak가 정한다. 모르는 값(null, UNKNOWN)과 출처(source)는 LLM에 넘기지 않는다.
+    """
     if value is None:
         return Parsed(value=None)
     if not is_plain_object(value):
@@ -80,40 +90,36 @@ def parse_vehicle(value: Any) -> Parsed[dict[str, Any] | None]:
     if key_error:
         return _fail(key_error)
 
-    speed = value.get("speedKph")
+    for name in _VEHICLE_BOOLEANS:
+        if value.get(name) is not None and not isinstance(value[name], bool):
+            return _fail(f"vehicle.{name}는 true/false/null이어야 합니다")
+    speed = value.get("speedKmh")
     if speed is not None and not (is_number(speed) and 0 <= speed <= 300):
-        return _fail("vehicle.speedKph는 0~300 사이 숫자여야 합니다")
+        return _fail("vehicle.speedKmh는 0~300 사이 숫자여야 합니다")
     gear = value.get("gear")
     if gear is not None and not is_one_of(gear, GEARS):
         return _fail(f"vehicle.gear는 {', '.join(GEARS)} 중 하나여야 합니다")
-    passenger = value.get("passengerPresent")
-    if passenger is not None and not isinstance(passenger, bool):
-        return _fail("vehicle.passengerPresent는 true/false여야 합니다")
+    source = value.get("source")
+    if source is not None and not is_one_of(source, VEHICLE_SOURCES):
+        return _fail(f"vehicle.source는 {', '.join(VEHICLE_SOURCES)} 중 하나여야 합니다")
     minutes = value.get("drivingMinutes")
     if minutes is not None and not is_integer_in_range(minutes, 0, 24 * 60):
         return _fail("vehicle.drivingMinutes는 0~1440 사이 정수여야 합니다")
-    navigating = value.get("navigating")
-    if navigating is not None and not isinstance(navigating, bool):
-        return _fail("vehicle.navigating은 true/false여야 합니다")
     destination = value.get("destinationLabel")
     if destination is not None and not is_usable_text(destination, max_length=MAX_DESTINATION_LABEL_LENGTH):
         return _fail(f"vehicle.destinationLabel은 {MAX_DESTINATION_LABEL_LENGTH}자 이하 한 줄 문자열이어야 합니다")
 
-    # 검사한 필드만 새 dict로 옮긴다. LLM에는 이 dict만 넘어간다.
-    vehicle: dict[str, Any] = {}
+    # 검사한 필드 중 아는 값만 새 dict로 옮긴다. LLM에는 이 dict만 넘어간다.
+    vehicle: dict[str, Any] = {name: value[name] for name in _VEHICLE_BOOLEANS if value.get(name) is not None}
     if speed is not None:
-        vehicle["speedKph"] = round(speed)
-    if gear is not None:
+        vehicle["speedKmh"] = round(speed)
+    if gear is not None and gear != "UNKNOWN":
         vehicle["gear"] = gear
-    if passenger is not None:
-        vehicle["passengerPresent"] = passenger
     if minutes is not None:
         vehicle["drivingMinutes"] = minutes
-    if navigating is not None:
-        vehicle["navigating"] = navigating
     if destination is not None:
         vehicle["destinationLabel"] = destination.strip()
-    return Parsed(value=vehicle)
+    return Parsed(value=vehicle or None)
 
 
 def parse_trip_start(body: Any) -> Parsed[TripStartRequest]:
