@@ -34,6 +34,15 @@ Pleos Connect는 Android Automotive OS(AAOS) 기반이다. 앱은 Android 프로
 4. 속도 권한은 adb로 줄 수 있다.
    `adb shell pm grant --user current <패키지명> android.car.permission.CAR_SPEED`
 
+**Android Studio 없이 명령줄로 설치하기** (2026-11-04 Windows에서 확인)
+
+1. [command-line tools](https://developer.android.com/studio#command-tools)를 `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`에 푼다.
+2. `sdkmanager --licenses` 후 `sdkmanager platform-tools emulator platforms/android-36 build-tools/35.0.0`. 새 버전은 패키지 이름을 `;` 대신 `/`로 쓴다.
+3. 위 XML에 적힌 `crp_car_emulator.zip`(4.1GB, SHA-1 `b4f858d5bcc6c71506d7edfc872bcb9e5a11acaa`)을 받아 `Sdk\system-images\android-34\pleos_car_emulator\x86_64`에 푼다(압축 해제 후 약 18GB).
+4. `avdmanager create avd -n Pleos -k "system-images;android-34;android-automotive;x86_64" -d Pleos_Connect_v2_0`. 패키지 ID는 이미지의 `source.properties` 기준이라 폴더 이름과 다르다.
+5. `~\.android\avd\Pleos.avd\config.ini`에서 `hw.ramSize=4096`, `hw.gpu.enabled=yes`, `hw.gpu.mode=host`로 바꾼다.
+6. `emulator -avd Pleos -no-snapshot`으로 콜드 부팅한다.
+
 이전에 이어달림 앱으로 공식 이미지 2.1.0에서 설치·실행, 차량 연결, P단·정차 신호 수신까지 확인했다.
 
 ## AAOS 연동 주의

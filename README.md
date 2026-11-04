@@ -56,9 +56,9 @@
 | 차량 앱 | Kotlin + Jetpack Compose |
 | 차량 연동 | Pleos Vehicle SDK |
 | 음성 입출력 | Pleos SpeechToText · TextToSpeech SDK |
-| 백엔드 | Next.js + TypeScript |
+| AI 서버 | Python + FastAPI (`ai/`) |
 | LLM | OpenAI 등 외부 API |
-| 에이전트 | TypeScript로 직접 작성한 상태 머신 + Tool Calling |
+| 에이전트 | Python으로 직접 작성한 상태 머신 + Tool Calling |
 | 데이터 저장 | 로컬 우선, 필요하면 Supabase |
 | 테스트 | Pleos Emulator + Virtual Console + Mock Events |
 
@@ -72,13 +72,40 @@
 | 역할 | 기술 | 맡는 일 | D3(11/6)까지 산출물 |
 |---|---|---|---|
 | **A** 차량 SDK / Android 시스템 | Kotlin, Pleos SDK, Android Automotive | 착석(Seat Occupancy), 문, 속도·기어 등 차량 데이터를 읽어 표준 이벤트로 변환 | 에뮬레이터에서 탑승자를 추가하면 `PASSENGER_BOARDED` 이벤트 발생. 차량 API 실패에 대비한 Mock Provider |
-| **B** LLM / 에이전트 백엔드 | TypeScript, Next.js API Routes, LLM API | 대화 생성, 사용자 취향 저장, 에이전트 행동 결정, LLM 도구 호출. 차량 상황과 대화 맥락을 LLM에 전달하고 구조화된 응답을 돌려주는 서버 | 차량 상태 JSON을 보내면 `speak` / `silent` / `ask_permission` 중 하나를 반환하는 API. 사용자 응답을 반영한 2~3턴 대화 |
+| **B** LLM / 에이전트 백엔드 | Python, FastAPI, LLM API | 대화 생성, 사용자 취향 저장, 에이전트 행동 결정, LLM 도구 호출. 차량 상황과 대화 맥락을 LLM에 전달하고 구조화된 응답을 돌려주는 서버 | 차량 상태 JSON을 보내면 `speak` / `silent` / `ask_permission` 중 하나를 반환하는 API. 사용자 응답을 반영한 2~3턴 대화 |
 | **C** 차량 UI / 음성 인터페이스 | Kotlin, Jetpack Compose, STT/TTS SDK | 운전자에게 보이는 화면과 음성 상호작용 | 에뮬레이터에서 실행되는 차량용 UI, 음성 출력, 버튼이나 명시적인 음성 입력으로 시작하는 대화 |
 | **D** 에이전트 오케스트레이션 / 통합 / 시연 | 상태 머신, 이벤트 정책, 테스트, DevOps | A·B·C 연결. 말해도 되는 상황을 정하는 이벤트 정책 엔진, Mock 시나리오, 통합 테스트. D7(11/10) 이후 데모 영상과 기획서 주도 | 이벤트 정책 엔진, 시나리오 테스트 하네스, 첫 통합 테스트 |
 
 ## 실행 방법
 
-개발 중이다. 앱과 백엔드가 준비되면 빌드·실행 방법, 테스트 환경, 필요한 설정을 여기에 적는다.
+```
+app/   Kotlin 차량 앱 (Jetpack Compose, Pleos Vehicle·NaviHelper SDK)
+ai/    Python AI 서버 (FastAPI). 차량 상태 JSON → speak / silent / ask_permission
+```
+
+준비물: JDK 17, Android SDK(platform 36, build-tools 35), Python 3.11 이상. SDK 경로는 `local.properties`의 `sdk.dir`에 적는다(커밋하지 않는다). 처음 설치하는 방법은 [Pleos 개발 참고 → 에뮬레이터](docs/pleos-notes.md#에뮬레이터)에 있다.
+
+**차량 앱**
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+adb shell pm grant --user current kr.seatmate.app android.car.permission.CAR_SPEED
+adb shell am start --user current -n kr.seatmate.app/.MainActivity
+```
+
+Virtual Console: `adb forward tcp:8088 tcp:8088`을 실행한 뒤 브라우저에서 `http://127.0.0.1:8088/`을 연다.
+
+**AI 서버**
+
+```powershell
+cd ai
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\uvicorn main:app --reload
+```
+
+`GET /health`, `POST /decide`. 지금 `/decide`는 항상 `silent`를 돌려주는 자리표시자다.
 
 공모전 제출 규격: release APK를 `apk/팀명_앱이름_release.apk`로 넣는다. 용량이 크면 GitHub Releases에 올리고 링크를 적는다.
 
