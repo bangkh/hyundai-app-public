@@ -240,7 +240,7 @@ curl -X POST localhost:8000/trip/end -H 'Content-Type: application/json' \
 
 ## 회의에서 정할 것
 
-1. **정책 엔진의 위치:** 이 초안은 앱(Kotlin)이 `canSpeak`를 계산해서 보낸다고 가정했다. 정책 엔진을 서버(Python)에 두기로 하면 `canSpeak`는 빠지고 `vehicle`을 더 자세히 받는다.
+1. **정책 엔진의 위치(B 결정, D 확인 필요):** 정책 엔진은 앱(Kotlin) 안에 두고, 서버에는 판단 결과만 `canSpeak`로 보낸다. 안전 판단은 네트워크를 거치지 않고 바로 해야 하고, 말하기 직전 재확인도 어차피 앱이 해야 하며, A의 이벤트가 이미 앱 안에 있기 때문이다.
 2. **`vehicle` 필드(A):** A의 `VehicleState`(경고등·길 안내·목적지·지역 포함)에 맞췄다. `drivingMinutes`를 누가 채울지 정한다.
 3. **`proactive`를 부르는 조건(D):** 예: 직진 순항이 1분 이상 이어지고 길 안내 음성이 없을 때.
 4. **`driverId`:** 무엇으로 만들지. 예: 차량 프로필 ID, 앱 설치 ID.
