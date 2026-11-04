@@ -1,13 +1,22 @@
 package kr.seatmate.app.vehicle
 
+import ai.pleos.playground.navi.data.CurrentLocationInfo
+import ai.pleos.playground.navi.data.DestinationInfo
+import ai.pleos.playground.navi.data.TBTInfo
+import ai.pleos.playground.navi.helper.NaviHelper
+import ai.pleos.playground.navi.helper.listener.NaviHelperEventListener
 import ai.pleos.playground.vehicle.Vehicle
 import ai.pleos.playground.vehicle.api.model.area.DoorArea
 import ai.pleos.playground.vehicle.api.model.area.SeatArea
 import ai.pleos.playground.vehicle.constant.area.DoorValue
 import ai.pleos.playground.vehicle.constant.area.SeatValue
 import ai.pleos.playground.vehicle.constant.area.TurnSignalValue
+import ai.pleos.playground.vehicle.api.model.telltale.Telltales
+import ai.pleos.playground.vehicle.constant.telltale.TelltaleState
+import ai.pleos.playground.vehicle.constant.telltale.TelltaleType
 import ai.pleos.playground.vehicle.listener.DoorPositionListener
 import ai.pleos.playground.vehicle.listener.SeatOccupancyListener
+import ai.pleos.playground.vehicle.listener.TelltaleInfoListener
 import ai.pleos.playground.vehicle.listener.TurnSignalStateListener
 import android.car.Car
 import android.car.VehiclePropertyIds
@@ -18,8 +27,9 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * Real vehicle: Pleos Vehicle SDK for passenger seat, passenger door and turn signal;
- * AAOS CarPropertyManager for speed and gear (speed is not in the Pleos SDK).
+ * Real vehicle: Pleos Vehicle SDK for passenger seat, passenger door, turn signal and warning lamps;
+ * AAOS CarPropertyManager for speed and gear (speed is not in the Pleos SDK);
+ * NaviHelper for next turn, remaining time, destination and current address.
  * Every signal is capability-checked first; unsupported or failed signals stay `null`.
  */
 class PleosVehicleSource(context: Context) : VehicleSource {
@@ -27,6 +37,7 @@ class PleosVehicleSource(context: Context) : VehicleSource {
     private val main = Handler(Looper.getMainLooper())
     private var vehicle: Vehicle? = null
     private var car: Car? = null
+    private var navi: NaviHelper? = null
     private var state = VehicleState(source = "pleos")
     private var onState: ((VehicleState) -> Unit)? = null
     private var onStatus: (String) -> Unit = {}
@@ -57,6 +68,32 @@ class PleosVehicleSource(context: Context) : VehicleSource {
         override fun onTurnSignalStateUpdated(value: TurnSignalValue?) = set { copy(turnSignalOn = value?.let { it != TurnSignalValue.OFF }) }
         override fun onFailed(e: Exception) { set { copy(turnSignalOn = null) }; status("방향지시등 수신 실패: ${e.message}") }
     }
+    private val telltaleListener = object : TelltaleInfoListener {
+        override fun onTelltaleInfoUpdated(telltales: Telltales?) = set { copy(warningActive = telltales?.let(::warningActive)) }
+        override fun onFailed(e: Exception) { set { copy(warningActive = null) }; status("경고등 수신 실패: ${e.message}") }
+    }
+    private val naviListener = object : NaviHelperEventListener {
+        override fun onCurrentLocationInfo(info: CurrentLocationInfo) = set {
+            val r = region(info.address) ?: region
+            if (info.routeId.isBlank()) noRoute().copy(region = r) else copy(region = r)
+        }
+        override fun onDestinationInfo(info: DestinationInfo) = set {
+            if (info.remainTime <= 0 || info.name.isBlank()) this else copy(destination = info.name, remainingMin = (info.remainTime + 59) / 60)
+        }
+        // TBT distance is metres from the current position to each instruction; the first is the next one.
+        override fun onTBTInfo(tbtInfo: List<TBTInfo>) = set { copy(nextTurnMeters = tbtInfo.firstOrNull()?.distance?.takeIf { it.isFinite() && it >= 0 }) }
+        override fun onRouteEnded() = set { noRoute() }
+        override fun onRouteCancelled() = set { noRoute() }
+    }
+    private val naviPoll = object : Runnable {
+        override fun run() {
+            runCatching { navi?.run { getCurrentLocationInfo(); getDestinationInfo(); getTBTInfo() } }
+            main.postDelayed(this, NAVI_POLL_MS)
+        }
+    }
+
+    private fun VehicleState.noRoute() = copy(nextTurnMeters = null, remainingMin = null, destination = null)
+
     private val propertyCallback = object : CarPropertyManager.CarPropertyEventCallback {
         override fun onChangeEvent(value: CarPropertyValue<*>) {
             if (value.status != CarPropertyValue.STATUS_AVAILABLE) return
@@ -78,6 +115,7 @@ class PleosVehicleSource(context: Context) : VehicleSource {
         onState(state)
         startPleos()
         startAaos()
+        startNavi()
     }
 
     private fun startPleos() {
@@ -112,6 +150,29 @@ class PleosVehicleSource(context: Context) : VehicleSource {
             status("방향지시등 지원: $config")
             v.getTurnSignal().registerTurnSignalState(turnListener)
         }, failed("방향지시등"))
+
+        v.getSafety().checkTelltalesCapabilities({ config ->
+            status("경고등 지원: $config")
+            v.getSafety().registerTelltales(telltaleListener)
+        }, failed("경고등"))
+    }
+
+    private fun startNavi() {
+        try {
+            navi = NaviHelper(context).also { helper ->
+                helper.initialize(
+                    onConnected = { main.post {
+                        if (onState == null) return@post
+                        helper.addListener(naviListener)
+                        status("내비게이션 연결됨")
+                        naviPoll.run()
+                    } },
+                    onFailed = { e -> status("내비게이션 연결 실패: ${e.message}") },
+                )
+            }
+        } catch (e: Exception) {
+            status("내비게이션 사용 불가: ${e.message}")
+        }
     }
 
     private fun startAaos() {
@@ -135,14 +196,17 @@ class PleosVehicleSource(context: Context) : VehicleSource {
             runCatching { seatArea?.let { v.getSeat().unregisterSeatOccupancy(it, seatListener) } }
             runCatching { doorArea?.let { v.getDoor().unregisterDoorPosition(it, doorListener) } }
             runCatching { v.getTurnSignal().unregisterTurnSignalState(turnListener) }
+            runCatching { v.getSafety().unregisterTelltales(telltaleListener) }
             runCatching { v.release() }
         }
         car?.let { c ->
             runCatching { (c.getCarManager(Car.PROPERTY_SERVICE) as CarPropertyManager).unregisterCallback(propertyCallback) }
             runCatching { c.disconnect() }
         }
+        navi?.let { n -> runCatching { n.removeListener(naviListener) }; runCatching { n.release() } }
         vehicle = null
         car = null
+        navi = null
     }
 
     companion object {
@@ -155,6 +219,23 @@ class PleosVehicleSource(context: Context) : VehicleSource {
         const val SEAT_OCCUPANCY_INVERTED = true
 
         fun seated(sdkValue: Boolean?): Boolean? = sdkValue?.let { if (SEAT_OCCUPANCY_INVERTED) !it else it }
+
+        const val NAVI_POLL_MS = 1_000L
+
+        /** Lamps that mean "something is wrong right now". Feature indicators (LKA, ICC, lamps) are excluded. */
+        val WARNING_TELLTALES = setOf(
+            TelltaleType.MASTER_WARNING, TelltaleType.ABS, TelltaleType.ESC, TelltaleType.AIRBAG,
+            TelltaleType.MDPS, TelltaleType.TPMS, TelltaleType.ENGINE_OIL_PRESSURE, TelltaleType.ENGINE_TEMPERATURE,
+            TelltaleType.EV_SYSTEM, TelltaleType.POWER_DOWN, TelltaleType.LOW_VOLT_BATTERY, TelltaleType.H2_LEAK,
+        )
+
+        fun warningActive(telltales: Telltales): Boolean =
+            telltales.telltales.any { it.type in WARNING_TELLTALES && it.state != TelltaleState.OFF }
+
+        /** "서울특별시 성동구 성수동1가 685-1" -> "서울특별시 성동구 성수동1가": drop lot/road numbers, keep 3 levels. */
+        fun region(address: String?): String? = address?.split(' ')
+            ?.filter { it.isNotBlank() && !it.first().isDigit() && !(it.startsWith("산") && it.getOrNull(1)?.isDigit() == true) }
+            ?.take(3)?.joinToString(" ")?.ifBlank { null }
 
         /** android.car.VehicleGear values. Manual gears 1..9 (16+) count as DRIVE. */
         fun aaosGear(value: Int?): Gear = when (value) {

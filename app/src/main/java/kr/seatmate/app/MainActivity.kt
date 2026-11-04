@@ -57,6 +57,10 @@ class MainActivity : ComponentActivity() {
         "정차" to { it.copy(speedKmh = 0.0) },
         "P" to { it.copy(gear = Gear.PARK, speedKmh = 0.0) },
         "방향지시등" to { it.copy(turnSignalOn = it.turnSignalOn != true) },
+        "경고등" to { it.copy(warningActive = it.warningActive != true) },
+        "회전 200m 앞" to { it.copy(nextTurnMeters = 200.0, remainingMin = 24, destination = "회사") },
+        "회전 지남" to { it.copy(nextTurnMeters = 1_500.0) },
+        "성수동 진입" to { it.copy(region = "서울특별시 성동구 성수동1가") },
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,10 +94,14 @@ class MainActivity : ComponentActivity() {
             Text(
                 "조수석 착석 ${s.passengerSeated.mark()} · 조수석 문 열림 ${s.passengerDoorOpen.mark()} · " +
                     "속도 ${s.speedKmh?.let { "%.0f km/h".format(it) } ?: "?"} · 기어 ${s.gear} · " +
-                    "방향지시등 ${s.turnSignalOn.mark()} · 출처 ${s.source}",
+                    "방향지시등 ${s.turnSignalOn.mark()} · 경고등 ${s.warningActive.mark()} · 출처 ${s.source}\n" +
+                    "다음 안내 ${s.nextTurnMeters?.let { "%.0f m".format(it) } ?: "-"} · 남은 시간 ${s.remainingMin ?: "-"}분 · " +
+                    "목적지 ${s.destination ?: "-"} · 지역 ${s.region ?: "?"}",
             )
             if (useMock.value) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 mockActions.forEach { (label, change) -> Button(onClick = { mock.update(change) }) { Text(label) } }
+                // Two samples back to back = a fast speed drop.
+                Button(onClick = { mock.update { it.copy(gear = Gear.DRIVE, speedKmh = 61.0) }; mock.update { it.copy(speedKmh = 20.0) } }) { Text("급제동") }
             }
             LazyColumn { items(log) { Text(it) } }
         }
