@@ -7,6 +7,8 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 130
 target-version = "py311"
+# 문서(md) 안의 코드 예시는 정렬을 그대로 둔다.
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

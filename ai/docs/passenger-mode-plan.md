@@ -126,7 +126,7 @@ class Topic:
 {
   "currentDate", "currentTime", "dateHints",      # 지금과 같음
   "relationship": "coworker",
-  "vehicle": {...},                               # destinationLabel, drivingMinutes 등
+  "vehicle": {...},                               # destination, region, remainingMin, drivingMinutes 등
   "offeredTags": ["출근길 습관", ...],              # 이번 운행에서 이미 낸 주제
   "recentTurns": [...],                           # 최근 8개. 두 사람의 대화 포함
 }
@@ -184,6 +184,7 @@ class Topic:
 - 소재는 두 사람 모두 끼어들 수 있는 것으로 고른다. 질문은 동승자를 향하게 하고, 운전자가 깊이 생각해야 하는 질문은 하지 않는다.
 - `offeredTags`와 겹치지 않게 하고, `recentTurns`에서 두 사람이 이미 이야기한 것을 이어 갈 수 있으면 이어 간다.
 - 관계별 방향과 피할 것(아래 표)을 지킨다.
+- `vehicle.region`, `vehicle.destination`, `vehicle.remainingMin`을 소재로 쓸 수 있다. 지역에 얽힌 역사·명소 같은 사실은 지어내지 않고, 지역 이름을 계기로 한 질문까지만 한다.
 
 ### `PASSENGER_REPLY_SYSTEM_PROMPT` (이름을 불렀을 때, 대답 창)
 - 짧게 반응하고 빠진다. 한두 문장.

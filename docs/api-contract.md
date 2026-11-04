@@ -186,7 +186,12 @@ Android에서는 `com.squareup.okhttp3:okhttp-sse` 라이브러리로 받을 수
 A의 `VehicleState`([차량 이벤트](vehicle-events.md), `a/vehicle-events` 브랜치)를 JSON으로 바꿔 그대로 보낸다.
 
 ```json
-{ "passengerSeated": false, "passengerDoorOpen": false, "speedKmh": 62.0, "gear": "DRIVE", "turnSignalOn": false, "source": "pleos" }
+{
+  "passengerSeated": false, "passengerDoorOpen": false, "speedKmh": 62.0, "gear": "DRIVE",
+  "turnSignalOn": false, "warningActive": false,
+  "nextTurnMeters": 1250.0, "remainingMin": 15, "destination": "판교역", "region": "수정구 시흥동",
+  "source": "pleos"
+}
 ```
 
 | 필드 | 형식 | 뜻 |
@@ -196,18 +201,22 @@ A의 `VehicleState`([차량 이벤트](vehicle-events.md), `a/vehicle-events` �
 | `speedKmh` | 숫자 0~300 / null | 속도(km/h) |
 | `gear` | `PARK` / `REVERSE` / `NEUTRAL` / `DRIVE` / `UNKNOWN` | 기어 |
 | `turnSignalOn` | boolean / null | 방향지시등이 켜져 있는지 |
+| `warningActive` | boolean / null | 고장·위험 경고등이 켜졌거나 깜빡이는지 |
+| `nextTurnMeters` | 숫자 0 이상 / null | 다음 길 안내 지점까지 거리(m). 경로가 없으면 `null` |
+| `remainingMin` | 정수 0~1440 / null | 목적지까지 남은 시간(분) |
+| `destination` | 문자열 50자 이하 / null | 목적지 이름 |
+| `region` | 문자열 50자 이하 / null | 현재 지역. 번지를 뺀 주소 앞부분. 예: "수정구 시흥동" |
 | `source` | `pleos` / `mock` | 실제 차량인지 Mock인지 |
 
-A의 `VehicleState`에는 아직 없지만, 앱이 채워 보낼 수 있는 필드:
+A의 `VehicleState`에는 없지만 앱이 채워 보낼 수 있는 필드:
 
 | 필드 | 형식 | 뜻 |
 |---|---|---|
-| `drivingMinutes` | 정수, 0~1440 | 운행을 시작한 뒤 지난 시간(분) |
-| `navigating` | boolean | 길 안내 중인지. NaviHelper 연동 후 |
-| `destinationLabel` | 문자열, 20자 이하 | "집", "회사" 같은 목적지 이름. 주소는 보내지 않는다 |
+| `drivingMinutes` | 정수, 0~1440 | 운행을 시작한 뒤 지난 시간(분). 오래 운전하면 쉬어 가기를 권할 때 쓴다 |
 
 - 모두 선택이다. `null`과 `UNKNOWN`은 "모름"으로 보고 LLM에 넘기지 않는다.
-- 서버는 이 값을 대화 소재로만 쓴다. 예를 들어 두 시간째 운전 중이면 쉬어 가자고 권한다. 말해도 되는지는 `canSpeak`로만 정한다.
+- 서버는 이 값을 대화 소재로만 쓴다. 예를 들어 목적지나 지역 이야기를 꺼내거나, 두 시간째 운전 중이면 쉬어 가자고 권한다. 말해도 되는지는 `canSpeak`로만 정한다. 방향지시등·경고등·길 안내가 가까울 때 말하지 않는 판단은 D의 정책 엔진이 한다.
+- 목적지와 지역은 이번 운행 대화에만 쓰고, 운행 끝 요약과 장기 기억에는 넣지 않는다(정확한 위치는 저장하지 않는다는 원칙).
 - 목록에 없는 필드는 400으로 거절한다. 오타를 빨리 찾기 위해서다. 필드를 늘리려면 A·B가 같이 정한다.
 
 ## 직접 시험하기
@@ -232,7 +241,7 @@ curl -X POST localhost:8000/trip/end -H 'Content-Type: application/json' \
 ## 회의에서 정할 것
 
 1. **정책 엔진의 위치:** 이 초안은 앱(Kotlin)이 `canSpeak`를 계산해서 보낸다고 가정했다. 정책 엔진을 서버(Python)에 두기로 하면 `canSpeak`는 빠지고 `vehicle`을 더 자세히 받는다.
-2. **`vehicle` 필드(A):** A의 `VehicleState`에 맞췄다. `drivingMinutes`, `navigating`, `destinationLabel`을 누가 채울지 정한다.
+2. **`vehicle` 필드(A):** A의 `VehicleState`(경고등·길 안내·목적지·지역 포함)에 맞췄다. `drivingMinutes`를 누가 채울지 정한다.
 3. **`proactive`를 부르는 조건(D):** 예: 직진 순항이 1분 이상 이어지고 길 안내 음성이 없을 때.
 4. **`driverId`:** 무엇으로 만들지. 예: 차량 프로필 ID, 앱 설치 ID.
 5. **도구 동작:** 휴게소 경유지 추가처럼 앱이 실행할 동작을 `end`에 어떻게 담을지. 도구 목록을 정한 뒤 추가한다. 예: `"tool": { "name": "add_rest_stop" }`

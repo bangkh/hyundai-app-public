@@ -15,17 +15,31 @@ T = TypeVar("T")
 
 _ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 MAX_DRIVER_SAID_LENGTH = 300
-MAX_DESTINATION_LABEL_LENGTH = 20
+# NaviHelper가 주는 목적지 이름과 지역 주소(번지 제외)의 최대 길이
+MAX_PLACE_TEXT_LENGTH = 50
 # 차량 상태 필드는 A의 VehicleState(app/.../vehicle/VehicleEvents.kt, docs/vehicle-events.md)와 같은 이름을 쓴다.
 GEARS = ("PARK", "REVERSE", "NEUTRAL", "DRIVE", "UNKNOWN")
 VEHICLE_SOURCES = ("pleos", "mock")
 TURN_TYPES = ("reply", "proactive")
-# A가 보내는 필드
-A_VEHICLE_KEYS = ("passengerSeated", "passengerDoorOpen", "speedKmh", "gear", "turnSignalOn", "source")
-# 앱이 따로 채울 수 있는 필드(A의 VehicleState에는 아직 없음)
-EXTRA_VEHICLE_KEYS = ("drivingMinutes", "navigating", "destinationLabel")
+# A가 보내는 필드(a/vehicle-events, 90c68b3 기준)
+A_VEHICLE_KEYS = (
+    "passengerSeated",
+    "passengerDoorOpen",
+    "speedKmh",
+    "gear",
+    "turnSignalOn",
+    "warningActive",
+    "nextTurnMeters",
+    "remainingMin",
+    "destination",
+    "region",
+    "source",
+)
+# 앱이 따로 채울 수 있는 필드(A의 VehicleState에는 없음)
+EXTRA_VEHICLE_KEYS = ("drivingMinutes",)
 VEHICLE_KEYS = A_VEHICLE_KEYS + EXTRA_VEHICLE_KEYS
-_VEHICLE_BOOLEANS = ("passengerSeated", "passengerDoorOpen", "turnSignalOn", "navigating")
+_VEHICLE_BOOLEANS = ("passengerSeated", "passengerDoorOpen", "turnSignalOn", "warningActive")
+_VEHICLE_PLACES = ("destination", "region")
 
 
 @dataclass(frozen=True)
@@ -102,12 +116,18 @@ def parse_vehicle(value: Any) -> Parsed[dict[str, Any] | None]:
     source = value.get("source")
     if source is not None and not is_one_of(source, VEHICLE_SOURCES):
         return _fail(f"vehicle.source는 {', '.join(VEHICLE_SOURCES)} 중 하나여야 합니다")
+    next_turn = value.get("nextTurnMeters")
+    if next_turn is not None and not (is_number(next_turn) and 0 <= next_turn <= 1_000_000):
+        return _fail("vehicle.nextTurnMeters는 0 이상 숫자여야 합니다")
+    remaining = value.get("remainingMin")
+    if remaining is not None and not is_integer_in_range(remaining, 0, 24 * 60):
+        return _fail("vehicle.remainingMin은 0~1440 사이 정수여야 합니다")
     minutes = value.get("drivingMinutes")
     if minutes is not None and not is_integer_in_range(minutes, 0, 24 * 60):
         return _fail("vehicle.drivingMinutes는 0~1440 사이 정수여야 합니다")
-    destination = value.get("destinationLabel")
-    if destination is not None and not is_usable_text(destination, max_length=MAX_DESTINATION_LABEL_LENGTH):
-        return _fail(f"vehicle.destinationLabel은 {MAX_DESTINATION_LABEL_LENGTH}자 이하 한 줄 문자열이어야 합니다")
+    for name in _VEHICLE_PLACES:
+        if value.get(name) is not None and not is_usable_text(value[name], max_length=MAX_PLACE_TEXT_LENGTH):
+            return _fail(f"vehicle.{name}은 {MAX_PLACE_TEXT_LENGTH}자 이하 한 줄 문자열이어야 합니다")
 
     # 검사한 필드 중 아는 값만 새 dict로 옮긴다. LLM에는 이 dict만 넘어간다.
     vehicle: dict[str, Any] = {name: value[name] for name in _VEHICLE_BOOLEANS if value.get(name) is not None}
@@ -115,10 +135,15 @@ def parse_vehicle(value: Any) -> Parsed[dict[str, Any] | None]:
         vehicle["speedKmh"] = round(speed)
     if gear is not None and gear != "UNKNOWN":
         vehicle["gear"] = gear
+    if next_turn is not None:
+        vehicle["nextTurnMeters"] = round(next_turn)
+    if remaining is not None:
+        vehicle["remainingMin"] = remaining
     if minutes is not None:
         vehicle["drivingMinutes"] = minutes
-    if destination is not None:
-        vehicle["destinationLabel"] = destination.strip()
+    for name in _VEHICLE_PLACES:
+        if value.get(name) is not None:
+            vehicle[name] = value[name].strip()
     return Parsed(value=vehicle or None)
 
 

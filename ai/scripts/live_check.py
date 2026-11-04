@@ -56,21 +56,28 @@ async def main() -> None:
             client,
             type="proactive",
             canSpeak=True,
-            vehicle={"speedKmh": 70.0, "gear": "DRIVE", "drivingMinutes": 12, "navigating": True},
+            vehicle={
+                "speedKmh": 70.0,
+                "gear": "DRIVE",
+                "nextTurnMeters": 1800.0,
+                "remainingMin": 25,
+                "destination": "집",
+                "region": "강남구 역삼동",
+            },
         )
         await turn(
             client,
             type="reply",
             canSpeak=True,
             driverSaid="응 오늘 회의가 길어서 좀 피곤하네",
-            vehicle={"speedKmh": 72.0, "gear": "DRIVE", "drivingMinutes": 13},
+            vehicle={"speedKmh": 72.0, "gear": "DRIVE", "remainingMin": 24, "destination": "집"},
         )
         await turn(
             client,
             type="reply",
             canSpeak=True,
             driverSaid="주말에는 집에서 푹 쉬려고",
-            vehicle={"speedKmh": 68.0, "gear": "DRIVE", "drivingMinutes": 14},
+            vehicle={"speedKmh": 68.0, "gear": "DRIVE", "remainingMin": 23, "destination": "집"},
         )
         await turn(client, type="proactive", canSpeak=False)
         plain = await client.post(
