@@ -1,39 +1,110 @@
 package kr.seatmate.app
 
-import ai.pleos.playground.vehicle.Vehicle
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kr.seatmate.app.vehicle.Gear
+import kr.seatmate.app.vehicle.MockVehicleSource
+import kr.seatmate.app.vehicle.PleosVehicleSource
+import kr.seatmate.app.vehicle.VehicleEventAdapter
+import kr.seatmate.app.vehicle.VehicleSource
+import kr.seatmate.app.vehicle.VehicleState
 
-/** Skeleton screen: shows whether the Pleos Vehicle SDK initializes (not yet a live vehicle read). Replace as features land. */
+/**
+ * A's vehicle-event debug screen: live [VehicleState], standard events, and a Mock switch.
+ * C replaces the UI; keep the [VehicleSource] → [VehicleEventAdapter] wiring.
+ * Events are also logged: `adb logcat -s SeatmateVehicle`.
+ */
 class MainActivity : ComponentActivity() {
-    private var vehicle: Vehicle? = null
+    private val state = mutableStateOf(VehicleState())
+    private val log = mutableStateListOf<String>()
+    private val useMock = mutableStateOf(false)
+    private val mock = MockVehicleSource()
+    private var source: VehicleSource? = null
+    private val adapter = VehicleEventAdapter { event ->
+        Log.i(TAG, "EVENT ${event.type} ${event.state}")
+        log.add(0, "★ ${event.type}")
+    }
+
+    private val mockActions: List<Pair<String, (VehicleState) -> VehicleState>> = listOf(
+        "조수석 착석" to { it.copy(passengerSeated = true) },
+        "조수석 하차" to { it.copy(passengerSeated = false) },
+        "문 열기" to { it.copy(passengerDoorOpen = true) },
+        "문 닫기" to { it.copy(passengerDoorOpen = false) },
+        "D · 60km/h" to { it.copy(gear = Gear.DRIVE, speedKmh = 60.0) },
+        "정차" to { it.copy(speedKmh = 0.0) },
+        "P" to { it.copy(gear = Gear.PARK, speedKmh = 0.0) },
+        "방향지시등" to { it.copy(turnSignalOn = it.turnSignalOn != true) },
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val status = try {
-            vehicle = Vehicle(this).also { it.initialize() }
-            "Pleos Vehicle SDK 초기화됨"
-        } catch (e: Exception) {
-            "Pleos Vehicle SDK 초기화 실패: ${e.message}"
+        requestPermissions(arrayOf("android.car.permission.CAR_SPEED"), 0)
+        switchSource(mock = false)
+        setContent { MaterialTheme { Surface(Modifier.fillMaxSize()) { Screen() } } }
+    }
+
+    private fun switchSource(mock: Boolean) {
+        source?.stop()
+        useMock.value = mock
+        source = (if (mock) this.mock else PleosVehicleSource(this)).also {
+            it.start(
+                onState = { s -> state.value = s; adapter.update(s, SystemClock.elapsedRealtime()) },
+                onStatus = { msg -> Log.i(TAG, msg); log.add(0, msg) },
+            )
         }
-        setContent {
-            MaterialTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    Text("옆자리 · $status", Modifier.wrapContentSize(), style = MaterialTheme.typography.headlineMedium)
-                }
+    }
+
+    @OptIn(ExperimentalLayoutApi::class)
+    @Composable
+    private fun Screen() {
+        val s = state.value
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("옆자리 · 차량 이벤트", style = MaterialTheme.typography.headlineSmall)
+                Text("Mock")
+                Switch(useMock.value, onCheckedChange = { switchSource(it) })
             }
+            Text(
+                "조수석 착석 ${s.passengerSeated.mark()} · 조수석 문 열림 ${s.passengerDoorOpen.mark()} · " +
+                    "속도 ${s.speedKmh?.let { "%.0f km/h".format(it) } ?: "?"} · 기어 ${s.gear} · " +
+                    "방향지시등 ${s.turnSignalOn.mark()} · 출처 ${s.source}",
+            )
+            if (useMock.value) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                mockActions.forEach { (label, change) -> Button(onClick = { mock.update(change) }) { Text(label) } }
+            }
+            LazyColumn { items(log) { Text(it) } }
         }
     }
 
     override fun onDestroy() {
-        runCatching { vehicle?.release() }
+        source?.stop()
         super.onDestroy()
     }
+
+    private fun Boolean?.mark() = when (this) { true -> "○"; false -> "✕"; null -> "?" }
+
+    companion object { const val TAG = "SeatmateVehicle" }
 }
