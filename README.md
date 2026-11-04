@@ -57,7 +57,7 @@
 | 차량 연동 | Pleos Vehicle SDK |
 | 음성 입출력 | Pleos SpeechToText · TextToSpeech SDK |
 | AI 서버 | Python + FastAPI (`ai/`) |
-| LLM | OpenAI 등 외부 API |
+| LLM | Gemini API (대화: 3.5 Flash-Lite, 운행 요약·기억: 3.6 Flash) |
 | 에이전트 | Python으로 직접 작성한 상태 머신 + Tool Calling |
 | 데이터 저장 | 로컬 우선, 필요하면 Supabase |
 | 테스트 | Pleos Emulator + Virtual Console + Mock Events |
@@ -101,14 +101,17 @@ Virtual Console: `adb forward tcp:8088 tcp:8088`을 실행한 뒤 브라우저�
 ```powershell
 cd ai
 python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\pip install -r requirements-dev.txt
+Copy-Item .env.example .env      # Gemini 키를 넣거나, 비워 두면 Mock 모드
 .venv\Scripts\uvicorn main:app --reload
 ```
 
-`GET /health`, `POST /decide`. 지금 `/decide`는 항상 `silent`를 돌려주는 자리표시자다.
+`GET /health`, `POST /trip/start`, `POST /decide`, `POST /trip/end`. 요청·응답 형식은 [API 계약](docs/api-contract.md), 설정·구조·테스트는 [ai/README.md](ai/README.md)에 있다.
 
 공모전 제출 규격: release APK를 `apk/팀명_앱이름_release.apk`로 넣는다. 용량이 크면 GitHub Releases에 올리고 링크를 적는다.
 
 ## 참고 문서
 
+- [앱 ↔ AI 서버 API 계약](docs/api-contract.md): 운행 시작, 대화 한 턴, 운행 끝의 요청·응답 형식(팀 합의 전 초안)
+- [AI 서버 배포](ai/deploy/README.md): 네이버 클라우드 서버에 Docker로 띄우는 순서
 - [Pleos 개발 참고](docs/pleos-notes.md): SDK 문서, Maven 저장소, 에뮬레이터 설정, AAOS 권한 주의점, 다시 쓸 수 있는 이전 코드 위치

@@ -1,0 +1,180 @@
+"""앱과 AI 서버가 주고받는 요청 형식과 검사. 바꿀 때는 docs/api-contract.md도 같이 고친다.
+
+통합할 때 오타를 빨리 찾도록 모르는 필드가 오면 400으로 알려 준다.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, Generic, Literal, TypeVar
+
+from ..llm.validate import has_exact_keys, is_integer_in_range, is_number, is_one_of, is_plain_object, is_usable_text
+
+T = TypeVar("T")
+
+_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
+MAX_DRIVER_SAID_LENGTH = 300
+MAX_DESTINATION_LABEL_LENGTH = 20
+GEARS = ("P", "R", "N", "D")
+TURN_TYPES = ("reply", "proactive")
+VEHICLE_KEYS = ("speedKph", "gear", "passengerPresent", "drivingMinutes", "navigating", "destinationLabel")
+
+
+@dataclass(frozen=True)
+class Parsed(Generic[T]):
+    value: T | None = None
+    message: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.message is None
+
+
+@dataclass(frozen=True)
+class TripStartRequest:
+    trip_id: str
+    # 장기 기억을 운전자별로 나눌 때 쓴다. 지금은 받아만 둔다.
+    driver_id: str | None = None
+    # 검사를 통과한 차량 상태. LLM에는 이 값만 넘어간다.
+    vehicle: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class TurnRequest:
+    trip_id: str
+    # reply: 운전자가 한 말에 대답. proactive: 먼저 말을 걸어도 되는 순간이라 할 말이 있는지 묻는 것.
+    type: Literal["reply", "proactive"]
+    can_speak: bool
+    driver_said: str | None = None
+    vehicle: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class TripEndRequest:
+    trip_id: str
+
+
+def _fail(message: str) -> Parsed[Any]:
+    return Parsed(message=message)
+
+
+def _check_keys(value: dict[str, Any], allowed: tuple[str, ...], where: str) -> str | None:
+    unknown = [key for key in value if key not in allowed]
+    return f"{where}에 모르는 필드가 있습니다: {', '.join(unknown)}" if unknown else None
+
+
+def _check_id(value: Any, name: str) -> str | None:
+    if isinstance(value, str) and _ID_PATTERN.fullmatch(value):
+        return None
+    return f"{name}는 영문·숫자·-·_로 된 1~64자 문자열이어야 합니다"
+
+
+def parse_vehicle(value: Any) -> Parsed[dict[str, Any] | None]:
+    """차량 상태. 모두 선택 항목이다. LLM에는 대화 소재로만 넘긴다. 말해도 되는지는 canSpeak가 정한다."""
+    if value is None:
+        return Parsed(value=None)
+    if not is_plain_object(value):
+        return _fail("vehicle은 객체여야 합니다")
+    key_error = _check_keys(value, VEHICLE_KEYS, "vehicle")
+    if key_error:
+        return _fail(key_error)
+
+    speed = value.get("speedKph")
+    if speed is not None and not (is_number(speed) and 0 <= speed <= 300):
+        return _fail("vehicle.speedKph는 0~300 사이 숫자여야 합니다")
+    gear = value.get("gear")
+    if gear is not None and not is_one_of(gear, GEARS):
+        return _fail(f"vehicle.gear는 {', '.join(GEARS)} 중 하나여야 합니다")
+    passenger = value.get("passengerPresent")
+    if passenger is not None and not isinstance(passenger, bool):
+        return _fail("vehicle.passengerPresent는 true/false여야 합니다")
+    minutes = value.get("drivingMinutes")
+    if minutes is not None and not is_integer_in_range(minutes, 0, 24 * 60):
+        return _fail("vehicle.drivingMinutes는 0~1440 사이 정수여야 합니다")
+    navigating = value.get("navigating")
+    if navigating is not None and not isinstance(navigating, bool):
+        return _fail("vehicle.navigating은 true/false여야 합니다")
+    destination = value.get("destinationLabel")
+    if destination is not None and not is_usable_text(destination, max_length=MAX_DESTINATION_LABEL_LENGTH):
+        return _fail(f"vehicle.destinationLabel은 {MAX_DESTINATION_LABEL_LENGTH}자 이하 한 줄 문자열이어야 합니다")
+
+    # 검사한 필드만 새 dict로 옮긴다. LLM에는 이 dict만 넘어간다.
+    vehicle: dict[str, Any] = {}
+    if speed is not None:
+        vehicle["speedKph"] = round(speed)
+    if gear is not None:
+        vehicle["gear"] = gear
+    if passenger is not None:
+        vehicle["passengerPresent"] = passenger
+    if minutes is not None:
+        vehicle["drivingMinutes"] = minutes
+    if navigating is not None:
+        vehicle["navigating"] = navigating
+    if destination is not None:
+        vehicle["destinationLabel"] = destination.strip()
+    return Parsed(value=vehicle)
+
+
+def parse_trip_start(body: Any) -> Parsed[TripStartRequest]:
+    if not is_plain_object(body):
+        return _fail("요청 본문은 JSON 객체여야 합니다")
+    key_error = _check_keys(body, ("tripId", "driverId", "vehicle"), "요청")
+    if key_error:
+        return _fail(key_error)
+    id_error = _check_id(body.get("tripId"), "tripId")
+    if id_error:
+        return _fail(id_error)
+    if body.get("driverId") is not None:
+        driver_error = _check_id(body["driverId"], "driverId")
+        if driver_error:
+            return _fail(driver_error)
+    vehicle = parse_vehicle(body.get("vehicle"))
+    if not vehicle.ok:
+        return _fail(vehicle.message)  # type: ignore[arg-type]
+    return Parsed(value=TripStartRequest(body["tripId"], body.get("driverId"), vehicle.value))
+
+
+def parse_turn(body: Any) -> Parsed[TurnRequest]:
+    if not is_plain_object(body):
+        return _fail("요청 본문은 JSON 객체여야 합니다")
+    key_error = _check_keys(body, ("tripId", "type", "driverSaid", "canSpeak", "vehicle"), "요청")
+    if key_error:
+        return _fail(key_error)
+    id_error = _check_id(body.get("tripId"), "tripId")
+    if id_error:
+        return _fail(id_error)
+    turn_type = body.get("type")
+    if not is_one_of(turn_type, TURN_TYPES):
+        return _fail(f"type은 {', '.join(TURN_TYPES)} 중 하나여야 합니다")
+    if not isinstance(body.get("canSpeak"), bool):
+        return _fail("canSpeak는 true/false여야 합니다")
+
+    driver_said = body.get("driverSaid")
+    if turn_type == "reply":
+        if not is_usable_text(driver_said, max_length=MAX_DRIVER_SAID_LENGTH):
+            return _fail(f"type이 reply면 driverSaid에 운전자가 한 말을 {MAX_DRIVER_SAID_LENGTH}자 이하로 넣어야 합니다")
+    elif "driverSaid" in body:
+        return _fail("type이 proactive면 driverSaid를 보내지 않습니다")
+
+    vehicle = parse_vehicle(body.get("vehicle"))
+    if not vehicle.ok:
+        return _fail(vehicle.message)  # type: ignore[arg-type]
+    return Parsed(
+        value=TurnRequest(
+            trip_id=body["tripId"],
+            type=turn_type,  # type: ignore[arg-type]
+            can_speak=body["canSpeak"],
+            driver_said=driver_said.strip() if turn_type == "reply" else None,
+            vehicle=vehicle.value,
+        )
+    )
+
+
+def parse_trip_end(body: Any) -> Parsed[TripEndRequest]:
+    if not is_plain_object(body) or not has_exact_keys(body, ["tripId"]):
+        return _fail('요청 본문은 { "tripId": ... } 형식이어야 합니다')
+    id_error = _check_id(body["tripId"], "tripId")
+    if id_error:
+        return _fail(id_error)
+    return Parsed(value=TripEndRequest(body["tripId"]))

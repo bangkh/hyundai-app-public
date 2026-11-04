@@ -1,15 +1,11 @@
-"""AI server skeleton. Vehicle state JSON in, one of speak / silent / ask_permission out."""
-from fastapi import FastAPI
+"""옆자리 AI 서버. 차량 상태와 운전자 말을 받아 speak / silent / ask_permission 중 하나와 할 말을 돌려준다.
 
-app = FastAPI(title="Seatmate AI")
+실행: uvicorn main:app --app-dir ai  (설정은 ai/.env, 형식은 docs/api-contract.md)
+대화 세션을 메모리에 두므로 프로세스는 하나만 띄운다(--workers를 늘리지 않는다).
+"""
 
+from pathlib import Path
 
-@app.get("/health")
-def health():
-    return {"ok": True}
+from seatmate.api.server import create_app_from_env
 
-
-@app.post("/decide")
-def decide(state: dict):
-    # ponytail: stub. B replaces this with the LLM call.
-    return {"action": "silent", "text": None}
+app = create_app_from_env(Path(__file__).parent / ".env")
