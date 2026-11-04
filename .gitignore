@@ -1,9 +1,19 @@
+# Android / Gradle
 .gradle/
 .idea/
 local.properties
 **/build/
 *.jks
 *.keystore
+
+# Node / Next.js
+node_modules/
+.next/
+
+# Secrets
 .env
-previous-vehicles.json
+.env.*
+!.env.example
+
+# Personal
 /고종한 계획서.md
