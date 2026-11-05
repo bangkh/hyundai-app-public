@@ -9,37 +9,14 @@ import re
 from dataclasses import dataclass
 from typing import Any, Generic, Literal, TypeVar
 
-from ..llm.validate import has_exact_keys, is_integer_in_range, is_number, is_one_of, is_plain_object, is_usable_text
+from ..llm.validate import has_exact_keys, is_one_of, is_plain_object, is_usable_text
+from .vehicle import VehicleError, parse_vehicle_state
 
 T = TypeVar("T")
 
 _ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 MAX_DRIVER_SAID_LENGTH = 300
-# NaviHelper가 주는 목적지 이름과 지역 주소(번지 제외)의 최대 길이
-MAX_PLACE_TEXT_LENGTH = 50
-# 차량 상태 필드는 A의 VehicleState(app/.../vehicle/VehicleEvents.kt, docs/vehicle-events.md)와 같은 이름을 쓴다.
-GEARS = ("PARK", "REVERSE", "NEUTRAL", "DRIVE", "UNKNOWN")
-VEHICLE_SOURCES = ("pleos", "mock")
 TURN_TYPES = ("reply", "proactive")
-# A가 보내는 필드(a/vehicle-events, 90c68b3 기준)
-A_VEHICLE_KEYS = (
-    "passengerSeated",
-    "passengerDoorOpen",
-    "speedKmh",
-    "gear",
-    "turnSignalOn",
-    "warningActive",
-    "nextTurnMeters",
-    "remainingMin",
-    "destination",
-    "region",
-    "source",
-)
-# 앱이 따로 채울 수 있는 필드(A의 VehicleState에는 없음)
-EXTRA_VEHICLE_KEYS = ("drivingMinutes",)
-VEHICLE_KEYS = A_VEHICLE_KEYS + EXTRA_VEHICLE_KEYS
-_VEHICLE_BOOLEANS = ("passengerSeated", "passengerDoorOpen", "turnSignalOn", "warningActive")
-_VEHICLE_PLACES = ("destination", "region")
 
 
 @dataclass(frozen=True)
@@ -92,59 +69,11 @@ def _check_id(value: Any, name: str) -> str | None:
 
 
 def parse_vehicle(value: Any) -> Parsed[dict[str, Any] | None]:
-    """차량 상태. 모두 선택 항목이고 null은 "모름"이다. LLM에는 대화 소재로만 넘긴다.
-
-    말해도 되는지는 canSpeak가 정한다. 모르는 값(null, UNKNOWN)과 출처(source)는 LLM에 넘기지 않는다.
-    """
-    if value is None:
-        return Parsed(value=None)
-    if not is_plain_object(value):
-        return _fail("vehicle은 객체여야 합니다")
-    key_error = _check_keys(value, VEHICLE_KEYS, "vehicle")
-    if key_error:
-        return _fail(key_error)
-
-    for name in _VEHICLE_BOOLEANS:
-        if value.get(name) is not None and not isinstance(value[name], bool):
-            return _fail(f"vehicle.{name}는 true/false/null이어야 합니다")
-    speed = value.get("speedKmh")
-    if speed is not None and not (is_number(speed) and 0 <= speed <= 300):
-        return _fail("vehicle.speedKmh는 0~300 사이 숫자여야 합니다")
-    gear = value.get("gear")
-    if gear is not None and not is_one_of(gear, GEARS):
-        return _fail(f"vehicle.gear는 {', '.join(GEARS)} 중 하나여야 합니다")
-    source = value.get("source")
-    if source is not None and not is_one_of(source, VEHICLE_SOURCES):
-        return _fail(f"vehicle.source는 {', '.join(VEHICLE_SOURCES)} 중 하나여야 합니다")
-    next_turn = value.get("nextTurnMeters")
-    if next_turn is not None and not (is_number(next_turn) and 0 <= next_turn <= 1_000_000):
-        return _fail("vehicle.nextTurnMeters는 0 이상 숫자여야 합니다")
-    remaining = value.get("remainingMin")
-    if remaining is not None and not is_integer_in_range(remaining, 0, 24 * 60):
-        return _fail("vehicle.remainingMin은 0~1440 사이 정수여야 합니다")
-    minutes = value.get("drivingMinutes")
-    if minutes is not None and not is_integer_in_range(minutes, 0, 24 * 60):
-        return _fail("vehicle.drivingMinutes는 0~1440 사이 정수여야 합니다")
-    for name in _VEHICLE_PLACES:
-        if value.get(name) is not None and not is_usable_text(value[name], max_length=MAX_PLACE_TEXT_LENGTH):
-            return _fail(f"vehicle.{name}은 {MAX_PLACE_TEXT_LENGTH}자 이하 한 줄 문자열이어야 합니다")
-
-    # 검사한 필드 중 아는 값만 새 dict로 옮긴다. LLM에는 이 dict만 넘어간다.
-    vehicle: dict[str, Any] = {name: value[name] for name in _VEHICLE_BOOLEANS if value.get(name) is not None}
-    if speed is not None:
-        vehicle["speedKmh"] = round(speed)
-    if gear is not None and gear != "UNKNOWN":
-        vehicle["gear"] = gear
-    if next_turn is not None:
-        vehicle["nextTurnMeters"] = round(next_turn)
-    if remaining is not None:
-        vehicle["remainingMin"] = remaining
-    if minutes is not None:
-        vehicle["drivingMinutes"] = minutes
-    for name in _VEHICLE_PLACES:
-        if value.get(name) is not None:
-            vehicle[name] = value[name].strip()
-    return Parsed(value=vehicle or None)
+    """차량 상태. 형식과 규칙은 vehicle.py(A의 VehicleState 기준)."""
+    try:
+        return Parsed(value=parse_vehicle_state(value))
+    except VehicleError as error:
+        return _fail(str(error))
 
 
 def parse_trip_start(body: Any) -> Parsed[TripStartRequest]:
