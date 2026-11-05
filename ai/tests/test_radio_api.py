@@ -1,0 +1,117 @@
+import asyncio
+
+import httpx
+import pytest
+
+from seatmate.api.app import AppDeps, create_app
+from seatmate.llm.mock import MockLlmClient
+from seatmate.radio.audio import AudioStore
+from seatmate.radio.music import MusicLibrary
+from seatmate.radio.producers import MockProducer
+from seatmate.radio.show import RadioService
+from seatmate.session import SessionStore
+
+T0 = 1_793_782_800_000
+
+
+@pytest.fixture
+def radio(tmp_path):
+    store = AudioStore(tmp_path)
+    service = RadioService(MockProducer(time_scale=0.05), store, MusicLibrary.placeholder(store, seconds=0.5), now=lambda: T0)
+    yield service
+    service.end_all()
+
+
+def client_for(radio, **overrides):
+    llm = MockLlmClient()
+    app = create_app(AppDeps(sessions=SessionStore(), llm=lambda: llm, now=lambda: T0, radio=radio, **overrides))
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
+
+
+START = {
+    "tripId": "trip-1",
+    "settings": {"topic": "stock", "dj": "warm_counsel"},
+    "vehicle": {"remainingMin": 3, "destination": "집"},
+}
+
+
+async def fetch_until_done(client):
+    segments, after = [], None
+    for _ in range(200):
+        params = {"after": after} if after else {}
+        body = (await client.get("/radio/trip-1/segments", params=params)).json()
+        segments += body["segments"]
+        if body["done"]:
+            return segments
+        if body["segments"]:
+            after = body["segments"][-1]["id"]
+        else:
+            await asyncio.sleep(0.01)
+    raise AssertionError("방송이 끝나지 않음")
+
+
+async def test_full_show_over_http(radio):
+    async with client_for(radio) as client:
+        started = await client.post("/radio/start", json=START)
+        assert started.json() == {"ok": True, "tripId": "trip-1", "plannedSegments": 3}
+        segments = await fetch_until_done(client)
+        assert [s["kind"] for s in segments] == ["opening", "talk", "closing"]
+
+        sentence = segments[0]["sentences"][0]
+        audio = await client.get(sentence["audioUrl"])
+        assert audio.status_code == 200 and audio.headers["content-type"] == "audio/wav" and audio.content[:4] == b"RIFF"
+
+        event = await client.post("/radio/trip-1/events", json={"type": "RAIN_STARTED", "vehicle": {"wiperOn": True}})
+        assert event.json() == {"ok": True, "change": "ignored"}  # 이미 클로징까지 나갔다
+
+        ended = await client.post("/radio/trip-1/end")
+        assert ended.json() == {"ok": True, "found": True}
+        assert (await client.get(sentence["audioUrl"])).status_code == 404
+        assert (await client.get("/radio/trip-1/segments")).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ({**START, "settings": {"topic": "politics", "dj": "warm_counsel"}}, "settings.topic"),
+        ({**START, "settings": {"topic": "stock", "dj": "baecheolsu"}}, "settings.dj"),
+        ({**START, "settings": {"topic": "stock", "dj": "warm_counsel", "voice": "x"}}, "settings에 모르는 필드"),
+        ({**START, "vehicle": {"speedKph": 3}}, "vehicle에 모르는 필드"),
+        ({**START, "tripId": "trip 1"}, "tripId"),
+    ],
+)
+async def test_bad_start_requests(radio, body, message):
+    async with client_for(radio) as client:
+        response = await client.post("/radio/start", json=body)
+    assert response.status_code == 400 and message in response.json()["message"]
+
+
+async def test_bad_cursor_event_and_unknown_trip(radio):
+    async with client_for(radio) as client:
+        assert (await client.get("/radio/nope/segments")).status_code == 404
+        await client.post("/radio/start", json=START)
+        assert (await client.get("/radio/trip-1/segments", params={"after": "../x"})).status_code == 400
+        assert (await client.get("/radio/trip-1/segments", params={"after": "seg-0099"})).status_code == 400
+        bad_event = await client.post("/radio/trip-1/events", json={"type": "SUNNY"})
+        assert bad_event.status_code == 400 and "VehicleEventType" in bad_event.json()["message"]
+        assert (await client.get("/radio/audio/..%2F..%2Fetc%2Fpasswd")).status_code == 404
+
+
+async def test_token_is_needed_for_audio_too(radio):
+    async with client_for(radio, app_token="secret") as client:
+        assert (await client.post("/radio/start", json=START)).status_code == 401
+        headers = {"Authorization": "Bearer secret"}
+        assert (await client.post("/radio/start", json=START, headers=headers)).status_code == 200
+        await asyncio.sleep(0.05)
+        body = (await client.get("/radio/trip-1/segments", headers=headers)).json()
+        url = body["segments"][0]["sentences"][0]["audioUrl"]
+        assert (await client.get(url)).status_code == 401
+        assert (await client.get(url, headers=headers)).status_code == 200
+
+
+async def test_radio_not_configured():
+    llm = MockLlmClient()
+    app = create_app(AppDeps(sessions=SessionStore(), llm=lambda: llm))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post("/radio/start", json=START)
+    assert response.status_code == 503

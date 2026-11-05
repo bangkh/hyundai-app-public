@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from seatmate.api.server import load_env_file  # noqa: E402
 from seatmate.llm import LlmRequest, create_llm_client, read_llm_config  # noqa: E402
 from seatmate.llm.validate import is_plain_object  # noqa: E402
+from seatmate.radio.catalog import DJ_TYPES, TOPICS  # noqa: E402
 from seatmate.time_utils import seoul_date_time  # noqa: E402
 
 RATE = 24_000  # Gemini TTS 기본 출력: 24 kHz, mono, 16-bit PCM
@@ -39,33 +40,7 @@ CHARS_PER_SECOND = 5  # 한국어 음성 합성 대략 1분에 300자
 
 # ---------- 설정 ----------
 
-DJ_TYPES = {
-    "warm_counsel": {
-        "name": "다정한 상담 DJ",
-        "voice": "Sulafat",
-        "style": "warm, gentle late-night Korean radio host, slow and calm",
-        "persona": "낮고 차분한 목소리로 천천히 말한다. 청취자의 고민을 판단하지 않고 들어 주며, 짧은 문장으로 위로한다. 과장된 감탄사는 쓰지 않는다.",
-    },
-    "late_night": {
-        "name": "심야 감성 DJ",
-        "voice": "Gacrux",
-        "style": "mature, unhurried Korean night radio host, nostalgic",
-        "persona": "담담하게 음악과 지난 이야기를 들려준다. 말수가 적고 여운을 남긴다.",
-    },
-    "quick_brief": {
-        "name": "시원한 정리 DJ",
-        "voice": "Charon",
-        "style": "clear, brisk Korean radio host, confident",
-        "persona": "핵심을 빠르고 시원하게 정리한다. 군더더기 없이 말하고, 끝에 한 줄로 요약한다.",
-    },
-}
-
-TOPICS = {
-    "stock": "주식과 투자. 투자 습관, 경제 상식, 투자자의 마음가짐. 특정 종목 추천, 매수·매도 조언, 주가 숫자는 말하지 않는다.",
-    "love": "연애와 관계. 설렘, 다툼, 거리 두기 같은 누구나 겪는 이야기. 특정 실존 인물은 등장하지 않는다.",
-    "idol": "아이돌을 좋아하는 팬의 이야기. 덕질, 티켓팅, 팬 사이의 우정. 실존 아이돌의 이름이나 지어낸 일화는 쓰지 않는다.",
-    "society": "사회·생활 이슈. 물가, 집값, 출퇴근, 세대 차이처럼 누구나 겪는 문제. 정당·정치인·선거는 다루지 않고 한쪽 편을 들지 않는다.",
-}
+# DJ·주제 목록은 서버와 같이 쓴다(seatmate/radio/catalog.py).
 
 # ---------- 편성표 ----------
 
@@ -206,7 +181,7 @@ async def write_script(
     llm = create_llm_client(read_llm_config(env))
     data = {
         "dj": {"name": dj["name"], "persona": dj["persona"]},
-        "topic": TOPICS[topic],
+        "topic": TOPICS[topic]["rules"],
         "now": seoul_date_time(now_ms),
         "situation": situation,
         "segments": [{"kind": s.kind, "chars": s.seconds * CHARS_PER_SECOND} for s in talk_slots],

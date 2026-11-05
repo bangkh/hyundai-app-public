@@ -1,4 +1,4 @@
-"""앱이 부르는 API: 상태 확인, 운행 시작, 대화 한 턴(/decide), 운행 끝. 형식은 docs/api-contract.md.
+"""앱이 부르는 API. 라디오(/radio/*, docs/radio-api.md)와 옆자리 때의 대화 API(/trip/*, /decide, docs/api-contract.md).
 
 create_app은 LLM과 세션 저장소를 바꿔 끼울 수 있게 받는다. 테스트는 Mock을, 서버는 환경변수 설정을 넣는다.
 """
@@ -30,8 +30,10 @@ from ..agent.respond import (
 )
 from ..agent.summarize_trip import TripSummaryOutcome, summarize_trip
 from ..llm import LlmClient
+from ..radio.show import RadioService
 from ..session import SessionStore
 from .contract import parse_trip_end, parse_trip_start, parse_turn
+from .radio_routes import register_radio
 
 logger = logging.getLogger("seatmate.api")
 
@@ -52,6 +54,8 @@ class AppDeps:
     require_token: bool = False
     # 운행 요약이 끝나면 부른다. 장기 기억 저장이 여기에 붙는다.
     on_trip_summary: Callable[[str, TripSummaryOutcome], None] | None = None
+    # 개인화 라디오. 없으면 /radio 경로는 503을 돌려준다.
+    radio: RadioService | None = None
 
 
 def _error(status: int, error: str, message: str) -> JSONResponse:
@@ -126,6 +130,8 @@ def create_app(deps: AppDeps) -> FastAPI:
         task = asyncio.create_task(coroutine)
         background.add(task)
         task.add_done_callback(background.discard)
+
+    register_radio(app, deps.radio, check_auth, read_json)
 
     @app.get("/health")
     async def health() -> dict[str, Any]:

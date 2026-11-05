@@ -30,14 +30,22 @@ macOS·Linux에서는 `.venv\Scripts\` 대신 `.venv/bin/`, `Copy-Item` 대신 `
 
 ## API
 
+**라디오** (형식: [docs/radio-api.md](../docs/radio-api.md), 지금은 Mock)
+
+| 경로 | 내용 |
+|---|---|
+| `POST /radio/start` | 방송 시작(주제·DJ·차량 상태). 편성을 짜고 첫 조각을 만들기 시작 |
+| `GET /radio/{tripId}/segments?after=` | 준비된 다음 조각(DJ 멘트 문장별 음성, 노래, 배경음악) |
+| `GET /radio/audio/{file}` | 음성·곡 파일(WAV) |
+| `POST /radio/{tripId}/events` | 차량 이벤트(비, 정체, 도착 5분 전 등)로 남은 편성 고치기 |
+| `POST /radio/{tripId}/end` | 방송 끝 |
+
+**공통·옆자리 때 것** (형식: [docs/api-contract.md](../docs/api-contract.md))
+
 | 경로 | 내용 |
 |---|---|
 | `GET /health` | 서버 상태 확인 |
-| `POST /trip/start` | 운행 시작. 먼저 걸 말을 미리 준비 |
-| `POST /decide` | 대화 한 턴. `Accept: text/event-stream`이면 문장마다 SSE로, 아니면 JSON 한 번으로 |
-| `POST /trip/end` | 운행 끝. 요약은 뒤에서 |
-
-요청·응답 형식은 [docs/api-contract.md](../docs/api-contract.md)에 있다. 팀 합의 전 초안이다.
+| `POST /trip/start`, `POST /decide`, `POST /trip/end` | 옆자리(대화) 때의 운행 시작·대화 한 턴·운행 끝. 라디오가 자리 잡으면 지운다 |
 
 ## 구조
 
@@ -50,6 +58,8 @@ ai/
     llm/                  Gemini·Mock 연결, 시간 초과·재요청 처리, 응답 형식 검사(schemas/)
     session.py            이번 운행의 대화 상태(서버 메모리)
     time_utils.py         한국 시간, 날짜 표(오늘·이번 주말·다음 주)
+    radio/                라디오: 주제·DJ 목록(catalog), 편성표(planner), 방송 상태·미리 만들기·이벤트(show),
+                          DJ 멘트 만들기(producers, 지금은 Mock), 곡 목록(music), WAV 도구(audio)
     balance_game/         밸런스 게임 카드 51장과 카드 고르기(라디오에서는 쓰지 않음)
   prototype/              라디오 시제품(radio_demo.py)
   docs/                   라디오 B 계획(radio-plan.md)
