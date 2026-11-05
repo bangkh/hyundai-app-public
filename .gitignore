@@ -22,3 +22,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# 라디오 시제품 결과물
+ai/prototype/out/

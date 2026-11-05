@@ -2,6 +2,10 @@
 
 차량 앱(A·C·D)이 AI 서버(B, `ai/`)와 주고받는 형식이다. 회의에서 정한 뒤 바뀌는 부분은 이 문서와 `ai/seatmate/api/contract.py`를 같이 고친다.
 
+> **2026-11-05 주제가 개인화 라디오로 바뀌었다.**
+> - **차량 상태(`vehicle`)** 형식은 라디오에서도 그대로 쓴다. A의 라디오용 데이터(`route`, `places` 등)까지 받도록 맞췄다.
+> - **운행 시작·대화 한 턴·운행 끝 API**(1~3장)는 옆자리(대화) 때 것이다. 라디오 API(방송 시작, 다음 조각 가져오기, 이벤트 보내기)로 바뀔 예정이다. 초안은 [라디오 B 계획](../ai/docs/radio-plan.md) 9장에 있다.
+
 ## 한눈에 보기
 
 | 언제 | 요청 | 응답 |
@@ -183,41 +187,40 @@ Android에서는 `com.squareup.okhttp3:okhttp-sse` 라이브러리로 받을 수
 
 ## 차량 상태 `vehicle`
 
-A의 `VehicleState`([차량 이벤트](vehicle-events.md), `a/vehicle-events` 브랜치)를 JSON으로 바꿔 그대로 보낸다.
+A의 `VehicleState`를 JSON으로 바꿔 **그대로** 보낸다. 필드 목록과 출처는 A의 [차량 데이터 API](vehicle-events.md)(`a/radio-vehicle-api` 브랜치, PR #6)에 있다. 서버 검사는 `ai/seatmate/api/vehicle.py`에 있다.
 
 ```json
 {
-  "passengerSeated": false, "passengerDoorOpen": false, "speedKmh": 62.0, "gear": "DRIVE",
+  "passengerSeated": true, "occupants": 2, "speedKmh": 0.0, "gear": "PARK",
   "turnSignalOn": false, "warningActive": false,
-  "nextTurnMeters": 1250.0, "remainingMin": 15, "destination": "판교역", "region": "수정구 시흥동",
+  "destination": "판교역", "remainingMin": 16, "remainingKm": 3.1, "tollWon": 0, "nextTurnMeters": 80.0,
+  "region": "수정구 시흥동", "latitude": 37.4127, "longitude": 127.0947, "speedLimitKmh": null,
+  "route": {
+    "maneuvers": [{"kind": "LEFT", "description": "기업지원허브 방면", "distanceM": 80.0, "branch": false}],
+    "jams": [{"level": "HEAVY", "roadName": "대왕판교로", "fromName": "", "toName": "판교테크노중앙사거리",
+              "startM": 1100.0, "lengthM": 500.0, "avgKmh": 8.7}],
+    "incidents": [], "cautions": [], "waypoints": [], "delayMin": 7
+  },
+  "places": [{"name": "판교역", "kind": "RECENT", "latitude": 37.3947, "longitude": 127.1112, "distanceM": 3211, "etaMin": 16}],
+  "fuelPercent": null, "batteryPercent": 12, "rangeKm": 40.0, "tripMin": null, "tripKm": null,
+  "wiperOn": true, "cabinTempC": 19.1, "outsideTempC": 25.0, "drivingMode": null,
   "source": "pleos"
 }
 ```
 
-| 필드 | 형식 | 뜻 |
-|---|---|---|
-| `passengerSeated` | boolean / null | 조수석에 사람이 앉아 있는지 |
-| `passengerDoorOpen` | boolean / null | 조수석 문이 열려 있는지 |
-| `speedKmh` | 숫자 0~300 / null | 속도(km/h) |
-| `gear` | `PARK` / `REVERSE` / `NEUTRAL` / `DRIVE` / `UNKNOWN` | 기어 |
-| `turnSignalOn` | boolean / null | 방향지시등이 켜져 있는지 |
-| `warningActive` | boolean / null | 고장·위험 경고등이 켜졌거나 깜빡이는지 |
-| `nextTurnMeters` | 숫자 0 이상 / null | 다음 길 안내 지점까지 거리(m). 경로가 없으면 `null` |
-| `remainingMin` | 정수 0~1440 / null | 목적지까지 남은 시간(분) |
-| `destination` | 문자열 50자 이하 / null | 목적지 이름 |
-| `region` | 문자열 50자 이하 / null | 현재 지역. 번지를 뺀 주소 앞부분. 예: "수정구 시흥동" |
-| `source` | `pleos` / `mock` | 실제 차량인지 Mock인지 |
+**서버가 받는 방식**
 
-A의 `VehicleState`에는 없지만 앱이 채워 보낼 수 있는 필드:
+| 규칙 | 내용 |
+|---|---|
+| 모두 선택 | 빠진 필드, `null`, `gear: "UNKNOWN"`은 "모름"으로 보고 결과에서 뺀다 |
+| 위치는 버린다 | `latitude`·`longitude`(현재 위치, 저장 장소, 사고 위치)는 형식만 검사하고 버린다. 라디오에는 동네 이름(`region`)과 걸리는 시간(`etaMin`)이면 충분하고, 정확한 위치는 저장하지 않는다 |
+| 목록은 앞쪽만 | 안내 지점은 가까운 3개 + 출구·휴게소(`branch`) 2개, 정체·사고·주의 구간은 5개, 저장 장소는 8개까지만 남긴다 |
+| 값 범위 | 예: `batteryPercent` 0~100 정수, `jams[].level`은 `FAST`/`MODERATE`/`SLOW`/`HEAVY`, `drivingMode`는 `NORMAL`/`ECO`/`SPORT`. 범위는 `vehicle.py` 참고 |
+| 모르는 필드 | 400으로 거절하고 위치를 알려 준다. 예: `vehicle.route.jams[0].level는 FAST, MODERATE, SLOW, HEAVY 중 하나여야 합니다` |
+| 추가 필드 | A의 `VehicleState`에 없는 `drivingMinutes`(운행 시작 후 지난 분)도 받는다 |
 
-| 필드 | 형식 | 뜻 |
-|---|---|---|
-| `drivingMinutes` | 정수, 0~1440 | 운행을 시작한 뒤 지난 시간(분). 오래 운전하면 쉬어 가기를 권할 때 쓴다 |
-
-- 모두 선택이다. `null`과 `UNKNOWN`은 "모름"으로 보고 LLM에 넘기지 않는다.
-- 서버는 이 값을 대화 소재로만 쓴다. 예를 들어 목적지나 지역 이야기를 꺼내거나, 두 시간째 운전 중이면 쉬어 가자고 권한다. 말해도 되는지는 `canSpeak`로만 정한다. 방향지시등·경고등·길 안내가 가까울 때 말하지 않는 판단은 D의 정책 엔진이 한다.
-- 목적지와 지역은 이번 운행 대화에만 쓰고, 운행 끝 요약과 장기 기억에는 넣지 않는다(정확한 위치는 저장하지 않는다는 원칙).
-- 목록에 없는 필드는 400으로 거절한다. 오타를 빨리 찾기 위해서다. 필드를 늘리려면 A·B가 같이 정한다.
+- 서버는 이 값을 방송 소재와 편성에만 쓴다(남은 시간에 맞춘 방송 길이, 비, 정체, 도착 등). 말해도 되는지는 앱의 정책 엔진이 판단한다.
+- 필드를 늘리거나 이름을 바꾸려면 A·B가 같이 정하고, `vehicle.py`와 이 문서를 같이 고친다.
 
 ## 직접 시험하기
 
@@ -238,12 +241,10 @@ curl -X POST localhost:8000/trip/end -H 'Content-Type: application/json' \
 
 느린 응답이나 실패는 `ai/.env`의 `LLM_MOCK_LATENCY_MS`, `LLM_MOCK_FAIL`로 흉내 낼 수 있다.
 
-## 회의에서 정할 것
+## 정한 것과 정할 것
 
-1. **정책 엔진의 위치(B 결정, D 확인 필요):** 정책 엔진은 앱(Kotlin) 안에 두고, 서버에는 판단 결과만 `canSpeak`로 보낸다. 안전 판단은 네트워크를 거치지 않고 바로 해야 하고, 말하기 직전 재확인도 어차피 앱이 해야 하며, A의 이벤트가 이미 앱 안에 있기 때문이다.
-2. **`vehicle` 필드(A):** A의 `VehicleState`(경고등·길 안내·목적지·지역 포함)에 맞췄다. `drivingMinutes`를 누가 채울지 정한다.
-3. **`proactive`를 부르는 조건(D):** 예: 직진 순항이 1분 이상 이어지고 길 안내 음성이 없을 때.
-4. **`driverId`:** 무엇으로 만들지. 예: 차량 프로필 ID, 앱 설치 ID.
-5. **도구 동작:** 휴게소 경유지 추가처럼 앱이 실행할 동작을 `end`에 어떻게 담을지. 도구 목록을 정한 뒤 추가한다. 예: `"tool": { "name": "add_rest_stop" }`
-6. **읽지 못한 문장:** 앱이 다 읽지 못하고 버린 문장을 서버에 알려 줄지. 지금은 서버가 보낸 말은 모두 운전자에게 전달된 것으로 기억한다.
-7. **PC 시뮬레이터(`frontend/`) 요청 필드:** 지금은 `userText`, `companion` 등을 보내서 400이 난다. `driverSaid`, `type`, `canSpeak`로 맞춘다. 응답의 `action`·`text`는 그대로 쓸 수 있다.
+**정한 것**
+- **정책 엔진은 앱(Kotlin) 안에 둔다.** 안전 판단(조용히 해야 할 때)은 네트워크를 거치지 않고 앱이 바로 한다. 라디오에서도 같다. 멘트를 멈추는 건 앱이 하고, 서버는 편성만 고친다.
+- **차량 상태는 A의 `VehicleState`를 그대로 받는다**(위 "차량 상태" 장).
+
+**정할 것**: 라디오 기준으로 [라디오 B 계획](../ai/docs/radio-plan.md) 13장에 모았다. 옆자리(대화) 때의 안건(`proactive` 조건, 도구 동작, 읽지 못한 문장, PC 시뮬레이터 필드)은 주제가 바뀌어 내려놓는다.

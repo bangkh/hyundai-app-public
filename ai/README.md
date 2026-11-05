@@ -1,6 +1,10 @@
-# 옆자리 AI 서버 (B: LLM / 에이전트)
+# AI 서버 (B: LLM / 에이전트)
 
-차량 상황과 운전자 말을 받아 지금 말할지(`speak` / `silent` / `ask_permission`), 무슨 말을 할지 정해 돌려주는 서버다. Python + FastAPI로 만들었고 화면은 없다.
+Python + FastAPI로 만든 서버다. 화면은 없다.
+
+> **2026-11-05 주제가 개인화 라디오로 바뀌었다.** 운전자가 고른 주제·DJ와 지금 운행(남은 시간, 비, 정체, 도착)에 맞춘 라디오 방송을 만든다. 계획은 [docs/radio-plan.md](docs/radio-plan.md), 시제품은 [prototype/radio_demo.py](prototype/radio_demo.py)에 있다.
+>
+> 아래의 대화 API와 대화 규칙은 옆자리(대화) 때 만든 것이다. Gemini 연결, 차량 상태 검사, 앱 토큰, 배포 설정은 라디오에서도 그대로 쓰고, 대화 흐름은 라디오 API로 바뀔 예정이다.
 
 ## 실행
 
@@ -22,6 +26,7 @@ macOS·Linux에서는 `.venv\Scripts\` 대신 `.venv/bin/`, `Copy-Item` 대신 `
 | `.venv\Scripts\python -m pytest` | 테스트 |
 | `.venv\Scripts\ruff check .` / `ruff format .` | 린트 / 코드 정리 |
 | `.venv\Scripts\python scripts\live_check.py` | 떠 있는 서버에 짧은 운행 시나리오를 보내 응답과 첫 문장까지 걸린 시간을 확인 |
+| `.venv\Scripts\python prototype\radio_demo.py <출력 폴더>` | 라디오 시제품: 설정과 운행 정보로 3분 남짓한 방송 한 편(WAV)과 대본을 만든다. `ai/.env`의 Gemini 키를 쓴다. `RADIO_TOPIC`(stock·love·idol·society), `RADIO_DJ`(warm_counsel·late_night·quick_brief)로 바꿔 볼 수 있다 |
 
 ## API
 
@@ -40,12 +45,14 @@ macOS·Linux에서는 `.venv\Scripts\` 대신 `.venv/bin/`, `Copy-Item` 대신 `
 ai/
   main.py                 서버 진입점 (uvicorn main:app)
   seatmate/
-    api/                  HTTP API, 요청 검사(contract.py), 앱 토큰
+    api/                  HTTP API, 요청 검사(contract.py), 차량 상태 검사(vehicle.py, A 형식), 앱 토큰
     agent/                대화 한 턴 처리(respond.py), 말투 규칙(prompts.py), 졸음·조용히 규칙, 운행 요약
     llm/                  Gemini·Mock 연결, 시간 초과·재요청 처리, 응답 형식 검사(schemas/)
     session.py            이번 운행의 대화 상태(서버 메모리)
     time_utils.py         한국 시간, 날짜 표(오늘·이번 주말·다음 주)
-    balance_game/         밸런스 게임 카드 51장과 카드 고르기
+    balance_game/         밸런스 게임 카드 51장과 카드 고르기(라디오에서는 쓰지 않음)
+  prototype/              라디오 시제품(radio_demo.py)
+  docs/                   라디오 B 계획(radio-plan.md)
   tests/                  pytest
   deploy/                 네이버 클라우드 배포(Docker, Caddy)
 ```
@@ -107,7 +114,11 @@ ai/
 
 ## 남은 일
 
-- 장기 기억 저장(운전자별 저장·불러오기, "잊어줘")
-- 밸런스 게임 흐름(할지 묻기 → 카드 → 답 해석과 반응)
-- 도구 호출(휴게소 경유지 추가 등). 도구 목록은 팀 합의 후
-- 요청 수 제한
+라디오 기준. 순서와 자세한 내용은 [docs/radio-plan.md](docs/radio-plan.md) 11장.
+
+1. 시제품 피드백 반영(조각마다 대본, 길이 맞추기, 맞춤법 확인, DJ·주제 비교)
+2. 편성표 모듈
+3. 조각 미리 만들기(대본 → 음성)
+4. 라디오 API(방송 시작, 다음 조각, 이벤트, 끝)
+5. 차량 이벤트 반영
+6. 곡 목록과 곡 고르기
