@@ -1,0 +1,9 @@
+import{describe,it,expect,vi,afterEach}from'vitest';
+import{RadioAudio}from'./audio';
+afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals()});
+describe('RadioAudio',()=>{
+ it('silent mode advances, pauses and cancels without sound',()=>{vi.useFakeTimers();const a=new RadioAudio();const done=vi.fn();a.onEnd=done;a.play('A'.repeat(20),'silent',1);vi.advanceTimersByTime(1000);expect(a.position).toBe(5);a.pause();vi.advanceTimersByTime(5000);expect(a.position).toBe(5);expect(a.state).toBe('paused');a.play(a.text,'silent',1,a.position);vi.advanceTimersByTime(3000);expect(done).toHaveBeenCalledOnce();expect(a.state).toBe('idle')});
+ it('requires installed local Korean voice',()=>{vi.stubGlobal('speechSynthesis',{cancel:vi.fn(),getVoices:()=>[{lang:'ko-KR',localService:false}]});const a=new RadioAudio();const error=vi.fn();a.onError=error;a.play('안녕하세요','speech',1);expect(a.state).toBe('error');expect(error).toHaveBeenCalledOnce()});
+ it('late speech completion cannot restart after cancellation',()=>{let u:any;vi.stubGlobal('speechSynthesis',{cancel:vi.fn(),getVoices:()=>[{lang:'ko-KR',localService:true}],speak:(x:any)=>u=x});vi.stubGlobal('SpeechSynthesisUtterance',class{constructor(public text:string){}});const a=new RadioAudio();const done=vi.fn();a.onEnd=done;a.play('첫 문장. 다음 문장.','speech',1);a.stop();u.onend();expect(done).not.toHaveBeenCalled();expect(a.state).toBe('idle')});
+ it('speech provider error stops playback and reports cause',()=>{let u:any;vi.stubGlobal('speechSynthesis',{cancel:vi.fn(),getVoices:()=>[{lang:'ko-KR',localService:true}],speak:(x:any)=>u=x});vi.stubGlobal('SpeechSynthesisUtterance',class{constructor(public text:string){}});const a=new RadioAudio();const error=vi.fn();a.onError=error;a.play('테스트.','speech',1);u.onerror({error:'synthesis-failed'});expect(a.state).toBe('error');expect(error).toHaveBeenCalledWith(expect.stringContaining('synthesis-failed'))});
+});

@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+*.sqlite*
+web/dist/
+web/test-results/
+.gradle/
+local.properties
+build/
