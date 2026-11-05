@@ -12,15 +12,15 @@ from dataclasses import dataclass
 DEFAULT_SHOW_MIN = 20  # 경로가 없어 남은 시간을 모를 때
 CLOSING_LEAD_SEC = 90
 SONG_SEC = 180  # 편성할 때 노래 한 곡의 어림 길이
-TALK_SEC = {"opening": 30, "story": 80, "talk": 45, "notice": 10, "closing": 20}
+TALK_SEC = {"opening": 30, "story": 80, "talk": 45, "closing": 20}
 _CYCLE = ("song", "story", "song", "talk")
 
 
 @dataclass(frozen=True)
 class Slot:
-    kind: str  # opening | story | talk | notice | song | closing
+    kind: str  # opening | story | talk | song | closing
     seconds: int  # 목표 길이. 노래는 어림값
-    reason: str | None = None  # notice일 때 이유(예: rain_started). 시그널 음악은 signal
+    reason: str | None = None  # 시그널 음악이면 signal
 
 
 def slot_seconds(kind: str) -> int:
@@ -55,13 +55,12 @@ def plan_show(remaining_min: int | None, *, lead_song: bool = True) -> list[Slot
     return [*head, Slot("opening", TALK_SEC["opening"]), *body, Slot("closing", TALK_SEC["closing"])]
 
 
-def replan(remaining_min: int, queued_sec: float, pending: list[Slot], last_kind: str | None) -> list[Slot]:
+def replan(remaining_min: int, queued_sec: float, last_kind: str | None) -> list[Slot]:
     """상황이 바뀌었을 때 아직 만들지 않은 조각을 다시 짠다.
 
     queued_sec: 이미 만든 조각 중 아직 재생되지 않았을 길이(지금부터 그만큼은 채워져 있다고 본다).
-    pending의 notice는 앞에 그대로 남긴다. last_kind가 노래면 멘트부터, 멘트면 노래부터 잇는다.
+    last_kind가 노래면 멘트부터, 멘트면 노래부터 잇는다.
     """
-    notices = [slot for slot in pending if slot.kind == "notice"]
-    budget = remaining_min * 60 - CLOSING_LEAD_SEC - queued_sec - TALK_SEC["closing"] - sum(s.seconds for s in notices)
+    budget = remaining_min * 60 - CLOSING_LEAD_SEC - queued_sec - TALK_SEC["closing"]
     start_index = 1 if last_kind == "song" else 0
-    return [*notices, *plan_body(max(int(budget), 0), start_index=start_index), Slot("closing", TALK_SEC["closing"])]
+    return [*plan_body(max(int(budget), 0), start_index=start_index), Slot("closing", TALK_SEC["closing"])]

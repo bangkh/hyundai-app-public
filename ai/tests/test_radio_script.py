@@ -51,6 +51,7 @@ def test_situation_keeps_only_safe_values():
             "delayMin": 7,
         },
         "places": [{"name": "회사", "kind": "OFFICE", "etaMin": 30}],
+        "batteryPercent": 12,  # 안내 멘트로 이어지므로 넘기지 않는다
     }
     assert situation_for_script(vehicle) == {
         "destination": "집",

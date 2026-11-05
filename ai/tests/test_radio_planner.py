@@ -1,4 +1,4 @@
-from seatmate.radio.planner import CLOSING_LEAD_SEC, DEFAULT_SHOW_MIN, Slot, plan_show, replan
+from seatmate.radio.planner import CLOSING_LEAD_SEC, DEFAULT_SHOW_MIN, plan_show, replan
 
 
 def kinds(slots):
@@ -29,10 +29,7 @@ def test_without_signal_song():
     assert kinds(plan_show(10, lead_song=False)) == ["opening", "song", "story", "song", "closing"]
 
 
-def test_replan_keeps_notices_and_alternates_after_last_segment():
-    pending = [Slot("notice", 10, "rain_started"), Slot("song", 180), Slot("closing", 20)]
-    after_song = replan(5, queued_sec=100, pending=pending, last_kind="song")
-    assert kinds(after_song) == ["notice", "story", "closing"]
-    after_talk = replan(10, queued_sec=0, pending=pending, last_kind="story")
-    assert kinds(after_talk)[:2] == ["notice", "song"]
-    assert kinds(replan(1, queued_sec=200, pending=[], last_kind="song")) == ["closing"]
+def test_replan_alternates_after_last_segment():
+    assert kinds(replan(5, queued_sec=100, last_kind="song")) == ["story", "closing"]
+    assert kinds(replan(10, queued_sec=0, last_kind="story"))[:1] == ["song"]
+    assert kinds(replan(1, queued_sec=200, last_kind="song")) == ["closing"]

@@ -14,7 +14,7 @@
 ① POST /radio/start ─────────────── 방송 시작(주제·DJ·차량 상태)
 ② GET  /radio/{tripId}/segments ──── 준비된 조각 가져오기 ┐ 대기열이 2개 이하로 줄면 다시
 ③      GET /radio/audio/{file} ───── 조각의 음성·곡 파일   ┘
-④ POST /radio/{tripId}/events ────── 차량 이벤트(비, 정체, 도착 5분 전 등)
+④ POST /radio/{tripId}/events ────── 차량 이벤트(정체, 도착 5분 전, 비, 오래 운전 등)
 ⑤ POST /radio/{tripId}/end ───────── 방송 끝
 ```
 
@@ -89,8 +89,8 @@
 
 | 필드 | 뜻 |
 |---|---|
-| `kind` | `opening` 오프닝, `story` 사연, `talk` 주제 토크, `notice` 상황 한마디, `song` 노래, `closing` 마무리 |
-| `reason` | `notice`일 때 이유: `rain_started`, `rain_stopped`, `traffic`, `rest`, `low_energy`, `passenger`. 첫 노래는 `signal`(시그널 음악) |
+| `kind` | `opening` 오프닝, `story` 사연, `talk` 주제 토크, `song` 노래, `closing` 마무리 |
+| `reason` | 첫 노래(시그널 음악)는 `signal`, 그 밖에는 `null` |
 | `text` | DJ 멘트 전체(화면 자막용). 노래면 `null` |
 | `sentences` | DJ 멘트 음성 덩어리. **순서대로 이어서 재생한다.** Mock은 한 문장씩, 실제 모드는 음성 합성 요청을 줄이려고 화자가 바뀔 때까지 한 덩어리다(혼자 진행하는 DJ면 보통 코너 하나가 한 덩어리) |
 | `sentences[].audioUrl` | **`null`이면 서버가 음성을 만들지 못한 것이다(음성 합성 한도 초과 등). 앱이 Pleos TTS로 `text`를 읽는다.** 이때 `durationSec`은 글자 수로 어림한 값이다 |
@@ -107,10 +107,9 @@
 
 **재생 (C)**
 - DJ 조각: `sentences`를 차례로 재생하고, 그동안 `bgm`을 작게(예: 15~20%) 반복해서 깐다. `audioUrl`이 `null`인 덩어리는 Pleos TTS로 `text`를 읽는다.
-- DJ 멘트를 멈출 수 있는 곳은 덩어리가 끝나는 곳이다. 실제 모드는 덩어리가 길어서, 조용해야 할 때는 덩어리 중간이라도 일시 정지했다가 이어 가는 편이 낫다(정할 것).
 - 노래 조각: `song.audioUrl`을 재생한다.
-- **조용해야 할 때(D의 정책 엔진: 방향지시등, 경고등, 길 안내 300m 앞 등):** DJ 멘트는 지금 문장이 끝나는 곳에서 멈추고, 조용해지면 다음 문장부터 이어 간다. 노래는 그대로 틀어도 된다(계획 13장에서 정할 것).
-- 내비 안내 음성이 나올 때는 안드로이드 오디오 포커스 규칙대로 소리를 줄인다.
+- **방송은 멈추지 않는다.** 실제 라디오처럼 회전, 경고등, 길 안내 때도 계속 나간다.
+- 내비 안내 음성이 나올 때는 일반 미디어처럼 안드로이드 오디오 포커스 규칙을 따르면 시스템이 방송 소리를 줄인다. ExoPlayer라면 `setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)..., handleAudioFocus = true)`.
 
 ## ③ 음성·곡 파일 `GET /radio/audio/{file}`
 
@@ -126,23 +125,20 @@
 { "ok": true, "change": "closing" }
 ```
 
-`type`은 A의 `VehicleEventType` 이름 그대로다. `vehicle`은 선택이고, 보내면 서버가 가진 차량 상태를 그걸로 바꾼다.
+`type`은 A의 `VehicleEventType` 이름 그대로다. `vehicle`은 선택이고, 보내면 서버가 가진 차량 상황을 그걸로 바꾼다.
+
+**차량 데이터는 안내 멘트로 따로 말하지 않는다.** "비가 오기 시작했네요", "배터리가 부족해요" 같은 코너를 끼워 넣지 않고, 다음에 만드는 사연·토크·선곡·방송 길이에 반영한다.
 
 | 이벤트 | 서버가 하는 것 | `change` |
 |---|---|---|
-| `ROUTE_STARTED` | `vehicle.remainingMin`으로 남은 편성을 다시 짠다 | `replanned` |
-| `TRAFFIC_AHEAD` | "길이 좀 막히네요" 안내를 넣고, 남은 시간이 있으면 편성을 다시 짠다 | `replanned` / `notice` |
+| `ROUTE_STARTED`, `TRAFFIC_AHEAD` | `vehicle.remainingMin`으로 남은 편성을 다시 짠다(막혀서 늦어지면 코너가 늘어난다) | `replanned` |
 | `ARRIVING_SOON`, `ROUTE_ENDED` | 남은 편성을 접고 다음 조각을 클로징으로 | `closing` |
-| `RAIN_STARTED` / `RAIN_STOPPED` | 비 안내를 넣는다. `vehicle.wiperOn`이 `true`면 다음 곡은 비 분위기 곡 | `notice` |
-| `LONG_DRIVE` | 쉬어 가기 안내 | `notice` |
-| `BRANCH_AHEAD` | 오래 운전했을 때만(`LONG_DRIVE` 뒤) 쉬어 가기 안내 | `notice` / `ignored` |
-| `LOW_ENERGY` | 주유·충전 안내 | `notice` |
-| `PASSENGER_BOARDED` | "함께 듣고 계시네요" 안내 | `notice` |
-| 그 밖(`QUIET_REQUIRED`, `GUIDANCE_IMMINENT` 등) | 아무것도 하지 않는다. 조용히 하는 건 앱이 바로 한다 | `ignored` |
+| `LONG_DRIVE` | 다음 사연·토크 안에서 쉬어 가기를 한마디 권하고, 밝은 곡을 고른다 | `updated` |
+| 그 밖(`RAIN_STARTED`, `PASSENGER_BOARDED` 등) | 차량 상황만 바꾼다. 비가 오면 비 오는 날 어울리는 이야기·선곡, 동승자가 있으면 함께 듣는 분위기로 다음 내용이 바뀐다 | `updated`(`vehicle`을 보냈을 때) / `ignored` |
 
-- 같은 안내는 10분 안에 다시 넣지 않는다(`TRAFFIC_AHEAD`가 자주 와도 괜찮다).
+- 이벤트에 `vehicle`을 같이 보내야 내용에 반영된다. 예: `RAIN_STARTED`에는 `"vehicle": { "wiperOn": true, ... }`
 - 클로징이 이미 만들어졌으면 모든 이벤트를 `ignored`로 처리한다.
-- **반영은 아직 만들지 않은 조각부터**다. 앱이 이미 받아 둔 조각은 그대로 나가므로, 반영이 대기열 길이만큼 늦을 수 있다. 대기열을 2개 정도로만 유지하면 늦어지는 시간이 짧다.
+- **반영은 아직 만들지 않은 조각부터**다. 앱이 이미 받아 둔 조각은 그대로 나가므로 대기열을 2개 정도로만 유지한다.
 
 ## ⑤ 방송 끝 `POST /radio/{tripId}/end`
 
@@ -170,7 +166,7 @@ curl -X POST localhost:8000/radio/test-1/end
 | 환경변수(`ai/.env`) | 기본값 | 뜻 |
 |---|---|---|
 | `RADIO_PRODUCER` | `LLM_PROVIDER=gemini`면 `gemini`, 아니면 `mock` | `gemini`: 실제 대본·음성. `mock`: 키 없이 정해진 대본과 임시 소리 |
-| `RADIO_TTS_CHUNK_CHARS` | `0` | 실제 모드에서 음성 덩어리 최대 글자 수. `0`이면 화자가 바뀔 때만 나눈다. 값을 주면 멈출 수 있는 지점이 늘지만 음성 합성 요청도 늘어난다 |
+| `RADIO_TTS_CHUNK_CHARS` | `0` | 실제 모드에서 음성 덩어리 최대 글자 수. `0`이면 화자가 바뀔 때만 나눈다. 값을 주면 덩어리가 짧아지지만 음성 합성 요청이 늘어난다 |
 | `RADIO_MOCK_TIME_SCALE` | `0.3` | Mock 음성 길이 배율. 1이면 실제 낭독 길이(초당 5자) |
 | `RADIO_MOCK_SONG_SEC` | `12` | Mock 곡 길이(초). 실제 곡은 3분 안팎 |
 | `RADIO_AUDIO_DIR` | 시스템 임시 폴더 아래 `seatmate-radio` | 음성·곡 파일을 두는 폴더 |

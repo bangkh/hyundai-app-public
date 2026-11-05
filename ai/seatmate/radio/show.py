@@ -2,8 +2,9 @@
 
 - 방송마다 편성표(pending)와 만든 조각(produced)을 서버 메모리에 둔다(서버 프로세스는 하나만 띄운다).
 - 앱에 넘긴 마지막 조각(cursor)보다 LOOKAHEAD개 앞까지 미리 만든다.
-- 차량 이벤트가 오면 아직 만들지 않은 조각부터 바꾼다. 이미 만든 조각은 그대로 나간다.
-  그래서 반영이 앱 대기열 길이만큼 늦을 수 있다(앱은 대기열에 두 조각 정도만 들고 있으면 된다).
+- 차량 데이터는 안내 멘트로 따로 말하지 않고, 방송 내용(대본·선곡·방송 길이)을 만드는 재료로만 쓴다.
+  이벤트가 오면 차량 상황을 바꾸고, 아직 만들지 않은 조각부터 반영된다. 이미 만든 조각은 그대로 나간다.
+- 실제 라디오처럼 회전·경고등·길 안내 때도 방송을 멈추지 않는다. 내비 안내 음성은 오디오 포커스로 소리만 줄어든다.
 """
 
 from __future__ import annotations
@@ -27,11 +28,10 @@ logger = logging.getLogger("seatmate.radio")
 AUDIO_PATH = "/radio/audio/"
 LOOKAHEAD = 2
 IDLE_TTL_MS = 90 * 60 * 1000
-NOTICE_COOLDOWN_MS = 10 * 60 * 1000
 RETRY_AFTER_SEC = 2
 ESTIMATED_CHARS_PER_SEC = 6  # 음성이 없을 때 길이 어림(앱이 Pleos TTS로 읽는 시간)
 
-# A의 VehicleEventType 전체. 라디오가 쓰지 않는 것(조용히 해야 할 때 등)은 받고 무시한다.
+# A의 VehicleEventType 전체. 라디오 내용에 쓰지 않는 것(방향지시등, 경고등 등)은 받고 무시한다.
 EVENT_TYPES = (
     "PASSENGER_BOARDED",
     "PASSENGER_LEFT",
@@ -57,13 +57,6 @@ EVENT_TYPES = (
     "RAIN_STARTED",
     "RAIN_STOPPED",
 )
-_NOTICE_EVENTS = {
-    "RAIN_STARTED": "rain_started",
-    "RAIN_STOPPED": "rain_stopped",
-    "LONG_DRIVE": "rest",
-    "LOW_ENERGY": "low_energy",
-    "PASSENGER_BOARDED": "passenger",
-}
 
 
 @dataclass(frozen=True)
@@ -127,8 +120,7 @@ class Show:
     files: list[str] = field(default_factory=list)
     played_tracks: set[str] = field(default_factory=set)
     next_track: Track | None = None  # 다음 노래(바로 앞 멘트에서 소개한 곡)
-    notice_at: dict[str, int] = field(default_factory=dict)
-    long_drive: bool = False
+    long_drive: bool = False  # 오래 운전함(A의 LONG_DRIVE). 다음 멘트에서 쉬어 가기를 권하고 밝은 곡을 고른다
 
     @property
     def closing_made(self) -> bool:
@@ -144,7 +136,7 @@ class SegmentsResult:
 
 @dataclass(frozen=True)
 class EventResult:
-    change: str  # replanned | notice | closing | ignored
+    change: str  # replanned(편성 다시 짬) | closing(마무리로) | updated(상황만 바꿈) | ignored
 
 
 class UnknownSegment(ValueError):
@@ -199,8 +191,8 @@ class RadioService:
         return SegmentsResult(new, done, None if new or done else RETRY_AFTER_SEC)
 
     def event(self, show: Show, event_type: str, vehicle: dict[str, Any] | None) -> EventResult:
-        now = self.now()
-        show.last_activity_at = now
+        """차량 상황을 바꾸고, 방송 길이나 마무리가 달라지면 편성을 고친다. 안내 멘트는 따로 넣지 않는다."""
+        show.last_activity_at = self.now()
         if vehicle is not None:
             show.vehicle = vehicle
         if show.closing_made:
@@ -209,23 +201,15 @@ class RadioService:
         if event_type in ("ARRIVING_SOON", "ROUTE_ENDED"):
             show.pending = [slot for slot in show.pending if slot.kind == "closing"] or [Slot("closing", 20)]
             change = "closing"
-        elif event_type in ("ROUTE_STARTED", "TRAFFIC_AHEAD"):
-            change = "ignored"
-            if event_type == "TRAFFIC_AHEAD" and self._add_notice(show, "traffic", now):
-                change = "notice"
-            remaining = (show.vehicle or {}).get("remainingMin")
-            if remaining is not None:
-                last_kind = show.produced[-1].kind if show.produced else None
-                show.pending = replan(remaining, self._queued_sec(show), show.pending, last_kind)
-                change = "replanned"
-        elif event_type == "BRANCH_AHEAD":
-            change = "notice" if show.long_drive and self._add_notice(show, "rest", now) else "ignored"
-        elif event_type in _NOTICE_EVENTS:
-            if event_type == "LONG_DRIVE":
-                show.long_drive = True
-            change = "notice" if self._add_notice(show, _NOTICE_EVENTS[event_type], now) else "ignored"
+        elif event_type in ("ROUTE_STARTED", "TRAFFIC_AHEAD") and (show.vehicle or {}).get("remainingMin") is not None:
+            last_kind = show.produced[-1].kind if show.produced else None
+            show.pending = replan(show.vehicle["remainingMin"], self._queued_sec(show), last_kind)  # type: ignore[index]
+            change = "replanned"
+        elif event_type == "LONG_DRIVE":
+            show.long_drive = True
+            change = "updated"
         else:
-            change = "ignored"
+            change = "updated" if vehicle is not None else "ignored"
         self._kick(show)
         return EventResult(change)
 
@@ -282,6 +266,7 @@ class RadioService:
                 now_ms=self.now(),
                 vehicle=show.vehicle,
                 reason=slot.reason,
+                hints=("long_drive",) if show.long_drive else (),
                 next_track_title=show.next_track.title if show.next_track else None,
                 recent_texts=tuple(s.text for seg in show.produced[-4:] for s in seg.sentences),
             )
@@ -306,23 +291,13 @@ class RadioService:
         tags = ["morning" if 5 <= hour < 11 else "evening" if 17 <= hour < 22 else "night" if hour >= 22 or hour < 5 else "calm"]
         if (show.vehicle or {}).get("wiperOn"):
             tags.insert(0, "rain")
-        if (show.vehicle or {}).get("drivingMode") == "SPORT":
+        if (show.vehicle or {}).get("drivingMode") == "SPORT" or show.long_drive:
             tags.append("bright")
         return tuple(tags)
 
     def _queued_sec(self, show: Show) -> float:
         """이미 만든 조각 중 아직 재생되지 않았을 길이. 앱이 마지막으로 가져간 조각부터 뒤를 더한 어림값."""
         return sum(segment.duration_sec for segment in show.produced[max(show.cursor, 0) :])
-
-    def _add_notice(self, show: Show, reason: str, now: int) -> bool:
-        if any(slot.reason == reason for slot in show.pending):
-            return False
-        last = show.notice_at.get(reason)
-        if last is not None and now - last < NOTICE_COOLDOWN_MS:
-            return False
-        show.notice_at[reason] = now
-        show.pending.insert(0, Slot("notice", 10, reason))  # 다음에 만들 조각으로
-        return True
 
     def _sweep(self, now: int) -> None:
         for trip_id in [t for t, s in self.shows.items() if now - s.last_activity_at >= IDLE_TTL_MS]:

@@ -28,12 +28,17 @@ SYSTEM_PROMPT = """너는 한국 라디오 방송의 대본 작가다. 한 명�
   - opening: 인사, 시간대·날씨·목적지 같은 지금 상황 한두 마디, 오늘의 주제 소개
   - story: "오늘의 이야기 한 편 들려드릴게요"처럼 소개하고, 주제에 맞는 지어낸 이야기를 들려준 뒤 짧게 반응한다. 실제 청취자가 보낸 사연이라고 말하지 않는다
   - talk: 주제에 맞는 짧은 이야기나 생각거리
-  - notice: reason에 맞는 상황 한마디만 짧게(rain_started 비 시작, rain_stopped 비 그침, traffic 길이 막힘, rest 오래 운전함, low_energy 연료·배터리 부족, passenger 동승자 탑승)
   - closing: 도착 인사와 마무리
 - nextSong이 있으면 마지막 문장에서 그 제목 그대로 다음 곡을 소개한다. 없으면 노래 이야기를 하지 않는다. 다른 곡 제목이나 가수 이름은 지어내지 않는다.
 - 주제 규칙(topic.rules)을 지킨다.
-- 상황(situation)은 자연스럽게 한두 마디만 녹인다. 길 안내(좌회전, 우회전, 차로 변경, 출구로 나가기 등)는 하지 않는다.
-- 차량 신호 이름을 그대로 말하지 않고 사람이 느끼는 말로 바꾼다. 예: wiperOn은 "와이퍼가 움직이네요"가 아니라 "비가 오네요", batteryPercent는 "배터리가 얼마 안 남았어요".
+- 상황(situation)과 힌트(hints)는 방송 내용을 만드는 재료로 쓴다. 차량 상태를 따로 알리는 안내 방송처럼 말하지 않는다.
+  - 비가 오면(wiperOn) 비 오는 날에 어울리는 이야기와 말투로
+  - 함께 탄 사람이 있으면(occupants 2 이상) 함께 듣는 분위기로
+  - 길이 막히면(trafficDelayMin) 천천히 가는 길에 어울리는 이야기로
+  - 오래 운전했으면(hints.longDrive) 그 코너 안에서 쉬어 가기를 한마디만 자연스럽게 권한다
+  - 목적지·지역·시간대는 이야기의 배경으로 한두 마디만
+- 길 안내(좌회전, 우회전, 차로 변경, 출구로 나가기 등)는 하지 않는다.
+- 차량 신호 이름을 그대로 말하지 않고 사람이 느끼는 말로 바꾼다. 예: wiperOn은 "와이퍼가 움직이네요"가 아니라 "비가 오네요".
 - 맞춤법에 맞는 표준어로 쓴다. 뜻이 분명하지 않은 말이나 사전에 없는 의성어·의태어는 쓰지 않는다.
 - 사실을 지어내지 않는다. 날짜·숫자·뉴스는 데이터에 있는 것만 쓴다. facts가 없으면 시세나 지수 숫자를 말하지 않는다.
 - recentTexts에 이미 한 말은 되풀이하지 않는다.
@@ -132,15 +137,15 @@ _SITUATION_KEYS = (
     "occupants",
     "passengerSeated",
     "tripMin",
-    "fuelPercent",
-    "batteryPercent",
-    "rangeKm",
     "drivingMode",
 )
 
 
 def situation_for_script(vehicle: dict[str, Any] | None) -> dict[str, Any] | None:
-    """대본에 쓸 만한 것만 고른다. 안내 지점·저장 장소·속도처럼 길 안내나 위치로 이어질 값은 넘기지 않는다."""
+    """대본에 쓸 만한 것만 고른다.
+
+    안내 지점·저장 장소·속도처럼 길 안내나 위치로 이어질 값, 연료·배터리처럼 안내 멘트로 이어질 값은 넘기지 않는다.
+    """
     if not vehicle:
         return None
     situation = {key: vehicle[key] for key in _SITUATION_KEYS if key in vehicle}

@@ -70,6 +70,13 @@ async def test_writes_script_then_speaks_it_in_one_call():
     data = llm.requests[0].data
     assert data["targetChars"] == 60 and data["nextSong"] == "창밖의 비" and data["dj"]["speakers"] == ["A"]
     assert llm.requests[0].task == "summary"  # 토크는 정확성 우선 모델부터
+    assert data["hints"] is None
+
+
+async def test_long_drive_hint_reaches_the_script_model():
+    llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
+    await GeminiProducer(lambda: llm, FakeTts()).speak(request(hints=("long_drive",)))
+    assert llm.requests[0].data["hints"] == {"longDrive": True}
 
 
 async def test_rewrites_when_check_fails_and_tells_the_problem():

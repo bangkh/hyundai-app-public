@@ -40,6 +40,19 @@ async def play_all(radio, show):
     raise AssertionError("방송이 끝나지 않음")
 
 
+async def play_all_until(radio, show, enough):
+    seen, after = list(show.produced[: show.cursor + 1]), (show.produced[show.cursor].id if show.cursor >= 0 else None)
+    for _ in range(100):
+        await settle(show)
+        result = radio.segments(show, after)
+        seen += result.segments
+        if enough(seen) or result.done:
+            return seen
+        if result.segments:
+            after = result.segments[-1].id
+    raise AssertionError("원하는 조각이 나오지 않음")
+
+
 async def test_start_prepares_two_segments_ahead(radio):
     show = radio.start("trip-1", "stock", "warm_counsel", {"destination": "집", "remainingMin": 20})
     await settle(show)
@@ -80,25 +93,43 @@ async def test_rain_picks_rain_music_and_mentions_it(radio):
     assert "비가 오네요" in show.produced[1].payload()["text"]
 
 
-async def test_events_change_what_comes_next(radio):
+async def test_events_update_content_instead_of_adding_notices(radio):
     show = radio.start("trip-1", "stock", "warm_counsel", {"remainingMin": 30})
     await settle(show)
-    assert radio.event(show, "RAIN_STARTED", None).change == "notice"
-    assert show.pending[0].reason == "rain_started"
-    assert radio.event(show, "RAIN_STARTED", None).change == "ignored"  # 10분 안에 같은 안내는 다시 넣지 않는다
-    assert radio.event(show, "QUIET_REQUIRED", None).change == "ignored"  # 조용히 하는 건 앱이 한다
+    pending_before = [s.kind for s in show.pending]
 
-    assert radio.event(show, "ROUTE_STARTED", {"remainingMin": 8}).change == "replanned"
-    assert show.pending[0].reason == "rain_started" and show.pending[-1].kind == "closing"
+    # 비·동승자 같은 이벤트는 안내 코너를 넣지 않고 차량 상황만 바꾼다.
+    assert radio.event(show, "RAIN_STARTED", {"remainingMin": 30, "wiperOn": True}).change == "updated"
+    assert show.vehicle["wiperOn"] is True
+    assert [s.kind for s in show.pending] == pending_before
+    assert radio.event(show, "QUIET_REQUIRED", None).change == "ignored"  # 방송은 멈추지 않는다
 
-    assert radio.event(show, "LONG_DRIVE", None).change == "notice"
-    assert radio.event(show, "BRANCH_AHEAD", None).change == "ignored"  # 같은 휴식 안내가 이미 있음
+    assert radio.event(show, "ROUTE_STARTED", {"remainingMin": 8, "wiperOn": True}).change == "replanned"
+    assert show.pending[-1].kind == "closing"
 
     assert radio.event(show, "ARRIVING_SOON", None).change == "closing"
     assert [s.kind for s in show.pending] == ["closing"]
     segments = await play_all(radio, show)
     assert segments[-1].kind == "closing"
+    assert all(s.kind != "notice" for s in show.produced)
     assert radio.event(show, "TRAFFIC_AHEAD", {"remainingMin": 20}).change == "ignored"  # 클로징 뒤에는 바꾸지 않는다
+
+
+async def test_long_drive_goes_into_the_next_talk_and_brightens_music(radio):
+    show = radio.start("trip-1", "love", "warm_counsel", {"remainingMin": 60})
+    await settle(show)
+    assert radio.event(show, "LONG_DRIVE", None).change == "updated"  # vehicle 없이 와도 오래 운전했다는 표시는 남긴다
+    assert show.long_drive is True
+    segments = await play_all_until(radio, show, lambda segs: any(s.kind in ("story", "talk") for s in segs[2:]))
+    later_talk = next(s for s in segments[2:] if s.kind in ("story", "talk"))
+    assert "쉬어 가도 좋아요" in later_talk.payload()["text"]
+    assert "bright" in radio._wanted_tags(show)
+
+
+async def test_passenger_changes_the_opening_mood(radio):
+    show = radio.start("trip-1", "love", "warm_counsel", {"occupants": 2, "remainingMin": 20})
+    await settle(show)
+    assert "함께 듣고 계시네요" in show.produced[1].payload()["text"]
 
 
 async def test_end_removes_show_and_its_voice_files(radio):

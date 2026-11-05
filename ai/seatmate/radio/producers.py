@@ -26,13 +26,14 @@ logger = logging.getLogger("seatmate.radio")
 
 @dataclass(frozen=True)
 class ScriptRequest:
-    kind: str  # opening | story | talk | notice | closing
+    kind: str  # opening | story | talk | closing
     target_sec: int
     topic: str
     dj: str
     now_ms: int
     vehicle: dict[str, Any] | None = None
-    reason: str | None = None  # notice 이유
+    reason: str | None = None
+    hints: tuple[str, ...] = ()  # 차량 데이터에서 온 내용 힌트. 예: long_drive(오래 운전함)
     next_track_title: str | None = None  # 이 멘트 다음에 나갈 곡
     recent_texts: tuple[str, ...] = field(default_factory=tuple)  # 이번 방송에서 앞서 한 멘트(반복 방지)
 
@@ -76,14 +77,6 @@ _TALKS = {
     "idol": "좋아하는 마음은 일상을 버티게 하는 힘이 되죠. 오늘 하루도 그 힘으로 잘 버티셨어요.",
     "society": "출퇴근길이 길어질수록 내 시간은 줄어들죠. 오늘은 이 시간만큼은 나를 위해 쓰셨으면 해요.",
 }
-_NOTICES = {
-    "rain_started": "비가 오기 시작했네요. 빗길 천천히 가세요.",
-    "rain_stopped": "비가 그쳤네요. 창밖이 한결 맑아졌어요.",
-    "traffic": "앞쪽 길이 좀 막히네요. 그동안 이야기 하나 더 들려드릴게요.",
-    "rest": "오래 운전하셨네요. 가까운 휴게소에서 잠깐 쉬어 가세요.",
-    "low_energy": "연료나 배터리가 얼마 남지 않았어요. 미리 채워 두세요.",
-    "passenger": "함께 듣고 계시네요. 반가워요.",
-}
 
 
 def mock_script(request: ScriptRequest) -> str:
@@ -98,16 +91,18 @@ def mock_script(request: ScriptRequest) -> str:
             parts.append(f"{vehicle['destination']}까지 {vehicle['remainingMin']}분, 함께 가요.")
         if vehicle.get("wiperOn"):
             parts.append("비가 오네요, 천천히 가요.")
+        if (vehicle.get("occupants") or 0) >= 2 or vehicle.get("passengerSeated"):
+            parts.append("오늘은 함께 듣고 계시네요.")
         parts.append(f"오늘의 주제는 {topic['label']}이에요.")
     elif request.kind == "story":
         parts.append(_STORIES[request.topic])
     elif request.kind == "talk":
         parts.append(_TALKS[request.topic])
-    elif request.kind == "notice":
-        parts.append(_NOTICES.get(request.reason or "", "잠깐 소식 하나 전해 드릴게요."))
     elif request.kind == "closing":
         place = f"{vehicle['destination']}에 " if vehicle.get("destination") else ""
         parts.append(f"곧 {place}도착이에요. 오늘 방송은 여기까지예요. 조심히 들어가세요.")
+    if "long_drive" in request.hints and request.kind in ("story", "talk"):
+        parts.append("오래 달리셨네요. 다음 쉼터에서 잠깐 쉬어 가도 좋아요.")
     if request.next_track_title and request.kind != "closing":
         parts.append(f"다음 곡은 {request.next_track_title}이에요.")
     return " ".join(parts)
@@ -134,11 +129,10 @@ _KIND_STYLE = {
     "opening": "bright, welcoming opening",
     "story": "warm storytelling",
     "talk": "conversational",
-    "notice": "brief and clear",
     "closing": "gentle sign-off",
 }
 # 짧고 바로 나가야 하는 코너는 빠른 모델(realtime), 나머지는 정확성 우선 모델(summary)부터 쓴다.
-_FAST_KINDS = {"opening", "notice", "closing"}
+_FAST_KINDS = {"opening", "closing"}
 
 
 def group_for_tts(lines: list[ScriptLine], max_chars: int = 0) -> list[tuple[str, str]]:
@@ -225,6 +219,7 @@ class GeminiProducer:
             "targetChars": target,
             "now": seoul_date_time(request.now_ms),
             "situation": situation_for_script(request.vehicle),
+            "hints": {"longDrive": True} if "long_drive" in request.hints else None,
             "nextSong": request.next_track_title,
             "recentTexts": list(request.recent_texts[-6:]),
             "facts": None,
