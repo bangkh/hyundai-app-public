@@ -1,7 +1,8 @@
 """편성표: 남은 시간에 맞춰 앞으로 나갈 조각 순서를 짠다. LLM이 아니라 규칙으로 짠다(길이 계산이 틀리지 않게).
 
-기본 순서: opening → song → story → song → talk → song → story → ... → closing
-클로징은 도착 CLOSING_LEAD_SEC 전에 시작하도록 둔다.
+기본 순서: (시그널 음악) → opening → song → story → song → talk → song → story → ... → closing
+- 시그널 음악: 첫 멘트의 대본·음성을 만드는 동안(10~20초) 조용하지 않게 노래로 시작한다.
+- 클로징은 도착 CLOSING_LEAD_SEC 전에 시작하도록 둔다.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ _CYCLE = ("song", "story", "song", "talk")
 class Slot:
     kind: str  # opening | story | talk | notice | song | closing
     seconds: int  # 목표 길이. 노래는 어림값
-    reason: str | None = None  # notice일 때 이유. 예: rain_started
+    reason: str | None = None  # notice일 때 이유(예: rain_started). 시그널 음악은 signal
 
 
 def slot_seconds(kind: str) -> int:
@@ -44,13 +45,14 @@ def plan_body(budget_sec: int, *, start_index: int = 0) -> list[Slot]:
     return slots
 
 
-def plan_show(remaining_min: int | None) -> list[Slot]:
+def plan_show(remaining_min: int | None, *, lead_song: bool = True) -> list[Slot]:
     total = (remaining_min if remaining_min is not None else DEFAULT_SHOW_MIN) * 60
-    budget = total - CLOSING_LEAD_SEC - TALK_SEC["opening"] - TALK_SEC["closing"]
+    head = [Slot("song", SONG_SEC, "signal")] if lead_song else []
+    budget = total - CLOSING_LEAD_SEC - TALK_SEC["opening"] - TALK_SEC["closing"] - sum(s.seconds for s in head)
     body = plan_body(max(budget, 0))
     if not body:
         body = [Slot("talk", TALK_SEC["talk"])]  # 아주 짧은 운행: 인사, 짧은 토크, 마무리
-    return [Slot("opening", TALK_SEC["opening"]), *body, Slot("closing", TALK_SEC["closing"])]
+    return [*head, Slot("opening", TALK_SEC["opening"]), *body, Slot("closing", TALK_SEC["closing"])]
 
 
 def replan(remaining_min: int, queued_sec: float, pending: list[Slot], last_kind: str | None) -> list[Slot]:

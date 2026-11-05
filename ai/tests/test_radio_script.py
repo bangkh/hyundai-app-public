@@ -1,0 +1,62 @@
+import pytest
+
+from seatmate.radio.script import ScriptLine, check_script, parse_script, situation_for_script
+
+
+def lines(text):
+    return [ScriptLine("A", text)]
+
+
+def test_parse_keeps_known_speakers_only():
+    assert parse_script({"lines": [{"speaker": "A", "text": " 안녕하세요. "}]}, ["A"]) == [ScriptLine("A", "안녕하세요.")]
+    assert parse_script({"lines": [{"speaker": "B", "text": "안녕"}]}, ["A"]) is None
+    assert parse_script({"lines": [{"speaker": "A", "text": "줄\n바꿈"}]}, ["A"]) is None
+    assert parse_script({"lines": []}, ["A"]) is None
+    assert parse_script("안녕", ["A"]) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "topic", "message", "severe"),
+    [
+        ("지금 반도체주를 사세요. " * 4, "stock", "투자 권유", True),
+        ("오늘 코스피는 2500을 넘었어요. " * 4, "stock", "시세 데이터", True),
+        ("요즘 주가가 3% 올랐대요. " * 4, "stock", "시세 데이터", True),
+        ("대통령 이야기를 해 볼게요. " * 4, "society", "정당", True),
+        ("다음 교차로에서 좌회전하세요. " * 4, "love", "길 안내", True),
+        ("여러분 안녕하세요. 오늘도 수고하셨어요. " * 3, "love", "한 사람", False),
+        ("짧아요.", "love", "너무 짧다", False),
+        ("길어요. " * 100, "love", "너무 길다", False),
+    ],
+)
+def test_check_finds_problems(text, topic, message, severe):
+    problem = check_script(lines(text), topic=topic, target_chars=60, has_facts=False)
+    assert problem is not None and message in problem.message and problem.severe is severe
+
+
+def test_check_passes_good_script_and_allows_trip_numbers():
+    text = "집까지 12분 남았네요. 오늘 하루도 정말 수고 많으셨어요. 편하게 들으면서 가요."
+    assert check_script(lines(text), topic="stock", target_chars=50, has_facts=False) is None
+
+
+def test_situation_keeps_only_safe_values():
+    vehicle = {
+        "destination": "집",
+        "remainingMin": 12,
+        "wiperOn": True,
+        "speedKmh": 80,
+        "nextTurnMeters": 300,
+        "route": {
+            "maneuvers": [{"kind": "LEFT", "description": "판교IC 방면", "distanceM": 80, "branch": False}],
+            "jams": [{"level": "HEAVY", "roadName": "대왕판교로", "startM": 0, "lengthM": 1, "avgKmh": 9}],
+            "delayMin": 7,
+        },
+        "places": [{"name": "회사", "kind": "OFFICE", "etaMin": 30}],
+    }
+    assert situation_for_script(vehicle) == {
+        "destination": "집",
+        "remainingMin": 12,
+        "wiperOn": True,
+        "trafficDelayMin": 7,
+        "jams": [{"road": "대왕판교로", "level": "HEAVY"}],
+    }
+    assert situation_for_script(None) is None

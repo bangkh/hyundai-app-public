@@ -1,19 +1,27 @@
 """DJ 멘트 만들기. 대본(문장들)과 문장마다의 음성을 돌려준다.
 
 - MockProducer: 키 없이 정해진 대본과 말소리 비슷한 임시 소리. 앱(C) 재생기 개발과 테스트용.
-- 실제(Gemini 대본 + Gemini 음성 합성)는 다음 단계에서 붙인다(radio-plan.md 11장 1·3단계).
+- GeminiProducer: Gemini 대본(코너마다 따로, 검사 후 다시 쓰기) + Gemini 음성 합성(문장마다).
 """
 
 from __future__ import annotations
 
+import asyncio
+import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Protocol
 
 from ..agent.sentences import SentenceSplitter
-from ..time_utils import SEOUL
+from ..llm import LlmClient, LlmRequest
+from ..time_utils import SEOUL, seoul_date_time
 from .audio import MOCK_RATE, tone_voice, wav_bytes
 from .catalog import DJ_TYPES, TOPICS
+from .script import CHARS_PER_SECOND, SYSTEM_PROMPT, ScriptLine, check_script, parse_script, response_schema, situation_for_script
+from .tts import GeminiTts
+
+logger = logging.getLogger("seatmate.radio")
 
 
 @dataclass(frozen=True)
@@ -32,7 +40,8 @@ class ScriptRequest:
 @dataclass(frozen=True)
 class SpokenLine:
     text: str
-    audio: bytes  # WAV
+    # WAV. None이면 서버가 음성을 만들지 못한 것이다(한도 초과 등). 앱이 Pleos TTS로 text를 읽는다.
+    audio: bytes | None
 
 
 class Producer(Protocol):
@@ -116,3 +125,108 @@ class MockProducer:
             seconds = max(0.6, len(sentence) / 5 * self.time_scale)
             lines.append(SpokenLine(sentence, wav_bytes(tone_voice(seconds), MOCK_RATE)))
         return lines
+
+
+# ---------- 실제: Gemini 대본 + Gemini 음성 합성 ----------
+
+# 코너 종류별 말투 지시(음성 합성의 style). DJ 말투 뒤에 붙인다.
+_KIND_STYLE = {
+    "opening": "bright, welcoming opening",
+    "story": "warm storytelling",
+    "talk": "conversational",
+    "notice": "brief and clear",
+    "closing": "gentle sign-off",
+}
+# 짧고 바로 나가야 하는 코너는 빠른 모델(realtime), 나머지는 정확성 우선 모델(summary)부터 쓴다.
+_FAST_KINDS = {"opening", "notice", "closing"}
+
+
+def group_for_tts(lines: list[ScriptLine], max_chars: int = 0) -> list[tuple[str, str]]:
+    """음성 합성 요청을 줄이려고 같은 화자가 이어서 하는 말을 한 덩어리로 묶는다.
+
+    무료 등급은 음성 합성이 모델마다 하루 10번이라 문장마다 만들면 짧은 방송 하나도 못 만든다.
+    max_chars가 0이면 화자가 바뀔 때만 나누고, 0보다 크면 그 길이를 넘지 않게 문장 경계에서 나눈다.
+    덩어리가 크면 앱이 멘트를 멈출 수 있는 지점도 줄어든다(덩어리가 끝나는 곳에서만 멈출 수 있다).
+    """
+    chunks: list[tuple[str, str]] = []
+    for line in lines:
+        for sentence in split_sentences(line.text):
+            if chunks and chunks[-1][0] == line.speaker and (max_chars <= 0 or len(chunks[-1][1]) + len(sentence) < max_chars):
+                chunks[-1] = (line.speaker, f"{chunks[-1][1]} {sentence}")
+            else:
+                chunks.append((line.speaker, sentence))
+    return chunks
+
+
+class GeminiProducer:
+    def __init__(self, llm: Callable[[], LlmClient], tts: GeminiTts, chunk_chars: int = 0) -> None:
+        self._llm = llm
+        self._tts = tts
+        self._chunk_chars = chunk_chars
+
+    async def speak(self, request: ScriptRequest) -> list[SpokenLine]:
+        dj = DJ_TYPES[request.dj]
+        voices: dict[str, str] = dj["voices"]
+        lines = await self._write(request, list(voices))
+        chunks = group_for_tts(lines, self._chunk_chars)
+        style = f"{dj['style']}; {_KIND_STYLE.get(request.kind, '')}"
+        audio = await asyncio.gather(*(self._synthesize(text, voices[speaker], style) for speaker, text in chunks))
+        return [SpokenLine(text, clip) for (_, text), clip in zip(chunks, audio, strict=True)]
+
+    async def _synthesize(self, text: str, voice: str, style: str) -> bytes | None:
+        try:
+            return await self._tts.synthesize(text, voice, style)
+        except Exception:
+            logger.warning("음성을 만들지 못해 글자만 보냄(앱이 Pleos TTS로 읽음)")
+            return None
+
+    async def _write(self, request: ScriptRequest, speakers: list[str]) -> list[ScriptLine]:
+        target = max(30, int(request.target_sec * CHARS_PER_SECOND))
+        first = "realtime" if request.kind in _FAST_KINDS else "summary"
+        second = "summary" if first == "realtime" else "realtime"
+        llm = self._llm()
+        problem = None
+        fallback: list[ScriptLine] | None = None  # 길이만 아쉬운 대본(끝내 고쳐지지 않으면 이걸 쓴다)
+        for task in (first, first, second):
+            result = await llm.generate(
+                LlmRequest(
+                    task=task,  # type: ignore[arg-type]
+                    system=SYSTEM_PROMPT,
+                    data=self._data(request, speakers, target, problem),
+                    response_schema=response_schema(speakers),
+                    parse=lambda value: parse_script(value, speakers),
+                    mock=lambda: {"lines": [{"speaker": "A", "text": mock_script(request)}]},
+                    max_output_tokens=2048,
+                )
+            )
+            if not result.ok:
+                logger.warning("대본 생성 실패 %s(%s): %s", request.kind, task, result.error)  # type: ignore[union-attr]
+                continue
+            lines = result.value  # type: ignore[union-attr]
+            found = check_script(lines, topic=request.topic, target_chars=target, has_facts=False)
+            if found is None:
+                return lines
+            logger.info("대본 다시 쓰기 %s: %s", request.kind, found.message)
+            problem = found.message
+            if not found.severe:
+                fallback = lines
+        if fallback is not None:
+            return fallback
+        logger.warning("대본을 쓰지 못해 고정 대본을 씀: %s", request.kind)
+        return [ScriptLine("A", mock_script(request))]
+
+    def _data(self, request: ScriptRequest, speakers: list[str], target: int, problem: str | None) -> dict[str, Any]:
+        dj = DJ_TYPES[request.dj]
+        return {
+            "dj": {"name": dj["name"], "persona": dj["persona"], "speakers": speakers},
+            "topic": TOPICS[request.topic],
+            "kind": request.kind,
+            "reason": request.reason,
+            "targetChars": target,
+            "now": seoul_date_time(request.now_ms),
+            "situation": situation_for_script(request.vehicle),
+            "nextSong": request.next_track_title,
+            "recentTexts": list(request.recent_texts[-6:]),
+            "facts": None,
+            "problem": problem,
+        }

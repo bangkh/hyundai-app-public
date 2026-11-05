@@ -1,7 +1,7 @@
 """방송 상태와 조각 미리 만들기.
 
 - 방송마다 편성표(pending)와 만든 조각(produced)을 서버 메모리에 둔다(서버 프로세스는 하나만 띄운다).
-- 앱이 가져간 마지막 조각(cursor)보다 LOOKAHEAD개 앞까지 미리 만든다.
+- 앱에 넘긴 마지막 조각(cursor)보다 LOOKAHEAD개 앞까지 미리 만든다.
 - 차량 이벤트가 오면 아직 만들지 않은 조각부터 바꾼다. 이미 만든 조각은 그대로 나간다.
   그래서 반영이 앱 대기열 길이만큼 늦을 수 있다(앱은 대기열에 두 조각 정도만 들고 있으면 된다).
 """
@@ -29,6 +29,7 @@ LOOKAHEAD = 2
 IDLE_TTL_MS = 90 * 60 * 1000
 NOTICE_COOLDOWN_MS = 10 * 60 * 1000
 RETRY_AFTER_SEC = 2
+ESTIMATED_CHARS_PER_SEC = 6  # 음성이 없을 때 길이 어림(앱이 Pleos TTS로 읽는 시간)
 
 # A의 VehicleEventType 전체. 라디오가 쓰지 않는 것(조용히 해야 할 때 등)은 받고 무시한다.
 EVENT_TYPES = (
@@ -67,9 +68,11 @@ _NOTICE_EVENTS = {
 
 @dataclass(frozen=True)
 class Sentence:
+    """DJ 멘트 한 덩어리(Mock은 한 문장, 실제는 화자가 바뀔 때까지 묶음)."""
+
     text: str
-    file: str
-    duration_sec: float
+    file: str | None  # None이면 음성이 없다. 앱이 Pleos TTS로 text를 읽는다
+    duration_sec: float  # 음성이 없으면 글자 수로 어림한 길이
 
 
 @dataclass(frozen=True)
@@ -89,7 +92,8 @@ class Segment:
             "reason": self.reason,
             "text": " ".join(s.text for s in self.sentences) or None,
             "sentences": [
-                {"text": s.text, "audioUrl": AUDIO_PATH + s.file, "durationSec": round(s.duration_sec, 2)} for s in self.sentences
+                {"text": s.text, "audioUrl": AUDIO_PATH + s.file if s.file else None, "durationSec": round(s.duration_sec, 2)}
+                for s in self.sentences
             ],
             "song": _track_payload(self.track),
             "bgm": _track_payload(self.bgm),
@@ -118,7 +122,7 @@ class Show:
     vehicle: dict[str, Any] | None = None
     pending: list[Slot] = field(default_factory=list)
     produced: list[Segment] = field(default_factory=list)
-    cursor: int = -1  # 앱이 가져간 마지막 조각의 순번
+    cursor: int = -1  # 앱에 넘긴 마지막 조각의 순번
     task: asyncio.Task[None] | None = None
     files: list[str] = field(default_factory=list)
     played_tracks: set[str] = field(default_factory=set)
@@ -185,10 +189,11 @@ class RadioService:
             index = next((i for i, segment in enumerate(show.produced) if segment.id == after), None)  # type: ignore[assignment]
             if index is None:
                 raise UnknownSegment(after)
-        show.cursor = max(show.cursor, index)
+        new = show.produced[index + 1 :]
+        # 이번에 돌려주는 조각까지 앱이 가졌다고 보고, 그보다 LOOKAHEAD개 앞까지 만든다.
+        show.cursor = max(show.cursor, index + len(new))
         show.last_activity_at = self.now()
         self._kick(show)
-        new = show.produced[index + 1 :]
         # 남은 편성이 없고 만드는 중도 아니면 끝이다(클로징을 만들다 실패해도 앱이 끝없이 기다리지 않게).
         done = not new and not show.pending and not self._busy(show)
         return SegmentsResult(new, done, None if new or done else RETRY_AFTER_SEC)
@@ -263,7 +268,7 @@ class RadioService:
             track = show.next_track or self.library.pick(self._wanted_tags(show), show.played_tracks)
             show.next_track = None
             show.played_tracks.add(track.id)
-            return Segment(segment_id, "song", track.duration_sec, track=track)
+            return Segment(segment_id, "song", track.duration_sec, track=track, reason=slot.reason)
 
         next_slot = show.pending[0] if show.pending else None
         if next_slot is not None and next_slot.kind == "song":
@@ -283,6 +288,9 @@ class RadioService:
         )
         sentences = []
         for line in lines:
+            if line.audio is None:
+                sentences.append(Sentence(line.text, None, len(line.text) / ESTIMATED_CHARS_PER_SEC))
+                continue
             name = self.store.put(line.audio)
             show.files.append(name)
             sentences.append(Sentence(line.text, name, wav_seconds(line.audio)))

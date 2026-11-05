@@ -26,11 +26,12 @@ macOS·Linux에서는 `.venv\Scripts\` 대신 `.venv/bin/`, `Copy-Item` 대신 `
 | `.venv\Scripts\python -m pytest` | 테스트 |
 | `.venv\Scripts\ruff check .` / `ruff format .` | 린트 / 코드 정리 |
 | `.venv\Scripts\python scripts\live_check.py` | 떠 있는 서버에 짧은 운행 시나리오를 보내 응답과 첫 문장까지 걸린 시간을 확인 |
+| `.venv\Scripts\python scripts\radio_preview.py [서버 주소] [출력 폴더]` | 떠 있는 서버에서 라디오 방송 한 편을 받아 앱처럼 이어 붙인 WAV와 대본으로 저장. 조각마다 준비된 시각과 끊기는 곳을 보여 준다. `RADIO_TOPIC`, `RADIO_DJ`, `RADIO_REMAINING_MIN`으로 바꿔 볼 수 있다 |
 | `.venv\Scripts\python prototype\radio_demo.py <출력 폴더>` | 라디오 시제품: 설정과 운행 정보로 3분 남짓한 방송 한 편(WAV)과 대본을 만든다. `ai/.env`의 Gemini 키를 쓴다. `RADIO_TOPIC`(stock·love·idol·society), `RADIO_DJ`(warm_counsel·late_night·quick_brief)로 바꿔 볼 수 있다 |
 
 ## API
 
-**라디오** (형식: [docs/radio-api.md](../docs/radio-api.md), 지금은 Mock)
+**라디오** (형식: [docs/radio-api.md](../docs/radio-api.md). Gemini 키가 있으면 실제 대본·음성, 없으면 Mock)
 
 | 경로 | 내용 |
 |---|---|
@@ -59,7 +60,7 @@ ai/
     session.py            이번 운행의 대화 상태(서버 메모리)
     time_utils.py         한국 시간, 날짜 표(오늘·이번 주말·다음 주)
     radio/                라디오: 주제·DJ 목록(catalog), 편성표(planner), 방송 상태·미리 만들기·이벤트(show),
-                          DJ 멘트 만들기(producers, 지금은 Mock), 곡 목록(music), WAV 도구(audio)
+                          DJ 멘트 만들기(producers: Mock·Gemini), 대본 지시문·검사(script), 음성 합성(tts), 곡 목록(music), WAV 도구(audio)
     balance_game/         밸런스 게임 카드 51장과 카드 고르기(라디오에서는 쓰지 않음)
   prototype/              라디오 시제품(radio_demo.py)
   docs/                   라디오 B 계획(radio-plan.md)

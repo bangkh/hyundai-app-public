@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -11,8 +12,9 @@ from fastapi import FastAPI
 from ..llm import LlmClient, create_llm_client, read_llm_config
 from ..radio.audio import AudioStore
 from ..radio.music import MusicLibrary
-from ..radio.producers import MockProducer
+from ..radio.producers import GeminiProducer, MockProducer, Producer
 from ..radio.show import RadioService
+from ..radio.tts import GeminiTts
 from ..session import SessionStore
 from .app import AppDeps, create_app
 
@@ -45,7 +47,7 @@ def create_app_from_env(env_file: Path | None = None) -> FastAPI:
 
     return create_app(
         AppDeps(
-            radio=create_radio_from_env(),
+            radio=create_radio_from_env(llm),
             sessions=SessionStore(),
             llm=llm,
             app_token=os.environ.get("APP_TOKEN") or None,
@@ -55,15 +57,27 @@ def create_app_from_env(env_file: Path | None = None) -> FastAPI:
     )
 
 
-def create_radio_from_env() -> RadioService:
-    """RADIO_PRODUCER=mock(기본): 키 없이 정해진 대본과 임시 소리. 실제 대본·음성은 다음 단계에서 붙인다."""
-    producer = os.environ.get("RADIO_PRODUCER", "mock")
-    if producer != "mock":
-        raise ValueError(f"RADIO_PRODUCER={producer}: 지금은 mock만 있다")
+def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
+    """RADIO_PRODUCER: gemini(실제 대본·음성) 또는 mock(키 없이 정해진 대본과 임시 소리).
+
+    정하지 않으면 LLM_PROVIDER=gemini일 때 gemini, 아니면 mock이다. 키가 없는 PC에서는 자동으로 mock이 된다.
+    """
+    mode = os.environ.get("RADIO_PRODUCER") or ("gemini" if os.environ.get("LLM_PROVIDER") == "gemini" else "mock")
+    producer: Producer
+    if mode == "gemini":
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise ValueError("RADIO_PRODUCER=gemini 인데 GEMINI_API_KEY가 없다")
+        producer = GeminiProducer(llm=llm, tts=GeminiTts(key), chunk_chars=int(os.environ.get("RADIO_TTS_CHUNK_CHARS", "0")))
+    elif mode == "mock":
+        producer = MockProducer(time_scale=float(os.environ.get("RADIO_MOCK_TIME_SCALE", "0.3")))
+    else:
+        raise ValueError(f"RADIO_PRODUCER={mode}: gemini 또는 mock")
+    logging.getLogger("seatmate.radio").info("라디오 조각 만들기: %s", mode)
     audio_dir = os.environ.get("RADIO_AUDIO_DIR")
     store = AudioStore(Path(audio_dir) if audio_dir else None)
     return RadioService(
-        producer=MockProducer(time_scale=float(os.environ.get("RADIO_MOCK_TIME_SCALE", "0.3"))),
+        producer=producer,
         store=store,
         library=MusicLibrary.placeholder(store, seconds=float(os.environ.get("RADIO_MOCK_SONG_SEC", "12"))),
     )

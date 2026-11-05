@@ -53,11 +53,13 @@ async def fetch_until_done(client):
 async def test_full_show_over_http(radio):
     async with client_for(radio) as client:
         started = await client.post("/radio/start", json=START)
-        assert started.json() == {"ok": True, "tripId": "trip-1", "plannedSegments": 3}
+        assert started.json() == {"ok": True, "tripId": "trip-1", "plannedSegments": 4}
         segments = await fetch_until_done(client)
-        assert [s["kind"] for s in segments] == ["opening", "talk", "closing"]
+        assert [s["kind"] for s in segments] == ["song", "opening", "talk", "closing"]
+        song = await client.get(segments[0]["song"]["audioUrl"])
+        assert song.status_code == 200 and song.content[:4] == b"RIFF"
 
-        sentence = segments[0]["sentences"][0]
+        sentence = segments[1]["sentences"][0]
         audio = await client.get(sentence["audioUrl"])
         assert audio.status_code == 200 and audio.headers["content-type"] == "audio/wav" and audio.content[:4] == b"RIFF"
 
@@ -104,7 +106,7 @@ async def test_token_is_needed_for_audio_too(radio):
         assert (await client.post("/radio/start", json=START, headers=headers)).status_code == 200
         await asyncio.sleep(0.05)
         body = (await client.get("/radio/trip-1/segments", headers=headers)).json()
-        url = body["segments"][0]["sentences"][0]["audioUrl"]
+        url = next(s for s in body["segments"] if s["sentences"])["sentences"][0]["audioUrl"]
         assert (await client.get(url)).status_code == 401
         assert (await client.get(url, headers=headers)).status_code == 200
 

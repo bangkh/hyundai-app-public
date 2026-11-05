@@ -1,0 +1,153 @@
+"""DJ 대본: 지시문, 응답 형식, 검사.
+
+한 번에 코너 하나의 대본만 쓴다(시제품에서 방송 전체를 한 번에 쓰게 했더니 멘트가 목표보다 짧았다).
+검사에 걸리면 문제를 알려 주고 다시 쓰게 한다. 내용 문제(투자 권유, 정치, 길 안내, 지어낸 시세)는
+끝내 고쳐지지 않으면 그 대본을 쓰지 않는다.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from ..llm.validate import is_plain_object, is_usable_text
+
+# 한국어 음성 합성은 1초에 6자 정도 읽는다(시제품에서 말 속도를 높인 뒤 초당 5.8~7.0자).
+CHARS_PER_SECOND = 6
+MAX_LINE_CHARS = 600
+
+SYSTEM_PROMPT = """너는 한국 라디오 방송의 대본 작가다. 한 명의 운전자만 듣는 개인 라디오에서, 지금 나갈 코너 하나의 대본만 쓴다.
+
+지킬 것
+- DJ의 이름과 성격(dj)을 끝까지 지킨다. 실존 방송인의 이름, 유행어, 말버릇은 쓰지 않는다.
+- 한 사람에게 말한다. "여러분", "청취자 여러분"이라고 하지 않는다.
+- 해요체로 쓴다. 귀로 듣는 대본이라 문장은 짧게 쓰고, 괄호·목록·이모지·영어 약어는 쓰지 않는다.
+- 글자 수(targetChars)에 맞춘다. 모자라지 않게 쓰고, 많아도 20%를 넘기지 않는다.
+- 코너 종류(kind)에 맞춘다.
+  - opening: 인사, 시간대·날씨·목적지 같은 지금 상황 한두 마디, 오늘의 주제 소개
+  - story: "오늘의 이야기 한 편 들려드릴게요"처럼 소개하고, 주제에 맞는 지어낸 이야기를 들려준 뒤 짧게 반응한다. 실제 청취자가 보낸 사연이라고 말하지 않는다
+  - talk: 주제에 맞는 짧은 이야기나 생각거리
+  - notice: reason에 맞는 상황 한마디만 짧게(rain_started 비 시작, rain_stopped 비 그침, traffic 길이 막힘, rest 오래 운전함, low_energy 연료·배터리 부족, passenger 동승자 탑승)
+  - closing: 도착 인사와 마무리
+- nextSong이 있으면 마지막 문장에서 그 제목 그대로 다음 곡을 소개한다. 없으면 노래 이야기를 하지 않는다. 다른 곡 제목이나 가수 이름은 지어내지 않는다.
+- 주제 규칙(topic.rules)을 지킨다.
+- 상황(situation)은 자연스럽게 한두 마디만 녹인다. 길 안내(좌회전, 우회전, 차로 변경, 출구로 나가기 등)는 하지 않는다.
+- 차량 신호 이름을 그대로 말하지 않고 사람이 느끼는 말로 바꾼다. 예: wiperOn은 "와이퍼가 움직이네요"가 아니라 "비가 오네요", batteryPercent는 "배터리가 얼마 안 남았어요".
+- 맞춤법에 맞는 표준어로 쓴다. 뜻이 분명하지 않은 말이나 사전에 없는 의성어·의태어는 쓰지 않는다.
+- 사실을 지어내지 않는다. 날짜·숫자·뉴스는 데이터에 있는 것만 쓴다. facts가 없으면 시세나 지수 숫자를 말하지 않는다.
+- recentTexts에 이미 한 말은 되풀이하지 않는다.
+- problem이 있으면 앞서 쓴 대본의 그 문제를 고쳐서 다시 쓴다.
+
+출력
+- lines: 말하는 순서대로 [{speaker, text}]. speaker는 dj.speakers에 있는 값만 쓴다. 혼자 진행하는 DJ면 모두 "A"다."""
+
+
+def response_schema(speakers: list[str]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "lines": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "speaker": {"type": "string", "enum": speakers},
+                        "text": {"type": "string", "maxLength": MAX_LINE_CHARS},
+                    },
+                    "required": ["speaker", "text"],
+                },
+            }
+        },
+        "required": ["lines"],
+    }
+
+
+@dataclass(frozen=True)
+class ScriptLine:
+    speaker: str
+    text: str
+
+
+def parse_script(value: Any, speakers: list[str]) -> list[ScriptLine] | None:
+    if not is_plain_object(value) or not isinstance(value.get("lines"), list):
+        return None
+    lines = []
+    for item in value["lines"]:
+        if not is_plain_object(item) or item.get("speaker") not in speakers:
+            return None
+        if not is_usable_text(item.get("text"), max_length=MAX_LINE_CHARS):
+            return None
+        lines.append(ScriptLine(item["speaker"], item["text"].strip()))
+    return lines or None
+
+
+# ---------- 검사 ----------
+
+_ADDRESSING_MANY = re.compile(r"여러분")
+_INVESTMENT_ADVICE = re.compile(
+    r"(사세요|파세요|매수하세요|매도하세요|담으세요|추천\s?종목|목표\s?주가|목표가|지금이\s?(살|팔)\s?때)"
+)
+_POLITICS = re.compile(r"(대통령|국회의원|정당|여당|야당|국민의힘|더불어민주당|선거|탄핵|진보\s?진영|보수\s?진영)")
+_DIRECTIONS = re.compile(r"(좌회전|우회전|유턴|차로를\s?바꾸|차선을\s?바꾸|출구로\s?나가|진입하세요)")
+_MARKET_NUMBER = re.compile(r"((코스피|코스닥|지수|주가)[^.!?]{0,15}\d)|(\d[\d,.]*\s?(%|퍼센트|포인트))")
+
+
+@dataclass(frozen=True)
+class Problem:
+    message: str
+    severe: bool  # True면 끝내 안 고쳐질 때 이 대본을 쓰지 않는다
+
+
+def check_script(lines: list[ScriptLine], *, topic: str, target_chars: int, has_facts: bool) -> Problem | None:
+    text = " ".join(line.text for line in lines)
+    if _INVESTMENT_ADVICE.search(text):
+        return Problem("투자 권유(사세요·파세요·추천 종목·목표가)를 빼고 다시 쓴다", severe=True)
+    if _POLITICS.search(text):
+        return Problem("정당·정치인·선거 이야기를 빼고 다시 쓴다", severe=True)
+    if _DIRECTIONS.search(text):
+        return Problem("길 안내(좌회전·차로 변경 등)를 빼고 다시 쓴다", severe=True)
+    if topic == "stock" and not has_facts and _MARKET_NUMBER.search(text):
+        return Problem("시세 데이터(facts)가 없으니 지수·주가·등락률 숫자를 빼고 다시 쓴다", severe=True)
+    if _ADDRESSING_MANY.search(text):
+        return Problem('"여러분" 대신 한 사람에게 말하듯 다시 쓴다', severe=False)
+    if len(text) < target_chars * 0.7:
+        return Problem(f"너무 짧다. {target_chars}자 정도로 다시 쓴다(지금 {len(text)}자)", severe=False)
+    if len(text) > target_chars * 1.6:
+        return Problem(f"너무 길다. {target_chars}자 정도로 줄여 다시 쓴다(지금 {len(text)}자)", severe=False)
+    return None
+
+
+# ---------- 대본 모델에 넘길 상황 ----------
+
+_SITUATION_KEYS = (
+    "destination",
+    "remainingMin",
+    "remainingKm",
+    "region",
+    "wiperOn",
+    "outsideTempC",
+    "occupants",
+    "passengerSeated",
+    "tripMin",
+    "fuelPercent",
+    "batteryPercent",
+    "rangeKm",
+    "drivingMode",
+)
+
+
+def situation_for_script(vehicle: dict[str, Any] | None) -> dict[str, Any] | None:
+    """대본에 쓸 만한 것만 고른다. 안내 지점·저장 장소·속도처럼 길 안내나 위치로 이어질 값은 넘기지 않는다."""
+    if not vehicle:
+        return None
+    situation = {key: vehicle[key] for key in _SITUATION_KEYS if key in vehicle}
+    route = vehicle.get("route") or {}
+    if "delayMin" in route:
+        situation["trafficDelayMin"] = route["delayMin"]
+    jams = [{"road": j.get("roadName"), "level": j.get("level")} for j in route.get("jams", [])[:2] if j.get("roadName")]
+    if jams:
+        situation["jams"] = jams
+    return situation or None
