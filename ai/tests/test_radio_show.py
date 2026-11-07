@@ -268,3 +268,31 @@ async def test_changed_road_goes_into_the_next_talk_only_once(tmp_path):
     flagged = [kind for kind, hints in seen if "situation_changed" in hints]
     assert len(flagged) == 1 and flagged[0] != "opening"
     service.end_all()
+
+
+async def test_short_segments_get_more_corners_before_arrival(radio):
+    """멘트가 편성보다 짧게 나와도 도착 90초 전쯤까지 채운 뒤 클로징한다."""
+    from seatmate.radio.planner import plan_show
+    from seatmate.radio.show import _length
+
+    show = radio.start("trip-1", ("일상",), "warm_counsel", {"remainingMin": 15})
+    await play_all(radio, show)
+    planned_songs = sum(1 for slot in plan_show(15) if slot.kind == "song")
+    assert sum(1 for s in show.produced if s.kind == "song") > planned_songs  # Mock 멘트는 1초 남짓이라 곡이 더 들어간다
+    closing_at = sum(_length(s) for s in show.produced[:-1])
+    assert 15 * 60 - 90 - 180 <= closing_at <= 15 * 60  # 도착 직전(늦어도 도착 전)에 클로징이 시작된다
+
+
+async def test_arriving_soon_closes_without_stretching(radio):
+    show = radio.start("trip-1", ("일상",), "warm_counsel", {"remainingMin": 30})
+    await settle(show)
+    radio.event(show, "ARRIVING_SOON", {"remainingMin": 5})
+    await play_all(radio, show)
+    assert show.produced[-1].kind == "closing" and len(show.produced) <= 4
+
+
+async def test_vehicle_updates_move_the_expected_arrival(radio):
+    show = radio.start("trip-1", ("일상",), "warm_counsel", {"remainingMin": 20})
+    assert show.arrival_sec == 1200
+    radio.event(show, "TRAFFIC_AHEAD", {"remainingMin": 28, "route": {"delayMin": 8}})
+    assert show.arrival_sec == 28 * 60  # 아직 재생한 조각이 없으니 지금부터 28분

@@ -20,7 +20,7 @@ from typing import Any
 from ..time_utils import SEOUL
 from .audio import AudioStore, wav_seconds
 from .music import MusicLibrary, Track
-from .planner import DEFAULT_MIX, Slot, plan_show, replan
+from .planner import CLOSING_LEAD_SEC, DEFAULT_MIX, MIXES, SONG_SEC, TALK_SEC, Slot, continue_at, plan_body, plan_show, replan
 from .producers import Producer, ScriptRequest
 from .stories import Story, StorySource
 
@@ -134,6 +134,8 @@ class Show:
     talks_made: int = 0
     making: Slot | None = None  # 지금 만들고 있는 조각(편성을 다시 짤 때 이미 나갈 것으로 센다)
     situation_changed: bool = False  # 길 상황이 바뀜. 다음 멘트에서 한두 마디 녹인다
+    arrival_sec: float | None = None  # 도착할 것으로 보는 재생 시각(방송 시작부터 초). 남은 시간을 모르면 None
+    closing_forced: bool = False  # 도착 임박·경로 종료로 마무리하라고 했다(편성을 더 늘리지 않는다)
 
     @property
     def closing_made(self) -> bool:
@@ -154,6 +156,13 @@ class EventResult:
 
 class UnknownSegment(ValueError):
     pass
+
+
+def _length(segment: Segment) -> float:
+    """편성 계산에 쓰는 조각 길이. 임시 곡(12초)은 실제 곡 자리라서 편성대로 3분으로 센다."""
+    if segment.track is not None and segment.track.artist is None and segment.reason != "signal":
+        return SONG_SEC
+    return segment.duration_sec
 
 
 class RadioService:
@@ -185,6 +194,7 @@ class RadioService:
         self.end(trip_id)
         remaining = (vehicle or {}).get("remainingMin")
         show = Show(trip_id, tuple(topics), dj, now, now, mix=mix, vehicle=vehicle, pending=plan_show(remaining, mix=mix))
+        show.arrival_sec = remaining * 60 if remaining is not None else None
         self.shows[trip_id] = show
         self._kick(show)
         return show
@@ -214,9 +224,12 @@ class RadioService:
             show.vehicle = vehicle
         if show.closing_made:
             return EventResult("ignored")
+        if vehicle is not None and vehicle.get("remainingMin") is not None:
+            show.arrival_sec = self._played_sec(show) + vehicle["remainingMin"] * 60
 
         if event_type in ("ARRIVING_SOON", "ROUTE_ENDED"):
-            show.pending = [slot for slot in show.pending if slot.kind == "closing"] or [Slot("closing", 20)]
+            show.pending = [slot for slot in show.pending if slot.kind == "closing"] or [Slot("closing", TALK_SEC["closing"])]
+            show.closing_forced = True
             change = "closing"
         elif event_type in ("ROUTE_STARTED", "TRAFFIC_AHEAD") and (show.vehicle or {}).get("remainingMin") is not None:
             # 만들고 있는 조각은 곧 나간다. 그 뒤에 이어지게 짜야 멘트가 연달아 붙지 않는다.
@@ -257,6 +270,8 @@ class RadioService:
 
     async def _fill(self, show: Show) -> None:
         while show.pending and self._ahead(show) < self.lookahead and self.shows.get(show.trip_id) is show:
+            if all(slot.kind == "closing" for slot in show.pending):
+                self._stretch(show)
             slot = show.pending.pop(0)
             show.making = slot
             try:
@@ -353,7 +368,29 @@ class RadioService:
 
     def _queued_sec(self, show: Show) -> float:
         """이미 만든 조각 중 아직 재생되지 않았을 길이. 앱이 마지막으로 가져간 조각부터 뒤를 더한 어림값."""
-        return sum(segment.duration_sec for segment in show.produced[max(show.cursor, 0) :])
+        return sum(_length(segment) for segment in show.produced[max(show.cursor, 0) :])
+
+    def _played_sec(self, show: Show) -> float:
+        """지금 앱이 재생하고 있을 위치(방송 시작부터 초)의 어림값. 앱이 마지막으로 가져간 조각 앞까지의 길이."""
+        return sum(_length(segment) for segment in show.produced[: max(show.cursor, 0)])
+
+    def _stretch(self, show: Show) -> None:
+        """클로징만 남았는데 도착까지 시간이 남으면 코너를 더 넣는다.
+
+        편성은 곡 3분·멘트 2분으로 어림해서 짜는데, 실제 곡과 멘트는 그보다 짧은 경우가 많다.
+        그대로 두면 도착 몇 분 전이 아니라 한참 전에 방송이 끝난다(시나리오 녹음에서 33분 운행이 24분에 끝났다).
+        """
+        if show.arrival_sec is None or show.closing_forced:
+            return
+        closing = sum(slot.seconds for slot in show.pending)
+        gap = show.arrival_sec - CLOSING_LEAD_SEC - closing - sum(_length(segment) for segment in show.produced)
+        if gap <= 0:
+            return
+        cycle = MIXES[show.mix]
+        extra = plan_body(int(gap), cycle, start_index=continue_at(cycle, [segment.kind for segment in show.produced[-8:]]))
+        if extra:
+            logger.info("도착까지 %.0f초 남아 편성을 늘림 %s: %s", gap, show.trip_id, [slot.kind for slot in extra])
+            show.pending = extra + show.pending
 
     def _sweep(self, now: int) -> None:
         for trip_id in [t for t, s in self.shows.items() if now - s.last_activity_at >= IDLE_TTL_MS]:

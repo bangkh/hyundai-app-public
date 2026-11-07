@@ -136,6 +136,7 @@
 | 이벤트 | 서버가 하는 것 | `change` |
 |---|---|---|
 | `ROUTE_STARTED`, `TRAFFIC_AHEAD` | `vehicle.remainingMin`으로 남은 편성을 다시 짠다(막혀서 늦어지면 코너가 늘어난다) | `replanned` |
+| (이벤트 아님) | 클로징만 남았는데 도착까지 시간이 남으면 코너를 더 넣는다. 도착 시각은 시작할 때와 이벤트에 실린 `vehicle.remainingMin`으로 잡는다 | |
 | `ARRIVING_SOON`, `ROUTE_ENDED` | 남은 편성을 접고 다음 조각을 클로징으로 | `closing` |
 | `LONG_DRIVE` | 다음 사연·토크 안에서 쉬어 가기를 한마디 권하고, 밝은 곡을 고른다 | `updated` |
 | 그 밖(`RAIN_STARTED`, `PASSENGER_BOARDED` 등) | 차량 상황만 바꾼다. 비가 오면 비 오는 날 어울리는 이야기·선곡, 동승자가 있으면 함께 듣는 분위기로 다음 내용이 바뀐다 | `updated`(`vehicle`을 보냈을 때) / `ignored` |
