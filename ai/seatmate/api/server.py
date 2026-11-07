@@ -74,7 +74,7 @@ def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
         if not key:
             raise ValueError("RADIO_PRODUCER=gemini 인데 GEMINI_API_KEY가 없다")
         # 다른 Google Cloud 프로젝트의 키(선택). 무료 한도는 프로젝트마다라, 첫 키가 한도에 걸리면 이 키로 넘어간다.
-        spare = os.environ.get("GEMINI_API_KEY_2") or None
+        spare = os.environ.get("GEMINI_API_KEY_2") or os.environ.get("GEMINI_API_KEY2") or None  # 밑줄 없이 적어도 받는다
         spare_llm = None
         if spare:
             spare_client = create_llm_client(read_llm_config({**os.environ, "GEMINI_API_KEY": spare}))
