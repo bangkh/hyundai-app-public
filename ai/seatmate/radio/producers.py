@@ -50,6 +50,7 @@ class ScriptRequest:
     story: Story | None = None  # 사연 코너에서 읽을 온에어 사연. 없으면 이야기를 지어낸다
     topics: tuple[str, ...] = ()  # 듣는 사람이 고른 주제 전체(오프닝에서 소개)
     next_track_title: str | None = None  # 이 멘트 다음에 나갈 곡
+    next_track_artist: str | None = None  # 그 곡의 아티스트(DJ가 읽는 이름)
     recent_texts: tuple[str, ...] = field(default_factory=tuple)  # 이번 방송에서 앞서 한 멘트(반복 방지)
 
 
@@ -159,8 +160,14 @@ def mock_script(request: ScriptRequest) -> str:
     if "long_drive" in request.hints and request.kind in ("story", "talk"):
         parts.append("오래 달리셨네요. 다음 쉼터에서 잠깐 쉬어 가도 좋아요.")
     if request.next_track_title and request.kind != "closing":
-        parts.append(f"다음 곡은 {ieyo(request.next_track_title)}.")
+        parts.append(next_song_line(request))
     return " ".join(parts)
+
+
+def next_song_line(request: ScriptRequest) -> str:
+    if request.next_track_artist:
+        return f"다음 곡, {request.next_track_artist}의 {request.next_track_title} 들려드릴게요."
+    return f"다음 곡은 {ieyo(request.next_track_title or '')}."
 
 
 class MockProducer:
@@ -310,7 +317,7 @@ class GeminiProducer:
             logger.warning("사연 소개를 쓰지 못해 고정 문장을 씀")
             frame = mock_story_frame(story)
             if request.next_track_title:
-                frame = (frame[0], f"{frame[1]} 다음 곡은 {ieyo(request.next_track_title)}.")
+                frame = (frame[0], f"{frame[1]} {next_song_line(request)}")
         reacting = "B" if "B" in speakers else "A"
         return [ScriptLine("A", frame[0]), ScriptLine("A", story.body), ScriptLine(reacting, frame[1])]
 
@@ -327,6 +334,7 @@ class GeminiProducer:
             "situation": situation_for_script(request.vehicle),
             "hints": _hints(request.hints),
             "nextSong": request.next_track_title,
+            "nextSongArtist": request.next_track_artist,
             "recentTexts": list(request.recent_texts[-6:]),
             "facts": None,
             "problem": problem,

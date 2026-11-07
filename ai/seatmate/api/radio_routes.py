@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 
+from ..radio.audio import MEDIA_TYPES
 from ..radio.show import RadioService, UnknownSegment
 from .radio_contract import SEGMENT_ID, TRIP_ID, parse_radio_event, parse_radio_start
 
@@ -105,10 +106,10 @@ def register_radio(app: FastAPI, radio: RadioService | None, check_auth: CheckAu
 
     @app.get("/radio/audio/{file}")
     async def radio_audio(file: str, request: Request) -> Response:
-        """조각의 음성·곡 파일(WAV). 앱 토큰이 필요하다."""
+        """조각의 음성(WAV)·곡(WAV 또는 MP3) 파일. 앱 토큰이 필요하다."""
         if denied := ready(request):
             return denied
         path = radio.store.path(file)  # type: ignore[union-attr]
         if path is None:
             return _error(404, "NOT_FOUND", "없는 파일입니다")
-        return FileResponse(path, media_type="audio/wav")
+        return FileResponse(path, media_type=MEDIA_TYPES[path.suffix])

@@ -15,6 +15,7 @@ cd ai
 python -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
 Copy-Item .env.example .env      # 키가 없으면 그대로 두면 Mock 모드
+.venv\Scripts\python scripts\fetch_music.py   # 라디오 곡(CC0) 받기. 안 받으면 임시 곡이 나간다
 .venv\Scripts\uvicorn main:app --reload
 curl http://127.0.0.1:8000/health
 ```
@@ -26,7 +27,7 @@ macOS·Linux에서는 `.venv\Scripts\` 대신 `.venv/bin/`, `Copy-Item` 대신 `
 | `.venv\Scripts\python -m pytest` | 테스트 |
 | `.venv\Scripts\ruff check .` / `ruff format .` | 린트 / 코드 정리 |
 | `.venv\Scripts\python scripts\live_check.py` | 떠 있는 서버에 짧은 운행 시나리오를 보내 응답과 첫 문장까지 걸린 시간을 확인 |
-| `.venv\Scripts\python scripts\radio_preview.py [서버 주소] [출력 폴더]` | 떠 있는 서버에서 라디오 방송 한 편을 받아 앱처럼 이어 붙인 WAV와 대본으로 저장. 조각마다 준비된 시각과 끊기는 곳을 보여 준다. `RADIO_TOPICS`(쉼표로 여러 개), `RADIO_DJ`, `RADIO_REMAINING_MIN`으로 바꿔 볼 수 있다. `RADIO_SCENARIO`에 `scripts/scenarios/`의 시나리오를 주면 운행 중 이벤트까지 보낸다 |
+| `.venv\Scripts\python scripts\radio_preview.py [서버 주소] [출력 폴더]` | 떠 있는 서버에서 라디오 방송 한 편을 받아 앱처럼 이어 붙인 WAV와 대본으로 저장. 조각마다 준비된 시각과 끊기는 곳을 보여 준다. `RADIO_TOPICS`(쉼표로 여러 개), `RADIO_DJ`, `RADIO_REMAINING_MIN`으로 바꿔 볼 수 있다. `RADIO_SCENARIO`에 `scripts/scenarios/`의 시나리오를 주면 운행 중 이벤트까지 보낸다. 실제 곡(MP3)을 섞으려면 `miniaudio`(requirements-dev)가 필요하고, `RADIO_PREVIEW_SONG_SEC`로 곡을 앞부분만 넣을 수 있다 |
 | `.venv\Scripts\python prototype\radio_demo.py <출력 폴더>` | 라디오 시제품: 설정과 운행 정보로 3분 남짓한 방송 한 편(WAV)과 대본을 만든다. `ai/.env`의 Gemini 키를 쓴다. `RADIO_TOPIC`(일상·직장·연애·자동차·게임·IT·미스터리·반려동물 중 하나), `RADIO_DJ`(warm_counsel·late_night·quick_brief)로 바꿔 볼 수 있다 |
 
 ## API

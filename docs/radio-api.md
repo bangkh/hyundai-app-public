@@ -68,7 +68,7 @@
       "reason": "signal",
       "text": null,
       "sentences": [],
-      "song": { "id": "signal-01", "title": "시그널", "audioUrl": "/radio/audio/track-signal-01-v2-250.wav", "durationSec": 25.0 },
+      "song": { "id": "signal-01", "title": "시그널", "artist": null, "license": null, "sourceUrl": null, "audioUrl": "/radio/audio/track-signal-01-v2-250.wav", "durationSec": 25.0 },
       "bgm": null,
       "durationSec": 25.0
     },
@@ -97,7 +97,7 @@
 | `text` | DJ 멘트 전체(화면 자막용). 노래면 `null` |
 | `sentences` | DJ 멘트 음성 덩어리. **순서대로 이어서 재생한다.** Mock은 한 문장씩, 실제 모드는 음성 합성 요청을 줄이려고 화자가 바뀔 때까지 한 덩어리다(혼자 진행하는 DJ면 보통 코너 하나가 한 덩어리) |
 | `sentences[].audioUrl` | **`null`이면 서버가 음성을 만들지 못한 것이다(음성 합성 한도 초과 등). 앱이 Pleos TTS로 `text`를 읽는다.** 이때 `durationSec`은 글자 수로 어림한 값이다 |
-| `song` | 노래 조각일 때 곡 정보와 파일 |
+| `song` | 노래 조각일 때 곡 정보와 파일: `id`, `title`, `artist`, `license`(예: `CC0-1.0`), `sourceUrl`, `audioUrl`, `durationSec`. 시그널과 임시 곡은 `artist`·`license`·`sourceUrl`이 `null`이다. 실제 곡은 MP3(`audio/mpeg`), 음성·시그널·임시 곡은 WAV다. 앱의 "지금 나오는 곡"과 크레딧 화면에 `title`·`artist`를 쓰면 된다 |
 | `bgm` | DJ 멘트 아래에 작게 깔 배경음악. 멘트가 끝나면 멈춘다 |
 | `story` | 사연 코너에서 온에어 사연을 읽었으면 `{ id, title, fiction }`. 화면에 제목을 띄울 때 쓴다. 서버가 지어낸 이야기면 `null` |
 | `durationSec` | 조각 전체 길이 |
@@ -173,7 +173,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001     # 온에어
 ## 직접 시험하기 (키 없이)
 
 ```sh
-cd ai && .venv/bin/uvicorn main:app --reload        # 설치는 ai/README.md
+cd ai && .venv/bin/python scripts/fetch_music.py     # 처음 한 번: 실제 곡(CC0) 14개를 music/files/로 받는다(91MB)
+.venv/bin/uvicorn main:app --reload                 # 설치는 ai/README.md
 .venv/bin/python scripts/radio_preview.py            # 방송 한 편을 받아 앱처럼 이어 붙인 WAV로 저장(귀로 확인용)
 RADIO_SCENARIO=scripts/scenarios/rainy-friday-commute.json .venv/bin/python scripts/radio_preview.py
                                                      # 시나리오: 주제·DJ·차량 상태와 운행 중 이벤트(정체, 도착 임박)를 정해진 시각에 보낸다
@@ -194,6 +195,7 @@ curl -X POST localhost:8000/radio/test-1/end
 | `RADIO_MOCK_TIME_SCALE` | `0.3` | Mock 음성 길이 배율. 1이면 실제 낭독 길이(초당 5자) |
 | `RADIO_MOCK_SONG_SEC` | `12` | Mock 곡 길이(초). 실제 곡은 3분 안팎 |
 | `RADIO_AUDIO_DIR` | 시스템 임시 폴더 아래 `seatmate-radio` | 음성·곡 파일을 두는 폴더 |
+| `RADIO_MUSIC_DIR` | `ai/music` | 곡 목록(`tracks.json`)과 곡 파일(`files/`)이 있는 폴더. 곡 파일은 `scripts/fetch_music.py`로 받는다. 없으면 임시 곡을 쓴다 |
 | `ONAIR_URL` | 없음 | 온에어 서버 주소(예: `http://127.0.0.1:8001`). 없으면 사연 코너의 이야기를 서버가 지어낸다 |
 | `RADIO_CLOCK_START` | 없음 | 시연 녹음용. 서버 시계를 이 한국 시각(예: `2026-11-06T18:40`)부터 흐르게 한다. "금요일 저녁 퇴근길"처럼 요일·시간대를 정해 둘 때 쓴다 |
 

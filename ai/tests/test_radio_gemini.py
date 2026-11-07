@@ -216,3 +216,9 @@ def test_retry_in_parsing():
     assert _retry_in("Please retry in 1h2m4s or upgrade") == 3724
     assert _retry_in("Please retry in 37.5s") == 37
     assert _retry_in("no hint") is None
+
+
+async def test_next_song_artist_reaches_the_script_model():
+    llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
+    await GeminiProducer(lambda: llm, FakeTts()).speak(request(next_track_title="Going Home", next_track_artist="홀리즈나"))
+    assert (llm.requests[0].data["nextSong"], llm.requests[0].data["nextSongArtist"]) == ("Going Home", "홀리즈나")

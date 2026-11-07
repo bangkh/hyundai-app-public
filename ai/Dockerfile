@@ -8,6 +8,8 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY main.py ./
 COPY seatmate ./seatmate
+# 곡 목록과 곡 파일. 이미지를 만들기 전에 scripts/fetch_music.py로 music/files/를 채운다(없으면 임시 곡으로 돈다).
+COPY music ./music
 USER nobody
 EXPOSE 8000
 # 대화 세션을 메모리에 두므로 프로세스는 하나만 띄운다(--workers를 늘리지 않는다).

@@ -16,7 +16,8 @@ import wave
 from pathlib import Path
 
 MOCK_RATE = 16_000  # Mock 음성·곡. 크기를 줄이려고 Gemini(24 kHz)보다 낮게 둔다
-_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}\.wav")
+_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}\.(?:wav|mp3)")
+MEDIA_TYPES = {".wav": "audio/wav", ".mp3": "audio/mpeg"}
 
 
 def wav_bytes(samples: array.array, rate: int) -> bytes:
@@ -128,11 +129,15 @@ def placeholder_music(
 
 
 class AudioStore:
-    """음성·곡 파일 폴더. 이름은 영문·숫자·-·_ + .wav만 받는다(경로 조작 방지)."""
+    """음성·곡 파일 폴더. 이름은 영문·숫자·-·_ + .wav/.mp3만 받는다(경로 조작 방지).
 
-    def __init__(self, directory: Path | None = None) -> None:
+    library_dirs는 실제 곡 파일 폴더(music/files)다. 읽기만 하고 지우지 않는다.
+    """
+
+    def __init__(self, directory: Path | None = None, library_dirs: tuple[Path, ...] = ()) -> None:
         self.directory = directory or Path(tempfile.gettempdir()) / "seatmate-radio"
         self.directory.mkdir(parents=True, exist_ok=True)
+        self.library_dirs = library_dirs
 
     def put(self, data: bytes, prefix: str = "seg") -> str:
         name = f"{prefix}-{secrets.token_hex(8)}.wav"
@@ -150,11 +155,14 @@ class AudioStore:
     def path(self, name: str) -> Path | None:
         if not _NAME.fullmatch(name):
             return None
-        path = self.directory / name
-        return path if path.is_file() else None
+        for directory in (self.directory, *self.library_dirs):
+            path = directory / name
+            if path.is_file():
+                return path
+        return None
 
     def delete(self, names: list[str]) -> None:
+        """방송이 만든 파일만 지운다(곡 폴더의 파일은 건드리지 않는다)."""
         for name in names:
-            path = self.path(name)
-            if path is not None:
-                path.unlink(missing_ok=True)
+            if _NAME.fullmatch(name):
+                (self.directory / name).unlink(missing_ok=True)

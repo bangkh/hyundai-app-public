@@ -103,6 +103,9 @@ def _track_payload(track: Track | None) -> dict[str, Any] | None:
     return {
         "id": track.id,
         "title": track.title,
+        "artist": track.artist,  # 임시 곡이면 null
+        "license": track.license,  # 예: CC0-1.0. 임시 곡이면 null
+        "sourceUrl": track.source_url,
         "audioUrl": AUDIO_PATH + track.file,
         "durationSec": round(track.duration_sec, 2),
     }
@@ -314,6 +317,7 @@ class RadioService:
                 hints=hints,
                 story=story,
                 next_track_title=show.next_track.title if show.next_track else None,
+                next_track_artist=show.next_track.spoken_artist if show.next_track else None,
                 recent_texts=tuple(s.text for seg in show.produced[-4:] for s in seg.sentences),
             )
         )
@@ -325,7 +329,7 @@ class RadioService:
             name = self.store.put(line.audio)
             show.files.append(name)
             sentences.append(Sentence(line.text, name, wav_seconds(line.audio)))
-        bgm = self.library.pick(("calm",), set())
+        bgm = self.library.bed or self.library.pick(("calm",), set())
         return Segment(
             segment_id,
             slot.kind,

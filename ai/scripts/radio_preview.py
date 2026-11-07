@@ -5,7 +5,7 @@
 
 사용: .venv/bin/python scripts/radio_preview.py [서버 주소] [출력 폴더]
 설정: RADIO_TOPICS(쉼표로 여러 개. 일상·직장·연애·자동차·게임·IT·미스터리·반려동물), RADIO_DJ(warm_counsel·late_night·quick_brief·cheerful_duo),
-      RADIO_REMAINING_MIN(기본 5), RADIO_MIX(talk·balanced·music), APP_TOKEN(토큰이 필요한 서버면). 토큰은 출력하지 않는다.
+      RADIO_REMAINING_MIN(기본 5), RADIO_MIX(talk·balanced·music), RADIO_PREVIEW_SONG_SEC(곡을 앞부분 N초만, 기본 0=전체), APP_TOKEN(토큰이 필요한 서버면). 토큰은 출력하지 않는다.
       RADIO_SCENARIO(시나리오 JSON 경로, 예: scripts/scenarios/rainy-friday-commute.json)를 주면 주제·DJ·차량 상태를 거기서 읽고,
       운행 중 이벤트(정체, 도착 임박 등)를 정해진 운행 시각에 서버로 보낸다.
 
@@ -34,7 +34,9 @@ SONG_NOMINAL_SEC = 180  # 편성이 잡는 곡 길이(planner.SONG_SEC)
 
 
 def decode(data: bytes) -> array.array:
-    """WAV를 24 kHz로 맞춘다(Mock 음성·임시 곡은 16 kHz). 선형 보간으로 간단히 바꾼다."""
+    """WAV·MP3를 24 kHz 모노로 맞춘다(Mock 음성·임시 곡은 16 kHz WAV, 실제 곡은 MP3). WAV는 선형 보간으로 간단히 바꾼다."""
+    if data[:4] != b"RIFF":
+        return decode_mp3(data)
     with wave.open(io.BytesIO(data)) as w:
         rate = w.getframerate()
         samples = array.array("h")
@@ -48,6 +50,27 @@ def decode(data: bytes) -> array.array:
         j = int(pos)
         k = min(j + 1, len(samples) - 1)
         out.append(int(samples[j] + (samples[k] - samples[j]) * (pos - j)))
+    return out
+
+
+def decode_mp3(data: bytes) -> array.array:
+    try:
+        import miniaudio  # requirements-dev.txt. 서버는 MP3를 그대로 내주므로 이 스크립트만 필요하다
+    except ImportError:
+        raise SystemExit("MP3 곡을 섞으려면 miniaudio가 필요합니다: .venv/bin/pip install -r requirements-dev.txt") from None
+    sound = miniaudio.decode(data, output_format=miniaudio.SampleFormat.SIGNED16, nchannels=1, sample_rate=RATE)
+    return array.array("h", sound.samples)
+
+
+def trim_song(samples: array.array, seconds: float) -> array.array:
+    """미리 듣기 파일이 너무 길어지지 않게 곡 앞부분만 쓰고 끝을 2초 동안 줄인다(seconds가 0이면 그대로)."""
+    keep = int(RATE * seconds)
+    if seconds <= 0 or len(samples) <= keep:
+        return samples
+    out = samples[:keep]
+    fade = min(len(out), RATE * 2)
+    for i in range(fade):
+        out[keep - fade + i] = int(out[keep - fade + i] * (1 - i / fade))
     return out
 
 
@@ -96,6 +119,7 @@ async def main() -> None:
     events = sorted(settings["events"], key=lambda e: e["atMin"])
     headers = {"Authorization": f"Bearer {os.environ['APP_TOKEN']}"} if os.environ.get("APP_TOKEN") else {}
     trip_id = f"preview-{int(time.time())}"
+    song_cut = float(os.environ.get("RADIO_PREVIEW_SONG_SEC", "0"))  # 0이면 곡 전체
 
     async with httpx.AsyncClient(base_url=base, headers=headers, timeout=120) as client:
         started_at = time.perf_counter()
@@ -116,8 +140,9 @@ async def main() -> None:
                 segments.append(segment)
                 arrived.append(time.perf_counter() - started_at)
                 drive_at.append(drive_sec)
-                real_song = segment["kind"] == "song" and segment["reason"] != "signal"  # 시그널은 실제로도 짧다
-                drive_sec += SONG_NOMINAL_SEC if real_song else segment["durationSec"]
+                # 임시 곡(12초)은 편성대로 3분으로 센다. 실제 곡과 시그널은 그 길이 그대로 센다.
+                placeholder = segment["kind"] == "song" and segment["reason"] != "signal" and not segment["song"]["artist"]
+                drive_sec += SONG_NOMINAL_SEC if placeholder else segment["durationSec"]
                 # 이 조각이 끝나는 시점까지 생긴 차량 이벤트를 보낸다(앱이 재생하는 동안 A가 보내는 것과 같다).
                 while events and events[0]["atMin"] * 60 <= drive_sec:
                     event = events.pop(0)
@@ -142,7 +167,10 @@ async def main() -> None:
             play_at = max(play_at, ready)
             if segment["kind"] == "song":
                 audio = decode((await client.get(segment["song"]["audioUrl"])).content)
-                label = f"[노래 · {segment['song']['title']}{' · 시그널' if segment['reason'] == 'signal' else ''}]"
+                if segment["reason"] != "signal":
+                    audio = trim_song(audio, song_cut)
+                artist = f" - {segment['song']['artist']}" if segment["song"]["artist"] else ""
+                label = "[시그널]" if segment["reason"] == "signal" else f"[노래 · {segment['song']['title']}{artist}]"
             else:
                 voice = array.array("h")
                 for sentence in segment["sentences"]:
@@ -171,6 +199,7 @@ async def main() -> None:
                     "reason": segment["reason"],
                     "text": segment["text"],
                     "song": segment["song"]["title"] if segment["song"] else None,
+                    "artist": segment["song"]["artist"] if segment["song"] else None,
                     "story": segment["story"],
                     "voiced": all(s["audioUrl"] for s in segment["sentences"]),
                     "fileStartSec": round(len(timeline) / RATE, 2),

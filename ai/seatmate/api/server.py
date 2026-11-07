@@ -13,7 +13,7 @@ from fastapi import FastAPI
 
 from ..llm import LlmClient, create_llm_client, read_llm_config
 from ..radio.audio import AudioStore
-from ..radio.music import MusicLibrary
+from ..radio.music import MusicLibrary, load_tracks
 from ..radio.planner import SIGNAL_SEC
 from ..radio.producers import GeminiProducer, MockProducer, Producer
 from ..radio.show import RadioService
@@ -80,20 +80,27 @@ def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
         raise ValueError(f"RADIO_PRODUCER={mode}: gemini 또는 mock")
     logging.getLogger("seatmate.radio").info("라디오 조각 만들기: %s", mode)
     audio_dir = os.environ.get("RADIO_AUDIO_DIR")
-    store = AudioStore(Path(audio_dir) if audio_dir else None)
+    music_dir = Path(os.environ.get("RADIO_MUSIC_DIR") or Path(__file__).resolve().parents[2] / "music")
+    store = AudioStore(Path(audio_dir) if audio_dir else None, library_dirs=(music_dir / "files",))
     onair = os.environ.get("ONAIR_URL")  # 예: http://127.0.0.1:8001 (온에어 서버). 비우면 이야기를 지어낸다
     if onair:
         logging.getLogger("seatmate.radio").info("사연 공급원: 온에어 %s", onair)
     clock_start = os.environ.get("RADIO_CLOCK_START")
     if clock_start:
         logging.getLogger("seatmate.radio").info("라디오 시계: %s부터 흐름(시연 녹음용)", clock_start)
+    library = MusicLibrary.placeholder(
+        store, seconds=float(os.environ.get("RADIO_MOCK_SONG_SEC", "12")), signal_seconds=SIGNAL_SEC
+    )
+    songs = load_tracks(music_dir / "tracks.json", music_dir / "files")
+    if songs:
+        logging.getLogger("seatmate.radio").info("곡: %s의 실제 곡 %d개", music_dir, len(songs))
+    else:
+        logging.getLogger("seatmate.radio").info("곡: 임시 곡(실제 곡은 scripts/fetch_music.py로 받는다)")
     return RadioService(
         producer=producer,
         stories=OnAirStories(onair) if onair else None,
         store=store,
-        library=MusicLibrary.placeholder(
-            store, seconds=float(os.environ.get("RADIO_MOCK_SONG_SEC", "12")), signal_seconds=SIGNAL_SEC
-        ),
+        library=library.with_songs(songs),
         **({"now": shifted_clock(clock_start)} if clock_start else {}),
     )
 

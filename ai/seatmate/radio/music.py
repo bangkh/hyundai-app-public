@@ -1,14 +1,20 @@
 """곡 목록과 곡 고르기.
 
-실제 곡은 팀이 AI 음악으로 20~30곡을 만든 뒤 넣는다(radio-plan.md 6장). 그때까지는 코드로 만든 임시 음악을 쓴다.
-DJ는 곡 목록에 있는 제목만 말한다.
+실제 곡은 music/tracks.json에 적은 CC0 곡(Free Music Archive)이다. 파일은 scripts/fetch_music.py로 music/files/에 받는다.
+파일이 없으면 코드로 만든 임시 곡을 쓴다. 시그널과 멘트 밑 배경음은 늘 코드로 만든 소리를 쓴다(우리 것이라 권리 걱정이 없다).
+DJ는 곡 목록에 있는 제목과 아티스트만 말한다.
 """
 
 from __future__ import annotations
 
+import json
+import logging
 from dataclasses import dataclass
+from pathlib import Path
 
-from .audio import MOCK_RATE, AudioStore, placeholder_music, wav_bytes
+from .audio import _NAME, MOCK_RATE, AudioStore, placeholder_music, wav_bytes
+
+logger = logging.getLogger("seatmate.radio.music")
 
 
 @dataclass(frozen=True)
@@ -18,6 +24,39 @@ class Track:
     tags: tuple[str, ...]
     file: str
     duration_sec: float
+    artist: str | None = None  # 앱 크레딧에 쓰는 이름
+    spoken_artist: str | None = None  # DJ가 소개할 때 읽는 이름(예: HoliznaCC0 → 홀리즈나)
+    license: str | None = None  # 예: CC0-1.0
+    source_url: str | None = None
+
+
+def load_tracks(manifest: Path, files_dir: Path) -> list[Track]:
+    """곡 목록 파일에서 파일이 실제로 있는 곡만 읽는다. 형식이 틀린 곡은 건너뛴다."""
+    try:
+        items = json.loads(manifest.read_text(encoding="utf-8")).get("tracks", [])
+    except (OSError, ValueError) as error:
+        logger.warning("곡 목록을 읽지 못함 %s: %s", manifest, type(error).__name__)
+        return []
+    tracks = []
+    for item in items if isinstance(items, list) else []:
+        try:
+            track = Track(
+                id=str(item["id"]),
+                title=str(item["title"]),
+                tags=tuple(str(tag) for tag in item["tags"]),
+                file=str(item["file"]),
+                duration_sec=float(item["durationSec"]),
+                artist=item.get("artist"),
+                spoken_artist=item.get("spokenArtist") or item.get("artist"),
+                license=item.get("license"),
+                source_url=item.get("sourceUrl"),
+            )
+        except (KeyError, TypeError, ValueError):
+            logger.warning("곡 목록 형식이 틀린 항목을 건너뜀: %r", item.get("id") if isinstance(item, dict) else item)
+            continue
+        if _NAME.fullmatch(track.file) and (files_dir / track.file).is_file():
+            tracks.append(track)
+    return tracks
 
 
 # 임시 곡: (id, 제목, 태그, 으뜸음 Hz, 빠르기 BPM, 화음 진행, 음이 잦아드는 시간 초)
@@ -34,11 +73,16 @@ MUSIC_VERSION = "v2"  # 임시 곡 소리를 바꾸면 올린다(예전 파일�
 
 
 class MusicLibrary:
-    def __init__(self, tracks: list[Track], signal: Track | None = None) -> None:
+    def __init__(self, tracks: list[Track], signal: Track | None = None, bed: Track | None = None) -> None:
         if not tracks:
             raise ValueError("곡 목록이 비어 있음")
         self.tracks = tracks
         self.signal = signal  # 방송을 여는 짧은 시그널 음악. 없으면 곡 목록에서 고른다
+        self.bed = bed  # 멘트 밑에 작게 까는 배경음. 없으면 잔잔한 곡을 고른다
+
+    def with_songs(self, songs: list[Track]) -> MusicLibrary:
+        """곡만 바꾸고 시그널·배경음은 그대로 둔다(실제 곡을 넣을 때)."""
+        return MusicLibrary(songs, self.signal, self.bed) if songs else self
 
     @classmethod
     def placeholder(cls, store: AudioStore, seconds: float = 12.0, signal_seconds: float | None = None) -> MusicLibrary:
@@ -56,7 +100,7 @@ class MusicLibrary:
                 music = placeholder_music(seconds, root, bpm=bpm, progression=progression, decay_sec=decay, rate=MOCK_RATE)
                 store.put_named(name, wav_bytes(music, MOCK_RATE))
             tracks.append(Track(track_id, title, tags, name, seconds))
-        return cls(tracks, signal)
+        return cls(tracks, signal, bed=tracks[0])  # 배경음은 잔잔한 퇴근길(calm)
 
     def pick(self, wanted: tuple[str, ...], played: set[str]) -> Track:
         """원하는 태그가 맞는 곡부터. wanted는 중요한 순서다(예: 비 > 시간대).
