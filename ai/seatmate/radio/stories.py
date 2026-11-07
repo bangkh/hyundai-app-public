@@ -34,6 +34,11 @@ class Story:
     fiction: bool  # 지어낸 사연이면 실제 청취자가 보냈다고 말하지 않는다
     author: str | None  # 실제 사연일 때 소개할 이름
 
+    @property
+    def spoken_title(self) -> str:
+        """DJ가 소개할 때 읽는 제목. 온에어 샘플 제목 뒤의 " · 주말 아침" 같은 꼬리표는 내용과 상관없어 뺀다."""
+        return self.title.split(" · ")[0].strip() or self.title
+
 
 class StorySource(Protocol):
     async def pick(self, topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None: ...
@@ -65,11 +70,15 @@ def parse_story(item: Any) -> Story | None:
 def choose(stories: Iterable[Story], topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None:
     """고른 주제(온에어 관심사와 같은 이름)의 사연을 먼저, 없으면 온에어가 높게 매긴 순서대로.
 
+    topics는 앞에 둔 주제일수록 먼저 찾는다(첫 번째가 이번 코너의 주제). 같은 주제 안에서는 온에어 순서를 따른다.
     한 방송에서 같은 사연·묶음은 다시 쓰지 않는다.
     """
     fresh = [s for s in stories if s.id not in used_ids and (s.cluster is None or s.cluster not in used_clusters)]
-    wanted = set(topics)
-    return next((s for s in fresh if wanted & set(s.tags)), None) or (fresh[0] if fresh else None)
+    for topic in topics:
+        found = next((s for s in fresh if topic in s.tags), None)
+        if found is not None:
+            return found
+    return fresh[0] if fresh else None
 
 
 class OnAirStories:

@@ -79,6 +79,12 @@ async def test_long_drive_hint_reaches_the_script_model():
     assert llm.requests[0].data["hints"] == {"longDrive": True}
 
 
+async def test_changed_road_hint_reaches_the_script_model():
+    llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
+    await GeminiProducer(lambda: llm, FakeTts()).speak(request(hints=("situation_changed",)))
+    assert llm.requests[0].data["hints"] == {"situationChanged": True}
+
+
 async def test_rewrites_when_check_fails_and_tells_the_problem():
     bad = {"lines": [{"speaker": "A", "text": "지금 사세요. " * 6}]}
     llm = ScriptLlm([bad, {"lines": [{"speaker": "A", "text": GOOD}]}])

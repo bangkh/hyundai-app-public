@@ -128,7 +128,7 @@ def mock_story_frame(story: Story) -> tuple[str, str]:
     intro = (
         "오늘의 이야기 한 편 들려드릴게요." if story.fiction or not story.author else f"{story.author}님이 보내 주신 사연이에요."
     )
-    return f"{intro} 제목은 {ieyo(story.title)}.", "듣고 보니 저도 그런 날이 있었던 것 같아요."
+    return f"{intro} 제목은 {ieyo(story.spoken_title)}.", "듣고 보니 저도 그런 날이 있었던 것 같아요."
 
 
 def mock_script(request: ScriptRequest) -> str:
@@ -207,6 +207,11 @@ def group_for_tts(lines: list[ScriptLine], max_chars: int = 0) -> list[tuple[str
     return chunks
 
 
+def _hints(hints: tuple[str, ...]) -> dict[str, bool] | None:
+    names = {"long_drive": "longDrive", "situation_changed": "situationChanged"}
+    return {names[h]: True for h in hints if h in names} or None
+
+
 class GeminiProducer:
     def __init__(self, llm: Callable[[], LlmClient], tts: GeminiTts, chunk_chars: int = 0) -> None:
         self._llm = llm
@@ -277,7 +282,7 @@ class GeminiProducer:
         frame: tuple[str, str] | None = None
         for task in ("summary", "summary", "realtime"):
             data = self._data(request, speakers, target, problem)
-            data["story"] = {"title": story.title, "body": story.body, "fiction": story.fiction, "author": story.author}
+            data["story"] = {"title": story.spoken_title, "body": story.body, "fiction": story.fiction, "author": story.author}
             result = await llm.generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
@@ -320,7 +325,7 @@ class GeminiProducer:
             "targetChars": target,
             "now": seoul_date_time(request.now_ms),
             "situation": situation_for_script(request.vehicle),
-            "hints": {"longDrive": True} if "long_drive" in request.hints else None,
+            "hints": _hints(request.hints),
             "nextSong": request.next_track_title,
             "recentTexts": list(request.recent_texts[-6:]),
             "facts": None,

@@ -186,11 +186,55 @@ async def test_opening_names_all_topics_and_talks_take_turns(radio):
         if result.done:
             break
     corners = [s for s in show.produced if s.kind in ("story", "talk")]
-    assert len(corners) >= 3
-    texts = [c.payload()["text"] for c in corners[:3]]
-    assert "중고차" in texts[0]  # 첫 코너(사연)는 자동차
-    assert "작은 표현" in texts[1]  # 다음 코너(토크)는 연애
-    assert "영상 통화" in texts[2]  # 그다음(사연)은 IT
+    assert len(corners) >= 4
+    texts = [c.payload()["text"] for c in corners[:4]]
+    # 사연과 토크는 주제를 따로 돈다. 토크는 한 칸 밀려 시작해서, 종류마다 주제가 하나로 굳지 않는다.
+    assert "중고차" in texts[0]  # 사연 1: 자동차
+    assert "작은 표현" in texts[1]  # 토크 1: 연애
+    assert "다툰 커플" in texts[2]  # 사연 2: 연애
+    assert "편리한 기술" in texts[3]  # 토크 2: IT
+
+
+async def test_two_topics_alternate_within_stories_and_within_talks(radio):
+    show = radio.start("trip-1", ("직장", "연애"), "warm_counsel", {"remainingMin": 40})
+    radio.segments(show, None)
+    for _ in range(12):
+        await settle(show)
+        if radio.segments(show, show.produced[-1].id).done:
+            break
+    stories = [s for s in show.produced if s.kind == "story"]
+    talks = [s for s in show.produced if s.kind == "talk"]
+    assert len(stories) >= 2 and len(talks) >= 2
+    assert stories[0].payload()["text"] != stories[1].payload()["text"]
+    assert talks[0].payload()["text"] != talks[1].payload()["text"]
+
+
+async def test_replan_counts_the_segment_being_made(tmp_path):
+    """정체 알림이 멘트를 만드는 도중에 오면, 다시 짠 편성은 그 멘트 뒤에 곡부터 잇는다."""
+    gate = asyncio.Event()
+
+    class Slow(MockProducer):
+        async def speak(self, request):
+            if request.kind == "talk":
+                await gate.wait()
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    service = RadioService(Slow(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
+    service.segments(show, None)
+    for _ in range(10):
+        await asyncio.sleep(0.01)
+        if show.making is not None and show.making.kind == "talk":
+            break
+        if show.produced:
+            service.segments(show, show.produced[-1].id)
+    assert show.making is not None and show.making.kind == "talk"
+    service.event(show, "TRAFFIC_AHEAD", {"remainingMin": 30, "route": {"delayMin": 8}})
+    assert show.pending[0].kind == "song"
+    assert show.situation_changed
+    gate.set()
+    service.end_all()
 
 
 def test_topic_list_particles():
@@ -200,3 +244,24 @@ def test_topic_list_particles():
     assert topic_list(["일상", "연애"]) == "일상과 연애"
     assert topic_list(["자동차", "연애"]) == "자동차와 연애"
     assert topic_list(["게임", "IT", "반려동물"]) == "게임, IT, 반려동물"
+
+
+async def test_changed_road_goes_into_the_next_talk_only_once(tmp_path):
+    seen = []
+
+    class Recording(MockProducer):
+        async def speak(self, request):
+            seen.append((request.kind, request.hints))
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    service = RadioService(Recording(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
+    await settle(show)
+    service.event(show, "TRAFFIC_AHEAD", {"remainingMin": 30, "route": {"delayMin": 8}})
+    for _ in range(4):
+        service.segments(show, show.produced[-1].id)
+        await settle(show)
+    flagged = [kind for kind, hints in seen if "situation_changed" in hints]
+    assert len(flagged) == 1 and flagged[0] != "opening"
+    service.end_all()

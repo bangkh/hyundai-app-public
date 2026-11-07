@@ -215,3 +215,9 @@ def test_ieyo_follows_the_last_syllable():
     assert ieyo("창밖의 비") == "창밖의 비예요"
     assert ieyo("잔잔한 퇴근길") == "잔잔한 퇴근길이에요"
     assert ieyo("주식") == "주식이에요" and ieyo("사회·생활") == "사회·생활이에요" and ieyo("IT") == "IT이에요"
+
+
+def test_spoken_title_drops_the_onair_sample_suffix():
+    story = Story("demo-022", "퇴근 인사의 타이밍 · 주말 아침", "본문", ("직장",), None, True, None)
+    assert story.spoken_title == "퇴근 인사의 타이밍"
+    assert Story("x", "우산", "본문", (), None, True, None).spoken_title == "우산"

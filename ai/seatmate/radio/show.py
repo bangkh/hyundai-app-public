@@ -126,7 +126,10 @@ class Show:
     long_drive: bool = False  # 오래 운전함(A의 LONG_DRIVE). 다음 멘트에서 쉬어 가기를 권하고 밝은 곡을 고른다
     used_story_ids: set[str] = field(default_factory=set)  # 이번 방송에서 읽은 사연(다시 읽지 않는다)
     used_story_clusters: set[str] = field(default_factory=set)
-    corners: int = 0  # 지금까지 만든 사연·토크 코너 수(주제를 돌아가며 쓰는 데 쓴다)
+    stories_made: int = 0  # 사연·토크는 주제를 따로 돈다(번갈아 나오므로 한 번호로 돌면 종류마다 주제가 고정된다)
+    talks_made: int = 0
+    making: Slot | None = None  # 지금 만들고 있는 조각(편성을 다시 짤 때 이미 나갈 것으로 센다)
+    situation_changed: bool = False  # 길 상황이 바뀜. 다음 멘트에서 한두 마디 녹인다
 
     @property
     def closing_made(self) -> bool:
@@ -210,8 +213,12 @@ class RadioService:
             show.pending = [slot for slot in show.pending if slot.kind == "closing"] or [Slot("closing", 20)]
             change = "closing"
         elif event_type in ("ROUTE_STARTED", "TRAFFIC_AHEAD") and (show.vehicle or {}).get("remainingMin") is not None:
-            last_kind = show.produced[-1].kind if show.produced else None
-            show.pending = replan(show.vehicle["remainingMin"], self._queued_sec(show), last_kind)  # type: ignore[index]
+            # 만들고 있는 조각은 곧 나간다. 그 뒤에 이어지게 짜야 멘트가 연달아 붙지 않는다.
+            making = show.making
+            last_kind = making.kind if making else show.produced[-1].kind if show.produced else None
+            queued = self._queued_sec(show) + (making.seconds if making else 0)
+            show.pending = replan(show.vehicle["remainingMin"], queued, last_kind)  # type: ignore[index]
+            show.situation_changed = event_type == "TRAFFIC_AHEAD"
             change = "replanned"
         elif event_type == "LONG_DRIVE":
             show.long_drive = True
@@ -245,6 +252,7 @@ class RadioService:
     async def _fill(self, show: Show) -> None:
         while show.pending and self._ahead(show) < self.lookahead and self.shows.get(show.trip_id) is show:
             slot = show.pending.pop(0)
+            show.making = slot
             try:
                 segment = await self._make(show, slot)
             except asyncio.CancelledError:
@@ -252,6 +260,8 @@ class RadioService:
             except Exception:
                 logger.exception("조각 만들기 실패 %s %s", show.trip_id, slot.kind)
                 continue  # 그 멘트는 건너뛰고 다음 조각으로 간다(침묵보다 낫다)
+            finally:
+                show.making = None
             show.produced.append(segment)
 
     async def _make(self, show: Show, slot: Slot) -> Segment:
@@ -262,14 +272,20 @@ class RadioService:
             show.played_tracks.add(track.id)
             return Segment(segment_id, "song", track.duration_sec, track=track, reason=slot.reason)
 
-        # 사연·토크 코너는 고른 주제를 돌아가며 쓴다. 온에어 사연을 읽으면 그 사연의 분야를 이 코너의 주제로 한다.
-        topic = show.topics[0]
-        if slot.kind in ("story", "talk"):
-            topic = show.topics[show.corners % len(show.topics)]
-            show.corners += 1
+        # 사연·토크 코너는 고른 주제를 돌아가며 쓴다. 토크는 한 칸 밀어서 시작해 바로 앞 사연과 주제가 겹치지 않게 한다.
+        # 온에어 사연은 이 코너의 주제를 먼저 찾고, 없으면 다른 고른 주제, 그래도 없으면 온에어 순서대로 고른다.
+        topics = show.topics
+        topic = topics[0]
+        if slot.kind == "story":
+            topic = topics[show.stories_made % len(topics)]
+            show.stories_made += 1
+        elif slot.kind == "talk":
+            topic = topics[(show.talks_made + 1) % len(topics)]
+            show.talks_made += 1
         story = None
         if slot.kind == "story" and self.stories is not None:
-            story = await self.stories.pick(show.topics, show.used_story_ids, show.used_story_clusters)
+            preferred = (topic, *(t for t in topics if t != topic))
+            story = await self.stories.pick(preferred, show.used_story_ids, show.used_story_clusters)
             if story is not None:
                 show.used_story_ids.add(story.id)
                 if story.cluster:
@@ -278,6 +294,8 @@ class RadioService:
         next_slot = show.pending[0] if show.pending else None
         if next_slot is not None and next_slot.kind == "song":
             show.next_track = self.library.pick(self._wanted_tags(show), show.played_tracks)
+        hints = (("long_drive",) if show.long_drive else ()) + (("situation_changed",) if show.situation_changed else ())
+        show.situation_changed = False  # 바뀐 길 상황은 이 멘트에서 한 번만 말한다(만드는 중에 새로 바뀌면 다음 멘트로)
         lines = await self.producer.speak(
             ScriptRequest(
                 kind=slot.kind,
@@ -288,7 +306,7 @@ class RadioService:
                 now_ms=self.now(),
                 vehicle=show.vehicle,
                 reason=slot.reason,
-                hints=("long_drive",) if show.long_drive else (),
+                hints=hints,
                 story=story,
                 next_track_title=show.next_track.title if show.next_track else None,
                 recent_texts=tuple(s.text for seg in show.produced[-4:] for s in seg.sentences),
