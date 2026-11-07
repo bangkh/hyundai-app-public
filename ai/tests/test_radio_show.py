@@ -296,3 +296,27 @@ async def test_vehicle_updates_move_the_expected_arrival(radio):
     assert show.arrival_sec == 1200
     radio.event(show, "TRAFFIC_AHEAD", {"remainingMin": 28, "route": {"delayMin": 8}})
     assert show.arrival_sec == 28 * 60  # 아직 재생한 조각이 없으니 지금부터 28분
+
+
+async def test_arriving_soon_while_the_closing_is_being_made_does_not_add_another(tmp_path):
+    gate = asyncio.Event()
+
+    class SlowClosing(MockProducer):
+        async def speak(self, request):
+            if request.kind == "closing":
+                await gate.wait()
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    service = RadioService(SlowClosing(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
+    show = service.start("trip-1", ("일상",), "warm_counsel", {"remainingMin": 3})
+    for _ in range(50):
+        service.segments(show, show.produced[-1].id if show.produced else None)
+        await asyncio.sleep(0.01)
+        if show.making is not None and show.making.kind == "closing":
+            break
+    assert show.closing_made
+    assert service.event(show, "ARRIVING_SOON", {"remainingMin": 1}).change == "ignored"
+    gate.set()
+    await play_all(service, show)
+    assert sum(1 for s in show.produced if s.kind == "closing") == 1

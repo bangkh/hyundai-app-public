@@ -69,3 +69,22 @@ def test_situation_keeps_only_safe_values():
         "jams": [{"road": "대왕판교로", "level": "HEAVY"}],
     }
     assert situation_for_script(None) is None
+
+
+def test_english_words_are_only_for_song_titles():
+    from seatmate.radio.script import check_script
+
+    talk = "적당한 Distance가 필요해요. " * 8
+    problem = check_script([ScriptLine("A", talk)], topic="연애", target_chars=60, has_facts=False)
+    assert problem is not None and "Distance" in problem.message and not problem.severe
+    song = "오늘 저녁에 어울리는 곡을 골랐어요. 다음 곡으로 홀리즈나의 Going Home 들려드릴게요. IT 이야기도 해요. " * 2
+    assert (
+        check_script([ScriptLine("A", song)], topic="연애", target_chars=110, has_facts=False, allowed_latin="Going Home") is None
+    )
+
+
+def test_region_goes_to_the_script_as_where_the_car_is_now():
+    from seatmate.radio.script import situation_for_script
+
+    situation = situation_for_script({"region": "강남구 역삼동", "destination": "집"})
+    assert situation == {"destination": "집", "currentArea": "강남구 역삼동"}

@@ -36,7 +36,7 @@ SYSTEM_PROMPT = """너는 한국 라디오 방송의 대본 작가다. 한 명�
   - 함께 탄 사람이 있으면(occupants 2 이상) 함께 듣는 분위기로
   - 길이 막히면(trafficDelayMin) 천천히 가는 길에 어울리는 이야기로
   - 오래 운전했으면(hints.longDrive) 그 코너 안에서 쉬어 가기를 한마디만 자연스럽게 권한다
-  - 목적지·지역·시간대는 이야기의 배경으로 한두 마디만
+  - 목적지(destination)·지금 지나는 곳(currentArea)·시간대는 이야기의 배경으로 한두 마디만. currentArea는 목적지가 아니다
 - 날씨·요일·시간대·길 상황을 말로 묘사하는 것은 opening, closing, 그리고 hints.situationChanged가 있는 코너에서만 한다.
   - 그 밖의 story·talk는 상황 묘사로 시작하지 않고 바로 주제로 들어간다. 상황은 말투와 분위기에만 담는다.
   - hints.situationChanged가 있으면 바뀐 상황(예: 길이 막히기 시작함)을 첫머리에 한두 마디 자연스럽게 녹인다.
@@ -116,7 +116,14 @@ class Problem:
     severe: bool  # True면 끝내 안 고쳐질 때 이 대본을 쓰지 않는다
 
 
-def check_script(lines: list[ScriptLine], *, topic: str, target_chars: int, has_facts: bool) -> Problem | None:
+_LATIN_WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+_LATIN_OK = {"dj", "it"}  # 진행자 소개와 주제 이름(IT)은 영어로 써도 된다
+
+
+def check_script(
+    lines: list[ScriptLine], *, topic: str, target_chars: int, has_facts: bool, allowed_latin: str = ""
+) -> Problem | None:
+    """allowed_latin: 영어로 써도 되는 말(다음 곡 제목·아티스트). 그 밖의 영어 단어는 한국어로 바꾸게 한다."""
     text = " ".join(line.text for line in lines)
     if _INVESTMENT_ADVICE.search(text):
         return Problem("투자 권유(사세요·파세요·추천 종목·목표가)를 빼고 다시 쓴다", severe=True)
@@ -128,6 +135,10 @@ def check_script(lines: list[ScriptLine], *, topic: str, target_chars: int, has_
         return Problem("시세 데이터(facts)가 없으니 지수·주가·등락률 숫자를 빼고 다시 쓴다", severe=True)
     if _ADDRESSING_MANY.search(text):
         return Problem('"여러분" 대신 한 사람에게 말하듯 다시 쓴다', severe=False)
+    allowed = _LATIN_OK | {word.lower() for word in _LATIN_WORD.findall(allowed_latin)}
+    english = [word for word in _LATIN_WORD.findall(text) if word.lower() not in allowed]
+    if english:
+        return Problem(f"곡 제목이 아닌 영어 단어({', '.join(english[:3])})를 한국어로 바꿔 다시 쓴다", severe=False)
     if len(text) < target_chars * 0.7:
         return Problem(f"너무 짧다. {target_chars}자 정도로 다시 쓴다(지금 {len(text)}자)", severe=False)
     if len(text) > target_chars * 1.6:
@@ -159,6 +170,8 @@ def situation_for_script(vehicle: dict[str, Any] | None) -> dict[str, Any] | Non
     if not vehicle:
         return None
     situation = {key: vehicle[key] for key in _SITUATION_KEYS if key in vehicle}
+    if "region" in situation:  # 차가 지금 있는 곳이다(목적지가 아니다). "역삼동 집"처럼 섞어 말하지 않게 이름을 바꿔 넘긴다
+        situation["currentArea"] = situation.pop("region")
     route = vehicle.get("route") or {}
     if "delayMin" in route:
         situation["trafficDelayMin"] = route["delayMin"]
@@ -202,9 +215,15 @@ def parse_story_frame(value: Any) -> tuple[str, str] | None:
     return intro.strip(), reaction.strip()
 
 
-def check_story_frame(intro: str, reaction: str, *, fiction: bool, topic: str, target_chars: int) -> Problem | None:
+def check_story_frame(
+    intro: str, reaction: str, *, fiction: bool, topic: str, target_chars: int, allowed_latin: str = ""
+) -> Problem | None:
     if fiction and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
         return Problem("지어낸 이야기이므로 누가 보냈다고 하지 말고 '오늘의 이야기'로 소개한다", severe=True)
     return check_script(
-        [ScriptLine("A", intro), ScriptLine("A", reaction)], topic=topic, target_chars=target_chars, has_facts=False
+        [ScriptLine("A", intro), ScriptLine("A", reaction)],
+        topic=topic,
+        target_chars=target_chars,
+        has_facts=False,
+        allowed_latin=allowed_latin,
     )

@@ -164,6 +164,11 @@ def mock_script(request: ScriptRequest) -> str:
     return " ".join(parts)
 
 
+def _song_words(request: ScriptRequest) -> str:
+    """대본에 영어로 나와도 되는 말: 다음 곡 제목과 아티스트."""
+    return f"{request.next_track_title or ''} {request.next_track_artist or ''}"
+
+
 def next_song_line(request: ScriptRequest) -> str:
     if request.next_track_artist:
         return f"다음 곡, {request.next_track_artist}의 {request.next_track_title} 들려드릴게요."
@@ -280,7 +285,9 @@ class GeminiProducer:
                 logger.warning("대본 생성 실패 %s(%s): %s", request.kind, task, result.error)  # type: ignore[union-attr]
                 continue
             lines = result.value  # type: ignore[union-attr]
-            found = check_script(lines, topic=request.topic, target_chars=target, has_facts=False)
+            found = check_script(
+                lines, topic=request.topic, target_chars=target, has_facts=False, allowed_latin=_song_words(request)
+            )
             if found is None:
                 return lines
             logger.info("대본 다시 쓰기 %s: %s", request.kind, found.message)
@@ -317,7 +324,14 @@ class GeminiProducer:
                 logger.warning("사연 소개 생성 실패(%s): %s", task, result.error)  # type: ignore[union-attr]
                 continue
             intro, reaction = result.value  # type: ignore[union-attr,misc]
-            found = check_story_frame(intro, reaction, fiction=story.fiction, topic=request.topic, target_chars=target)
+            found = check_story_frame(
+                intro,
+                reaction,
+                fiction=story.fiction,
+                topic=request.topic,
+                target_chars=target,
+                allowed_latin=_song_words(request),
+            )
             if found is None:
                 frame = (intro, reaction)
                 break

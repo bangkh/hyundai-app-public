@@ -139,7 +139,9 @@ class Show:
 
     @property
     def closing_made(self) -> bool:
-        return any(segment.kind == "closing" for segment in self.produced)
+        """클로징을 만들었거나 지금 만들고 있다(만드는 중에 도착 임박이 와도 클로징을 하나 더 만들지 않는다)."""
+        making = self.making is not None and self.making.kind == "closing"
+        return making or any(segment.kind == "closing" for segment in self.produced)
 
 
 @dataclass(frozen=True)
