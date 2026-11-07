@@ -4,7 +4,7 @@
 조각마다 "방송을 시작한 뒤 몇 초 만에 준비됐는지"도 적어서, 재생이 끊기는 곳이 있는지 볼 수 있다.
 
 사용: .venv/bin/python scripts/radio_preview.py [서버 주소] [출력 폴더]
-설정: RADIO_TOPIC(stock·love·idol·society), RADIO_DJ(warm_counsel·late_night·quick_brief·cheerful_duo),
+설정: RADIO_TOPICS(쉼표로 여러 개. 일상·직장·연애·자동차·게임·IT·미스터리·반려동물), RADIO_DJ(warm_counsel·late_night·quick_brief·cheerful_duo),
       RADIO_REMAINING_MIN(기본 5), APP_TOKEN(토큰이 필요한 서버면). 토큰은 출력하지 않는다.
 """
 
@@ -56,7 +56,7 @@ def mix_under(voice: array.array, bed: array.array) -> array.array:
 async def main() -> None:
     base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
     out_dir = Path(sys.argv[2] if len(sys.argv) > 2 else "prototype/out")
-    topic = os.environ.get("RADIO_TOPIC", "stock")
+    topics = [t.strip() for t in os.environ.get("RADIO_TOPICS", "일상,연애").split(",") if t.strip()]
     dj = os.environ.get("RADIO_DJ", "warm_counsel")
     remaining = int(os.environ.get("RADIO_REMAINING_MIN", "5"))
     headers = {"Authorization": f"Bearer {os.environ['APP_TOKEN']}"} if os.environ.get("APP_TOKEN") else {}
@@ -73,10 +73,10 @@ async def main() -> None:
     async with httpx.AsyncClient(base_url=base, headers=headers, timeout=120) as client:
         started_at = time.perf_counter()
         start = await client.post(
-            "/radio/start", json={"tripId": trip_id, "settings": {"topic": topic, "dj": dj}, "vehicle": vehicle}
+            "/radio/start", json={"tripId": trip_id, "settings": {"topics": topics, "dj": dj}, "vehicle": vehicle}
         )
         start.raise_for_status()
-        print(f"방송 시작: {topic}, {dj}, 운행 {remaining}분, 편성 {start.json()['plannedSegments']}개")
+        print(f"방송 시작: {'·'.join(topics)}, {dj}, 운행 {remaining}분, 편성 {start.json()['plannedSegments']}개")
 
         segments, arrived, after = [], [], None
         while True:
@@ -129,7 +129,7 @@ async def main() -> None:
         await client.post(f"/radio/{trip_id}/end")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    name = f"server-{topic}-{dj}"
+    name = f"server-{'-'.join(topics)}-{dj}"
     with wave.open(str(out_dir / f"{name}.wav"), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)

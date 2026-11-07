@@ -30,7 +30,7 @@ def client_for(radio, **overrides):
 
 START = {
     "tripId": "trip-1",
-    "settings": {"topic": "stock", "dj": "warm_counsel"},
+    "settings": {"topics": ["일상", "연애"], "dj": "warm_counsel"},
     "vehicle": {"remainingMin": 3, "destination": "집"},
 }
 
@@ -75,9 +75,12 @@ async def test_full_show_over_http(radio):
 @pytest.mark.parametrize(
     ("body", "message"),
     [
-        ({**START, "settings": {"topic": "politics", "dj": "warm_counsel"}}, "settings.topic"),
-        ({**START, "settings": {"topic": "stock", "dj": "baecheolsu"}}, "settings.dj"),
-        ({**START, "settings": {"topic": "stock", "dj": "warm_counsel", "voice": "x"}}, "settings에 모르는 필드"),
+        ({**START, "settings": {"topics": ["정치"], "dj": "warm_counsel"}}, "settings.topics"),
+        ({**START, "settings": {"topics": [], "dj": "warm_counsel"}}, "settings.topics"),
+        ({**START, "settings": {"topics": ["일상", "일상"], "dj": "warm_counsel"}}, "settings.topics"),
+        ({**START, "settings": {"topics": "일상", "dj": "warm_counsel"}}, "settings.topics"),
+        ({**START, "settings": {"topics": ["일상"], "dj": "baecheolsu"}}, "settings.dj"),
+        ({**START, "settings": {"topics": ["일상"], "dj": "warm_counsel", "voice": "x"}}, "settings에 모르는 필드"),
         ({**START, "vehicle": {"speedKph": 3}}, "vehicle에 모르는 필드"),
         ({**START, "tripId": "trip 1"}, "tripId"),
     ],

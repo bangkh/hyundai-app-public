@@ -41,6 +41,7 @@ SYSTEM_PROMPT = """너는 한국 라디오 방송의 대본 작가다. 한 명�
 - 차량 신호 이름을 그대로 말하지 않고 사람이 느끼는 말로 바꾼다. 예: wiperOn은 "와이퍼가 움직이네요"가 아니라 "비가 오네요".
 - 맞춤법에 맞는 표준어로 쓴다. 뜻이 분명하지 않은 말이나 사전에 없는 의성어·의태어는 쓰지 않는다.
 - 사실을 지어내지 않는다. 날짜·숫자·뉴스는 데이터에 있는 것만 쓴다. facts가 없으면 시세나 지수 숫자를 말하지 않는다.
+- topic은 이 코너의 주제다. showTopics는 듣는 사람이 고른 주제 전체이며, opening에서 소개한다.
 - recentTexts에 이미 한 말은 되풀이하지 않는다.
 - 작별 인사("조심히 들어가세요", "잘 들어가세요" 등)와 방송 마무리는 closing에서만 한다.
 - problem이 있으면 앞서 쓴 대본의 그 문제를 고쳐서 다시 쓴다.
@@ -101,6 +102,11 @@ _DIRECTIONS = re.compile(r"(좌회전|우회전|유턴|차로를\s?바꾸|차선
 _MARKET_NUMBER = re.compile(r"((코스피|코스닥|지수|주가)[^.!?]{0,15}\d)|(\d[\d,.]*\s?(%|퍼센트|포인트))")
 
 
+# 시세 숫자를 데이터(facts)로만 말해야 하는 주제. 지금 주제(온에어 관심사 8개)에는 없다.
+# 주식 주제를 다시 넣으면(LS증권 시세 연동) 여기에 추가한다.
+MARKET_TOPICS: frozenset[str] = frozenset()
+
+
 @dataclass(frozen=True)
 class Problem:
     message: str
@@ -115,7 +121,7 @@ def check_script(lines: list[ScriptLine], *, topic: str, target_chars: int, has_
         return Problem("정당·정치인·선거 이야기를 빼고 다시 쓴다", severe=True)
     if _DIRECTIONS.search(text):
         return Problem("길 안내(좌회전·차로 변경 등)를 빼고 다시 쓴다", severe=True)
-    if topic == "stock" and not has_facts and _MARKET_NUMBER.search(text):
+    if topic in MARKET_TOPICS and not has_facts and _MARKET_NUMBER.search(text):
         return Problem("시세 데이터(facts)가 없으니 지수·주가·등락률 숫자를 빼고 다시 쓴다", severe=True)
     if _ADDRESSING_MANY.search(text):
         return Problem('"여러분" 대신 한 사람에게 말하듯 다시 쓴다', severe=False)

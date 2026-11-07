@@ -54,7 +54,7 @@ async def play_all_until(radio, show, enough):
 
 
 async def test_start_prepares_two_segments_ahead(radio):
-    show = radio.start("trip-1", "stock", "warm_counsel", {"destination": "집", "remainingMin": 20})
+    show = radio.start("trip-1", ("직장",), "warm_counsel", {"destination": "집", "remainingMin": 20})
     await settle(show)
     assert [s.kind for s in show.produced] == ["song", "opening"]
     assert show.produced[0].payload()["reason"] == "signal"
@@ -72,14 +72,14 @@ async def test_start_prepares_two_segments_ahead(radio):
 
 
 async def test_whole_short_show_runs_to_closing(radio):
-    show = radio.start("trip-1", "love", "late_night", {"destination": "회사", "remainingMin": 3})
+    show = radio.start("trip-1", ("연애",), "late_night", {"destination": "회사", "remainingMin": 3})
     segments = await play_all(radio, show)
     assert [s.kind for s in segments] == ["song", "opening", "talk", "closing"]
     assert "곧 회사에 도착이에요" in segments[-1].payload()["text"]
 
 
 async def test_waiting_and_unknown_cursor(radio):
-    show = radio.start("trip-1", "idol", "quick_brief", None)
+    show = radio.start("trip-1", ("게임",), "quick_brief", None)
     first = radio.segments(show, None)
     assert first.segments == [] and first.done is False and first.retry_after_sec == 2  # 아직 만드는 중
     with pytest.raises(UnknownSegment):
@@ -87,14 +87,14 @@ async def test_waiting_and_unknown_cursor(radio):
 
 
 async def test_rain_picks_rain_music_and_mentions_it(radio):
-    show = radio.start("trip-1", "society", "warm_counsel", {"wiperOn": True, "remainingMin": 20})
+    show = radio.start("trip-1", ("일상",), "warm_counsel", {"wiperOn": True, "remainingMin": 20})
     await settle(show)
     assert "rain" in show.produced[0].track.tags  # 시그널 음악부터 비 분위기
     assert "비가 오네요" in show.produced[1].payload()["text"]
 
 
 async def test_events_update_content_instead_of_adding_notices(radio):
-    show = radio.start("trip-1", "stock", "warm_counsel", {"remainingMin": 30})
+    show = radio.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
     await settle(show)
     pending_before = [s.kind for s in show.pending]
 
@@ -116,7 +116,7 @@ async def test_events_update_content_instead_of_adding_notices(radio):
 
 
 async def test_long_drive_goes_into_the_next_talk_and_brightens_music(radio):
-    show = radio.start("trip-1", "love", "warm_counsel", {"remainingMin": 60})
+    show = radio.start("trip-1", ("연애",), "warm_counsel", {"remainingMin": 60})
     await settle(show)
     assert radio.event(show, "LONG_DRIVE", None).change == "updated"  # vehicle 없이 와도 오래 운전했다는 표시는 남긴다
     assert show.long_drive is True
@@ -127,13 +127,13 @@ async def test_long_drive_goes_into_the_next_talk_and_brightens_music(radio):
 
 
 async def test_passenger_changes_the_opening_mood(radio):
-    show = radio.start("trip-1", "love", "warm_counsel", {"occupants": 2, "remainingMin": 20})
+    show = radio.start("trip-1", ("연애",), "warm_counsel", {"occupants": 2, "remainingMin": 20})
     await settle(show)
     assert "함께 듣고 계시네요" in show.produced[1].payload()["text"]
 
 
 async def test_end_removes_show_and_its_voice_files(radio):
-    show = radio.start("trip-1", "stock", "warm_counsel", None)
+    show = radio.start("trip-1", ("직장",), "warm_counsel", None)
     await settle(show)
     files = list(show.files)
     assert files and all(radio.store.path(f) for f in files)
@@ -145,8 +145,8 @@ async def test_end_removes_show_and_its_voice_files(radio):
 
 
 async def test_restart_with_same_trip_replaces_show(radio):
-    first = radio.start("trip-1", "stock", "warm_counsel", None)
-    second = radio.start("trip-1", "love", "late_night", None)
+    first = radio.start("trip-1", ("직장",), "warm_counsel", None)
+    second = radio.start("trip-1", ("연애",), "late_night", None)
     assert radio.get("trip-1") is second and first is not second
 
 
@@ -168,8 +168,35 @@ async def test_segment_without_voice_sends_text_for_on_device_tts(tmp_path):
 
     store = AudioStore(tmp_path)
     service = RadioService(TextOnly(), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
-    show = service.start("trip-1", "love", "warm_counsel", None)
+    show = service.start("trip-1", ("연애",), "warm_counsel", None)
     await settle(show)
     opening = show.produced[1].payload()
     assert opening["sentences"] == [{"text": "음성 없이 글자만 가요.", "audioUrl": None, "durationSec": 2.17}]  # 13자 ÷ 초당 6자
     service.end_all()
+
+
+async def test_opening_names_all_topics_and_talks_take_turns(radio):
+    show = radio.start("trip-1", ("자동차", "연애", "IT"), "warm_counsel", {"remainingMin": 40})
+    await settle(show)
+    assert "오늘은 자동차, 연애, IT 이야기를 준비했어요." in show.produced[1].payload()["text"]
+    radio.segments(show, None)
+    for _ in range(6):
+        await settle(show)
+        result = radio.segments(show, show.produced[-1].id)
+        if result.done:
+            break
+    corners = [s for s in show.produced if s.kind in ("story", "talk")]
+    assert len(corners) >= 3
+    texts = [c.payload()["text"] for c in corners[:3]]
+    assert "중고차" in texts[0]  # 첫 코너(사연)는 자동차
+    assert "작은 표현" in texts[1]  # 다음 코너(토크)는 연애
+    assert "영상 통화" in texts[2]  # 그다음(사연)은 IT
+
+
+def test_topic_list_particles():
+    from seatmate.radio.producers import topic_list
+
+    assert topic_list(["일상"]) == "일상"
+    assert topic_list(["일상", "연애"]) == "일상과 연애"
+    assert topic_list(["자동차", "연애"]) == "자동차와 연애"
+    assert topic_list(["게임", "IT", "반려동물"]) == "게임, IT, 반려동물"

@@ -111,7 +111,7 @@ def _track_payload(track: Track | None) -> dict[str, Any] | None:
 @dataclass
 class Show:
     trip_id: str
-    topic: str
+    topics: tuple[str, ...]  # 듣는 사람이 고른 주제(온에어 관심사와 같은 이름)
     dj: str
     started_at: int
     last_activity_at: int
@@ -126,6 +126,7 @@ class Show:
     long_drive: bool = False  # 오래 운전함(A의 LONG_DRIVE). 다음 멘트에서 쉬어 가기를 권하고 밝은 곡을 고른다
     used_story_ids: set[str] = field(default_factory=set)  # 이번 방송에서 읽은 사연(다시 읽지 않는다)
     used_story_clusters: set[str] = field(default_factory=set)
+    corners: int = 0  # 지금까지 만든 사연·토크 코너 수(주제를 돌아가며 쓰는 데 쓴다)
 
     @property
     def closing_made(self) -> bool:
@@ -168,13 +169,13 @@ class RadioService:
 
     # ---------- 방송 ----------
 
-    def start(self, trip_id: str, topic: str, dj: str, vehicle: dict[str, Any] | None) -> Show:
+    def start(self, trip_id: str, topics: tuple[str, ...], dj: str, vehicle: dict[str, Any] | None) -> Show:
         """같은 tripId로 다시 시작하면 이전 방송을 끝내고 새로 만든다."""
         now = self.now()
         self._sweep(now)
         self.end(trip_id)
         remaining = (vehicle or {}).get("remainingMin")
-        show = Show(trip_id, topic, dj, now, now, vehicle=vehicle, pending=plan_show(remaining))
+        show = Show(trip_id, tuple(topics), dj, now, now, vehicle=vehicle, pending=plan_show(remaining))
         self.shows[trip_id] = show
         self._kick(show)
         return show
@@ -261,13 +262,19 @@ class RadioService:
             show.played_tracks.add(track.id)
             return Segment(segment_id, "song", track.duration_sec, track=track, reason=slot.reason)
 
+        # 사연·토크 코너는 고른 주제를 돌아가며 쓴다. 온에어 사연을 읽으면 그 사연의 분야를 이 코너의 주제로 한다.
+        topic = show.topics[0]
+        if slot.kind in ("story", "talk"):
+            topic = show.topics[show.corners % len(show.topics)]
+            show.corners += 1
         story = None
         if slot.kind == "story" and self.stories is not None:
-            story = await self.stories.pick(show.topic, show.used_story_ids, show.used_story_clusters)
+            story = await self.stories.pick(show.topics, show.used_story_ids, show.used_story_clusters)
             if story is not None:
                 show.used_story_ids.add(story.id)
                 if story.cluster:
                     show.used_story_clusters.add(story.cluster)
+                topic = next((tag for tag in story.tags if tag in show.topics), topic)
         next_slot = show.pending[0] if show.pending else None
         if next_slot is not None and next_slot.kind == "song":
             show.next_track = self.library.pick(self._wanted_tags(show), show.played_tracks)
@@ -275,7 +282,8 @@ class RadioService:
             ScriptRequest(
                 kind=slot.kind,
                 target_sec=slot.seconds,
-                topic=show.topic,
+                topic=topic,
+                topics=show.topics,
                 dj=show.dj,
                 now_ms=self.now(),
                 vehicle=show.vehicle,

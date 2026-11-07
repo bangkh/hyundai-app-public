@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..llm.validate import is_one_of, is_plain_object
-from ..radio.catalog import DJ_TYPES, TOPICS
+from ..radio.catalog import DJ_TYPES, MAX_TOPICS, TOPICS
 from ..radio.show import EVENT_TYPES
 from .contract import Parsed
 from .vehicle import VehicleError, parse_vehicle_state
@@ -19,7 +19,7 @@ SEGMENT_ID = re.compile(r"seg-\d{4,6}")
 @dataclass(frozen=True)
 class RadioStart:
     trip_id: str
-    topic: str
+    topics: tuple[str, ...]
     dj: str
     vehicle: dict[str, Any] | None
 
@@ -56,17 +56,23 @@ def parse_radio_start(body: Any) -> Parsed[RadioStart]:
         return _fail("tripId는 영문·숫자·-·_로 된 1~64자 문자열이어야 합니다")
     settings = body.get("settings")
     if not is_plain_object(settings):
-        return _fail('settings는 { "topic": ..., "dj": ... } 객체여야 합니다')
-    if error := _unknown(settings, ("topic", "dj"), "settings"):
+        return _fail('settings는 { "topics": [...], "dj": ... } 객체여야 합니다')
+    if error := _unknown(settings, ("topics", "dj"), "settings"):
         return _fail(error)
-    if not is_one_of(settings.get("topic"), TOPICS):
-        return _fail(f"settings.topic은 {', '.join(TOPICS)} 중 하나여야 합니다")
+    topics = settings.get("topics")
+    if (
+        not isinstance(topics, list)
+        or not 1 <= len(topics) <= MAX_TOPICS
+        or len(set(map(str, topics))) != len(topics)
+        or not all(is_one_of(topic, TOPICS) for topic in topics)
+    ):
+        return _fail(f"settings.topics는 {', '.join(TOPICS)} 중 1~{MAX_TOPICS}개를 겹치지 않게 고른 배열이어야 합니다")
     if not is_one_of(settings.get("dj"), DJ_TYPES):
         return _fail(f"settings.dj는 {', '.join(DJ_TYPES)} 중 하나여야 합니다")
     vehicle = _vehicle(body.get("vehicle"))
     if not vehicle.ok:
         return _fail(vehicle.message)  # type: ignore[arg-type]
-    return Parsed(value=RadioStart(trip_id, settings["topic"], settings["dj"], vehicle.value))
+    return Parsed(value=RadioStart(trip_id, tuple(topics), settings["dj"], vehicle.value))
 
 
 def parse_radio_event(body: Any) -> Parsed[RadioEvent]:

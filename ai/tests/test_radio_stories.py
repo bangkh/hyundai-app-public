@@ -54,11 +54,11 @@ def test_parse_story_from_onair_post():
 
 def test_choose_prefers_topic_tags_and_skips_used():
     stories = [story("a", ("게임",)), story("b", ("연애",), cluster="c1"), story("c", ("연애",))]
-    assert choose(stories, "love", set(), set()).id == "b"
-    assert choose(stories, "love", {"b"}, set()).id == "c"
-    assert choose(stories, "love", set(), {"c1"}).id == "c"
-    assert choose(stories, "idol", set(), set()).id == "a"  # 맞는 태그가 없으면 온에어 순위대로
-    assert choose(stories, "love", {"a", "b", "c"}, set()) is None
+    assert choose(stories, ("연애",), set(), set()).id == "b"
+    assert choose(stories, ("연애",), {"b"}, set()).id == "c"
+    assert choose(stories, ("연애",), set(), {"c1"}).id == "c"
+    assert choose(stories, ("미스터리",), set(), set()).id == "a"  # 맞는 분야가 없으면 온에어 순위대로
+    assert choose(stories, ("연애",), {"a", "b", "c"}, set()) is None
 
 
 async def test_onair_client_reads_posts_and_survives_failures():
@@ -71,7 +71,7 @@ async def test_onair_client_reads_posts_and_survives_failures():
         )
 
     client = OnAirStories("http://127.0.0.1:8001/", http=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
-    picked = await client.pick("love", set(), set())
+    picked = await client.pick(("연애",), set(), set())
     assert picked.id == "x"
     assert str(seen[0]) == "http://127.0.0.1:8001/api/posts?offset=0&limit=50"
 
@@ -87,7 +87,7 @@ async def test_onair_client_reads_posts_and_survives_failures():
     forbidden = OnAirStories(
         "http://127.0.0.1:8001", http=httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(403)))
     )
-    assert await forbidden.pick("love", set(), set()) is None
+    assert await forbidden.pick(("연애",), set(), set()) is None
 
 
 class FakeStories:
@@ -95,9 +95,9 @@ class FakeStories:
         self.stories = stories
         self.calls = 0
 
-    async def pick(self, topic, used_ids, used_clusters):
+    async def pick(self, topics, used_ids, used_clusters):
         self.calls += 1
-        return choose(self.stories, topic, used_ids, used_clusters)
+        return choose(self.stories, topics, used_ids, used_clusters)
 
 
 async def settle(show):
@@ -140,7 +140,7 @@ def make_radio(tmp_path):
 async def test_show_reads_onair_stories_without_repeating(make_radio):
     source = FakeStories([story("a", ("연애",)), story("b", ("연애",), body="두 번째 사연이에요. 이것도 재밌어요.")])
     radio = make_radio(source)
-    show = radio.start("trip-1", "love", "warm_counsel", {"remainingMin": 40})
+    show = radio.start("trip-1", ("연애",), "warm_counsel", {"remainingMin": 40})
     segments = await fetch_all(radio, show)
     stories = [s.payload() for s in segments if s.kind == "story"]
     assert len(stories) >= 2
@@ -153,7 +153,7 @@ async def test_show_reads_onair_stories_without_repeating(make_radio):
 
 async def test_without_story_source_the_story_is_generated(make_radio):
     radio = make_radio(None)
-    show = radio.start("trip-1", "love", "warm_counsel", {"remainingMin": 10})
+    show = radio.start("trip-1", ("연애",), "warm_counsel", {"remainingMin": 10})
     segments = await fetch_all(radio, show)
     story_segment = next(s for s in segments if s.kind == "story")
     assert story_segment.payload()["story"] is None and "오늘의 이야기" in story_segment.payload()["text"]
@@ -166,7 +166,7 @@ def story_request(dj="warm_counsel", fiction=True, author=None):
     return ScriptRequest(
         kind="story",
         target_sec=80,
-        topic="love",
+        topic="연애",
         dj=dj,
         now_ms=T0,
         story=story(fiction=fiction, author=author),

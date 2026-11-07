@@ -53,7 +53,7 @@ class FakeTts:
         return tiny_wav()
 
 
-def request(kind="talk", dj="warm_counsel", topic="love", seconds=10, **extra):
+def request(kind="talk", dj="warm_counsel", topic="연애", seconds=10, **extra):
     return ScriptRequest(kind=kind, target_sec=seconds, topic=topic, dj=dj, now_ms=T0, **extra)
 
 
@@ -82,7 +82,7 @@ async def test_long_drive_hint_reaches_the_script_model():
 async def test_rewrites_when_check_fails_and_tells_the_problem():
     bad = {"lines": [{"speaker": "A", "text": "지금 사세요. " * 6}]}
     llm = ScriptLlm([bad, {"lines": [{"speaker": "A", "text": GOOD}]}])
-    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request(topic="stock"))
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request(topic="직장"))
     assert spoken[0].text.startswith("좋은 관계는")
     assert "투자 권유" in llm.requests[1].data["problem"]
 
@@ -90,7 +90,7 @@ async def test_rewrites_when_check_fails_and_tells_the_problem():
 async def test_falls_back_to_fixed_script_when_content_never_fixed():
     bad = {"lines": [{"speaker": "A", "text": "대통령 이야기예요. " * 6}]}
     llm = ScriptLlm([bad, bad, bad])
-    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request(topic="society"))
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request(topic="일상"))
     assert "대통령" not in " ".join(line.text for line in spoken)
     assert len(llm.requests) == 3
 

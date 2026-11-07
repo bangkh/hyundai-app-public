@@ -33,7 +33,7 @@
 ```json
 {
   "tripId": "3f6c2a9e-8b1d-4c57-9e0a-1d2b3c4d5e6f",
-  "settings": { "topic": "stock", "dj": "warm_counsel" },
+  "settings": { "topics": ["직장", "연애"], "dj": "warm_counsel" },
   "vehicle": { "remainingMin": 25, "destination": "집", "wiperOn": true, "gear": "DRIVE", "source": "pleos" }
 }
 ```
@@ -45,7 +45,7 @@
 | 필드 | 값 |
 |---|---|
 | `tripId` | 앱이 운행마다 새로 만든다(UUID 권장). 같은 값으로 다시 시작하면 이전 방송을 끝내고 새로 시작한다 |
-| `settings.topic` | `stock`(주식), `love`(연애), `idol`(아이돌), `society`(사회·생활) |
+| `settings.topics` | 1~8개를 겹치지 않게 고른 배열: `일상`, `직장`, `연애`, `자동차`, `게임`, `IT`, `미스터리`, `반려동물`. **온에어 관심사와 같은 이름**이라 설정 화면 하나로 두 쪽을 같이 정할 수 있다. 오프닝에서 모두 소개하고, 토크 코너는 돌아가며 쓰고, 사연은 고른 분야의 것부터 고른다 |
 | `settings.dj` | `warm_counsel`(다정한 상담), `late_night`(심야 감성), `quick_brief`(시원한 정리), `cheerful_duo`(유쾌한 2인 토크) |
 | `vehicle` | 선택. A의 `VehicleState` 그대로([API 계약](api-contract.md)의 "차량 상태"). `remainingMin`이 있으면 방송 길이를 도착 시간에 맞춘다. 없으면 20분짜리로 짠다 |
 
@@ -153,7 +153,7 @@ DJ 음성 파일을 지운다. 90분 동안 아무 요청이 없는 방송도 �
 
 사연 코너는 bangkh의 **온에어**(`feature/community-radio-mvp` 브랜치의 `community-radio/`)에서 사연을 받아 만든다.
 
-- 온에어가 듣는 사람의 관심사·수위에 맞게 거르고 순화한 사연을 순위대로 주면, 서버가 방송 주제에 맞는 태그의 사연을 먼저 고른다. 맞는 태그가 없으면 온에어 순위대로 고른다.
+- 온에어가 듣는 사람의 관심사·수위에 맞게 거르고 순화한 사연을 순위대로 주면, 서버가 고른 주제(같은 이름)의 사연을 먼저 고른다. 맞는 사연이 없으면 온에어 순위대로 고른다.
 - DJ가 소개하고 → **사연 본문은 고치지 않고 그대로 읽고** → 짧게 반응한다. 수위·권리 검사는 온에어가 이미 했다.
 - 지어낸 사연(`fiction: true`)은 "보내 주신 사연"이라고 소개하지 않는다.
 - 한 방송에서 같은 사연(같은 묶음 포함)은 다시 읽지 않는다.
@@ -174,7 +174,7 @@ cd ai && .venv/bin/uvicorn main:app --reload        # 설치는 ai/README.md
 .venv/bin/python scripts/radio_preview.py            # 방송 한 편을 받아 앱처럼 이어 붙인 WAV로 저장(귀로 확인용)
 
 curl -X POST localhost:8000/radio/start -H 'Content-Type: application/json' \
-  -d '{"tripId":"test-1","settings":{"topic":"stock","dj":"warm_counsel"},"vehicle":{"remainingMin":12,"destination":"집"}}'
+  -d '{"tripId":"test-1","settings":{"topics":["직장","연애"],"dj":"warm_counsel"},"vehicle":{"remainingMin":12,"destination":"집"}}'
 curl "localhost:8000/radio/test-1/segments"
 curl "localhost:8000/radio/test-1/segments?after=seg-0002"
 curl -X POST localhost:8000/radio/test-1/events -H 'Content-Type: application/json' -d '{"type":"ARRIVING_SOON"}'
@@ -196,5 +196,3 @@ curl -X POST localhost:8000/radio/test-1/end
 - 넉넉한 음성 합성: **무료 키는 음성 합성이 모델마다 하루 10번**이다(Gemini 오류 메시지로 확인). 짧은 방송 두세 편이면 바닥난다. 바닥나면 `audioUrl: null`로 글자만 간다. 유료 키, 앱의 Pleos TTS, 다른 음성 합성 중 무엇으로 갈지 팀이 정해야 한다.
 - 실제 곡: 팀이 AI 음악으로 만들면 곡 목록에 넣는다.
 - 사연 피드백: 앱의 좋아요·건너뛰기를 온에어 추천에 돌려주는 경로. 온에어는 같은 PC에서만 부를 수 있어서 앱이 직접 못 부르므로, AI 서버가 대신 전달하는 API가 필요하다.
-- 주제 목록 통일: 방송 주제(주식·연애·아이돌·사회·생활)와 온에어 관심사(일상·직장·연애·자동차·게임·IT·미스터리·반려동물)가 다르다. 지금은 `ai/seatmate/radio/stories.py`의 `TOPIC_TAGS`로 이어 붙였다.
-- 주식 시세: LS증권 키를 받으면 붙인다.

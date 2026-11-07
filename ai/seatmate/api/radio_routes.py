@@ -51,7 +51,7 @@ def register_radio(app: FastAPI, radio: RadioService | None, check_auth: CheckAu
         if not parsed.ok:
             return _error(400, "BAD_REQUEST", parsed.message)  # type: ignore[arg-type]
         start = parsed.value
-        show = radio.start(start.trip_id, start.topic, start.dj, start.vehicle)  # type: ignore[union-attr]
+        show = radio.start(start.trip_id, start.topics, start.dj, start.vehicle)  # type: ignore[union-attr]
         return JSONResponse({"ok": True, "tripId": show.trip_id, "plannedSegments": len(show.pending)})
 
     @app.get("/radio/{trip_id}/segments")

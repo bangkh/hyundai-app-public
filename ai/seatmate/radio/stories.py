@@ -1,7 +1,7 @@
 """사연 공급원. 사연은 온에어(bangkh, feature/community-radio-mvp의 community-radio/)가 고르고 거른다.
 
 온에어의 GET /api/posts는 듣는 사람의 관심사·수위(온에어 프로필)에 맞게 거르고 순화한 사연을 순위대로 준다.
-B는 그 목록에서 방송 주제에 맞는 사연을 고르고, DJ 소개 → 사연 본문(그대로) → DJ 반응 코너로 만든다.
+B는 그 목록에서 듣는 사람이 고른 주제(온에어 관심사와 같은 이름)의 사연을 고르고, DJ 소개 → 사연 본문(그대로) → DJ 반응 코너로 만든다.
 본문은 고치지 않는다. 수위·권리 검사는 온에어가 이미 했다.
 
 - 온에어는 같은 PC(localhost)에서만 부를 수 있다(온에어의 로컬 전용 검사). B 서버와 같은 컴퓨터에서 띄운다.
@@ -22,13 +22,6 @@ from ..llm.validate import is_plain_object, is_usable_text
 logger = logging.getLogger("seatmate.radio.stories")
 
 MAX_STORY_CHARS = 800  # 이보다 긴 사연은 한 코너에 읽기 길어서 건너뛴다
-# 방송 주제 → 온에어 관심사 태그. 맞는 태그의 사연을 먼저 고른다(주제 목록은 팀과 통일할 예정).
-TOPIC_TAGS: dict[str, tuple[str, ...]] = {
-    "stock": ("직장",),
-    "love": ("연애",),
-    "idol": (),
-    "society": ("일상", "직장"),
-}
 
 
 @dataclass(frozen=True)
@@ -43,7 +36,7 @@ class Story:
 
 
 class StorySource(Protocol):
-    async def pick(self, topic: str, used_ids: set[str], used_clusters: set[str]) -> Story | None: ...
+    async def pick(self, topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None: ...
 
 
 def parse_story(item: Any) -> Story | None:
@@ -69,10 +62,13 @@ def parse_story(item: Any) -> Story | None:
     )
 
 
-def choose(stories: Iterable[Story], topic: str, used_ids: set[str], used_clusters: set[str]) -> Story | None:
-    """주제 태그가 맞는 사연을 먼저, 없으면 온에어가 높게 매긴 순서대로. 한 방송에서 같은 사연·묶음은 다시 쓰지 않는다."""
+def choose(stories: Iterable[Story], topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None:
+    """고른 주제(온에어 관심사와 같은 이름)의 사연을 먼저, 없으면 온에어가 높게 매긴 순서대로.
+
+    한 방송에서 같은 사연·묶음은 다시 쓰지 않는다.
+    """
     fresh = [s for s in stories if s.id not in used_ids and (s.cluster is None or s.cluster not in used_clusters)]
-    wanted = set(TOPIC_TAGS.get(topic, ()))
+    wanted = set(topics)
     return next((s for s in fresh if wanted & set(s.tags)), None) or (fresh[0] if fresh else None)
 
 
@@ -81,7 +77,7 @@ class OnAirStories:
         self._url = base_url.rstrip("/") + "/api/posts"
         self._http = http or httpx.AsyncClient(timeout=timeout_sec)
 
-    async def pick(self, topic: str, used_ids: set[str], used_clusters: set[str]) -> Story | None:
+    async def pick(self, topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None:
         try:
             response = await self._http.get(self._url, params={"offset": 0, "limit": 50})
         except httpx.HTTPError as error:
@@ -96,4 +92,4 @@ class OnAirStories:
             logger.warning("온에어 응답이 JSON이 아님")
             return None
         stories = [story for story in map(parse_story, items if isinstance(items, list) else []) if story is not None]
-        return choose(stories, topic, used_ids, used_clusters)
+        return choose(stories, topics, used_ids, used_clusters)

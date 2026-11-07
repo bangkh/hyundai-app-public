@@ -41,13 +41,14 @@ logger = logging.getLogger("seatmate.radio")
 class ScriptRequest:
     kind: str  # opening | story | talk | closing
     target_sec: int
-    topic: str
+    topic: str  # 이 코너의 주제(고른 주제를 돌아가며 쓴다)
     dj: str
     now_ms: int
     vehicle: dict[str, Any] | None = None
     reason: str | None = None
     hints: tuple[str, ...] = ()  # 차량 데이터에서 온 내용 힌트. 예: long_drive(오래 운전함)
     story: Story | None = None  # 사연 코너에서 읽을 온에어 사연. 없으면 이야기를 지어낸다
+    topics: tuple[str, ...] = ()  # 듣는 사람이 고른 주제 전체(오프닝에서 소개)
     next_track_title: str | None = None  # 이 멘트 다음에 나갈 곡
     recent_texts: tuple[str, ...] = field(default_factory=tuple)  # 이번 방송에서 앞서 한 멘트(반복 방지)
 
@@ -80,16 +81,24 @@ def _time_greeting(now_ms: int) -> str:
 
 
 _STORIES = {
-    "stock": "오늘의 이야기 한 편 들려드릴게요. 남들 수익 이야기에 마음이 급해졌던 한 직장인이 있었어요. 어느 날 화면을 끄고 왜 투자를 시작했는지 노트에 적어 봤대요. 그날부터는 남의 속도가 아니라 자기 속도로 가기로 했답니다.",
-    "love": "오늘의 이야기 한 편 들려드릴게요. 사소한 일로 다툰 커플이 있었어요. 먼저 연락하기가 그렇게 어렵더래요. 결국 둘 다 같은 시간에 미안하다는 문자를 보냈다고 해요.",
-    "idol": "오늘의 이야기 한 편 들려드릴게요. 티켓팅에 세 번 연속 실패한 팬이 있었어요. 속상해하던 그때, 같은 팬 친구가 남는 자리 하나를 나눠 줬대요. 그날 공연보다 그 친구가 더 오래 기억에 남았다고 해요.",
-    "society": "오늘의 이야기 한 편 들려드릴게요. 장바구니 물가가 올라 고민이 많았던 분이 있었어요. 동네 이웃들과 반찬을 나눠 만들기 시작했대요. 돈도 아끼고 이웃도 생겼다고 해요.",
+    "일상": "오늘의 이야기 한 편 들려드릴게요. 알람을 다섯 개나 맞춰 두고도 마지막 알람에만 일어나는 분이 있었어요. 앞의 네 개를 지웠더니 이번엔 마지막 알람을 못 믿겠더래요. 결국 다시 다섯 개가 됐답니다.",
+    "직장": "오늘의 이야기 한 편 들려드릴게요. 회의 시간을 잘못 알아 한 시간 일찍 도착한 신입이 있었어요. 빈 회의실에서 발표 연습을 몇 번이나 했대요. 덕분에 그날 발표가 제일 매끄러웠다고 해요.",
+    "연애": "오늘의 이야기 한 편 들려드릴게요. 사소한 일로 다툰 커플이 있었어요. 먼저 연락하기가 그렇게 어렵더래요. 결국 둘 다 같은 시간에 미안하다는 문자를 보냈다고 해요.",
+    "자동차": "오늘의 이야기 한 편 들려드릴게요. 처음 산 중고차에 이름을 붙여 준 분이 있었어요. 아침마다 잘 부탁한다고 인사를 했대요. 십 년이 지난 지금도 그 차를 타고 다닌다고 해요.",
+    "게임": "오늘의 이야기 한 편 들려드릴게요. 어릴 때 형제끼리 매일 게임기 차례를 두고 다퉜던 분이 있었어요. 어른이 된 지금은 주말마다 온라인으로 같이 게임을 한대요. 그때 싸우던 이야기가 제일 재밌는 안줏거리라고 해요.",
+    "IT": "오늘의 이야기 한 편 들려드릴게요. 부모님께 영상 통화를 알려 드린 분이 있었어요. 처음엔 화면에 이마만 나오셨대요. 지금은 부모님이 먼저 영상 통화를 거신다고 해요.",
+    "미스터리": "오늘의 이야기 한 편 들려드릴게요. 퇴근해 보니 현관 앞에 우산이 하나 놓여 있었대요. 아무리 찾아도 주인이 없었는데, 다음 날 비가 오자 그 우산이 딱 필요했다고 해요. 지금도 누가 두고 간 건지 모른대요.",
+    "반려동물": "오늘의 이야기 한 편 들려드릴게요. 퇴근 시간만 되면 현관 앞에서 기다리는 강아지가 있었어요. 하루는 일찍 들어갔더니 깜짝 놀라 짖었대요. 그날 이후로는 시간을 정확히 지켜 들어간다고 해요.",
 }
 _TALKS = {
-    "stock": "투자할 때 제일 흔들리기 쉬운 건 마음이에요. 나만의 원칙을 하나 정해 두면 소문에 덜 흔들려요.",
-    "love": "좋은 관계는 큰 이벤트보다 작은 표현에서 자라요. 오늘 고마웠던 일 하나를 말로 전해 보세요.",
-    "idol": "좋아하는 마음은 일상을 버티게 하는 힘이 되죠. 오늘 하루도 그 힘으로 잘 버티셨어요.",
-    "society": "출퇴근길이 길어질수록 내 시간은 줄어들죠. 오늘은 이 시간만큼은 나를 위해 쓰셨으면 해요.",
+    "일상": "별일 없는 하루가 사실 제일 고마운 하루예요. 오늘 하루 중 기억하고 싶은 장면 하나만 떠올려 보세요.",
+    "직장": "일이 많은 날일수록 작은 끝맺음이 힘이 돼요. 오늘 끝낸 일 하나만 떠올리며 스스로를 칭찬해 주세요.",
+    "연애": "좋은 관계는 큰 이벤트보다 작은 표현에서 자라요. 오늘 고마웠던 일 하나를 말로 전해 보세요.",
+    "자동차": "차 안은 나만의 작은 방 같아요. 오늘은 이 시간을 좋아하는 노래와 함께 천천히 즐겨 보세요.",
+    "게임": "게임이 재밌는 건 이기고 지는 것보다 같이 웃는 순간 때문이죠. 오늘 같이 웃었던 사람을 떠올려 보세요.",
+    "IT": "편리한 기술도 결국 사람 사이를 잇는 데 쓰일 때 가장 빛나요. 오늘은 오랜만에 안부 메시지 하나 보내 보세요.",
+    "미스터리": "설명할 수 없는 일이 가끔 하루를 재밌게 만들어요. 오늘 이상하게 맞아떨어진 일이 있었는지 떠올려 보세요.",
+    "반려동물": "집에서 기다리는 작은 친구가 있다는 건 큰 위로예요. 오늘 저녁엔 조금 더 오래 쓰다듬어 주세요.",
 }
 
 
@@ -99,6 +108,19 @@ def ieyo(word: str) -> str:
     if 0 <= code < 11172 and code % 28 == 0:
         return f"{word}예요"
     return f"{word}이에요"
+
+
+def gwa(word: str) -> str:
+    """받침이 있으면 "과", 없으면 "와". 예: 일상과, 자동차와."""
+    code = ord(word[-1]) - 0xAC00 if word else -1
+    return f"{word}와" if 0 <= code < 11172 and code % 28 == 0 else f"{word}과"
+
+
+def topic_list(labels: list[str]) -> str:
+    """주제 이름을 말로 잇는다. 예: 일상 / 일상과 연애 / 일상, 연애, IT"""
+    if len(labels) == 2:
+        return f"{gwa(labels[0])} {labels[1]}"
+    return ", ".join(labels)
 
 
 def mock_story_frame(story: Story) -> tuple[str, str]:
@@ -112,7 +134,6 @@ def mock_story_frame(story: Story) -> tuple[str, str]:
 def mock_script(request: ScriptRequest) -> str:
     """정해진 대본. 실제 대본과 같은 규칙(실존 인물·숫자 지어내기 없음)을 지킨다."""
     dj = DJ_TYPES[request.dj]
-    topic = TOPICS[request.topic]
     vehicle = request.vehicle or {}
     parts: list[str] = []
     if request.kind == "opening":
@@ -123,7 +144,8 @@ def mock_script(request: ScriptRequest) -> str:
             parts.append("비가 오네요, 천천히 가요.")
         if (vehicle.get("occupants") or 0) >= 2 or vehicle.get("passengerSeated"):
             parts.append("오늘은 함께 듣고 계시네요.")
-        parts.append(f"오늘의 주제는 {ieyo(topic['label'])}.")
+        labels = [TOPICS[t]["label"] for t in (request.topics or (request.topic,))]
+        parts.append(f"오늘은 {topic_list(labels)} 이야기를 준비했어요.")
     elif request.kind == "story" and request.story is not None:
         intro, reaction = mock_story_frame(request.story)
         parts += [intro, request.story.body, reaction]
@@ -292,6 +314,7 @@ class GeminiProducer:
         return {
             "dj": {"name": dj["name"], "persona": dj["persona"], "speakers": speakers},
             "topic": TOPICS[request.topic],
+            "showTopics": [TOPICS[t]["label"] for t in request.topics] or None,
             "kind": request.kind,
             "reason": request.reason,
             "targetChars": target,

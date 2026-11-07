@@ -18,14 +18,12 @@ def test_parse_keeps_known_speakers_only():
 @pytest.mark.parametrize(
     ("text", "topic", "message", "severe"),
     [
-        ("지금 반도체주를 사세요. " * 4, "stock", "투자 권유", True),
-        ("오늘 코스피는 2500을 넘었어요. " * 4, "stock", "시세 데이터", True),
-        ("요즘 주가가 3% 올랐대요. " * 4, "stock", "시세 데이터", True),
-        ("대통령 이야기를 해 볼게요. " * 4, "society", "정당", True),
-        ("다음 교차로에서 좌회전하세요. " * 4, "love", "길 안내", True),
-        ("여러분 안녕하세요. 오늘도 수고하셨어요. " * 3, "love", "한 사람", False),
-        ("짧아요.", "love", "너무 짧다", False),
-        ("길어요. " * 100, "love", "너무 길다", False),
+        ("지금 반도체주를 사세요. " * 4, "직장", "투자 권유", True),
+        ("대통령 이야기를 해 볼게요. " * 4, "일상", "정당", True),
+        ("다음 교차로에서 좌회전하세요. " * 4, "연애", "길 안내", True),
+        ("여러분 안녕하세요. 오늘도 수고하셨어요. " * 3, "연애", "한 사람", False),
+        ("짧아요.", "연애", "너무 짧다", False),
+        ("길어요. " * 100, "연애", "너무 길다", False),
     ],
 )
 def test_check_finds_problems(text, topic, message, severe):
@@ -35,7 +33,17 @@ def test_check_finds_problems(text, topic, message, severe):
 
 def test_check_passes_good_script_and_allows_trip_numbers():
     text = "집까지 12분 남았네요. 오늘 하루도 정말 수고 많으셨어요. 편하게 들으면서 가요."
-    assert check_script(lines(text), topic="stock", target_chars=50, has_facts=False) is None
+    assert check_script(lines(text), topic="직장", target_chars=50, has_facts=False) is None
+
+
+def test_market_numbers_only_matter_for_market_topics(monkeypatch):
+    from seatmate.radio import script
+
+    text = "오늘 코스피는 2500을 넘었어요. 요즘 주가가 3% 올랐대요. " * 2
+    assert check_script(lines(text), topic="직장", target_chars=50, has_facts=False) is None  # 지금 주제에는 시세 주제가 없다
+    monkeypatch.setattr(script, "MARKET_TOPICS", frozenset({"주식"}))
+    problem = check_script(lines(text), topic="주식", target_chars=50, has_facts=False)
+    assert problem is not None and "시세 데이터" in problem.message
 
 
 def test_situation_keeps_only_safe_values():

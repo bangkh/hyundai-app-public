@@ -266,7 +266,7 @@ async def make_show(out_dir: Path, topic: str, dj_key: str, situation: dict[str,
 def main() -> None:
     load_env_file(Path(__file__).resolve().parents[1] / ".env")
     out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("prototype/out")
-    topic = os.environ.get("RADIO_TOPIC", "stock")
+    topic = os.environ.get("RADIO_TOPIC", "일상")
     dj_key = os.environ.get("RADIO_DJ", "warm_counsel")
     situation = json.loads(
         os.environ.get(
