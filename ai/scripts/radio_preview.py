@@ -5,7 +5,7 @@
 
 사용: .venv/bin/python scripts/radio_preview.py [서버 주소] [출력 폴더]
 설정: RADIO_TOPICS(쉼표로 여러 개. 일상·직장·연애·자동차·게임·IT·미스터리·반려동물), RADIO_DJ(warm_counsel·late_night·quick_brief·cheerful_duo),
-      RADIO_REMAINING_MIN(기본 5), APP_TOKEN(토큰이 필요한 서버면). 토큰은 출력하지 않는다.
+      RADIO_REMAINING_MIN(기본 5), RADIO_MIX(talk·balanced·music), APP_TOKEN(토큰이 필요한 서버면). 토큰은 출력하지 않는다.
       RADIO_SCENARIO(시나리오 JSON 경로, 예: scripts/scenarios/rainy-friday-commute.json)를 주면 주제·DJ·차량 상태를 거기서 읽고,
       운행 중 이벤트(정체, 도착 임박 등)를 정해진 운행 시각에 서버로 보낸다.
 
@@ -74,6 +74,7 @@ def load_settings() -> dict:
         "name": f"server-{'-'.join(topics)}-{dj}",
         "topics": topics,
         "dj": dj,
+        "mix": os.environ.get("RADIO_MIX"),
         "vehicle": {
             "remainingMin": int(os.environ.get("RADIO_REMAINING_MIN", "5")),
             "destination": "집",
@@ -91,6 +92,7 @@ async def main() -> None:
     out_dir = Path(sys.argv[2] if len(sys.argv) > 2 else "prototype/out")
     settings = load_settings()
     topics, dj, vehicle = settings["topics"], settings["dj"], dict(settings["vehicle"])
+    mix = {"mix": settings["mix"]} if settings.get("mix") else {}  # 편성 유형. 빼면 서버 기본(talk)
     events = sorted(settings["events"], key=lambda e: e["atMin"])
     headers = {"Authorization": f"Bearer {os.environ['APP_TOKEN']}"} if os.environ.get("APP_TOKEN") else {}
     trip_id = f"preview-{int(time.time())}"
@@ -98,7 +100,7 @@ async def main() -> None:
     async with httpx.AsyncClient(base_url=base, headers=headers, timeout=120) as client:
         started_at = time.perf_counter()
         start = await client.post(
-            "/radio/start", json={"tripId": trip_id, "settings": {"topics": topics, "dj": dj}, "vehicle": vehicle}
+            "/radio/start", json={"tripId": trip_id, "settings": {"topics": topics, "dj": dj, **mix}, "vehicle": vehicle}
         )
         start.raise_for_status()
         print(

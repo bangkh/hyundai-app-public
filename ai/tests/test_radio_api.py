@@ -72,6 +72,17 @@ async def test_full_show_over_http(radio):
         assert (await client.get("/radio/trip-1/segments")).status_code == 404
 
 
+async def test_mix_setting_changes_the_running_order(radio):
+    long_trip = {"remainingMin": 30}
+    async with client_for(radio) as client:
+        talk = await client.post("/radio/start", json={**START, "vehicle": long_trip})
+        music = await client.post(
+            "/radio/start", json={**START, "settings": {**START["settings"], "mix": "music"}, "vehicle": long_trip}
+        )
+    # 같은 30분이라도 토크 위주는 2분짜리 멘트가 3분짜리 곡 자리를 채워 조각 수가 더 많다
+    assert talk.json()["plannedSegments"] > music.json()["plannedSegments"]
+
+
 @pytest.mark.parametrize(
     ("body", "message"),
     [
@@ -81,6 +92,7 @@ async def test_full_show_over_http(radio):
         ({**START, "settings": {"topics": "일상", "dj": "warm_counsel"}}, "settings.topics"),
         ({**START, "settings": {"topics": ["일상"], "dj": "baecheolsu"}}, "settings.dj"),
         ({**START, "settings": {"topics": ["일상"], "dj": "warm_counsel", "voice": "x"}}, "settings에 모르는 필드"),
+        ({**START, "settings": {"topics": ["일상"], "dj": "warm_counsel", "mix": "radio"}}, "settings.mix"),
         ({**START, "vehicle": {"speedKph": 3}}, "vehicle에 모르는 필드"),
         ({**START, "tripId": "trip 1"}, "tripId"),
     ],

@@ -224,7 +224,7 @@ async def test_replan_counts_the_segment_being_made(tmp_path):
 
     store = AudioStore(tmp_path)
     service = RadioService(Slow(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
-    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30}, mix="balanced")
     service.segments(show, None)
     for _ in range(10):
         await asyncio.sleep(0.01)

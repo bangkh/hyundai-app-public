@@ -20,7 +20,7 @@ from typing import Any
 from ..time_utils import SEOUL
 from .audio import AudioStore, wav_seconds
 from .music import MusicLibrary, Track
-from .planner import Slot, plan_show, replan
+from .planner import DEFAULT_MIX, Slot, plan_show, replan
 from .producers import Producer, ScriptRequest
 from .stories import Story, StorySource
 
@@ -115,6 +115,7 @@ class Show:
     dj: str
     started_at: int
     last_activity_at: int
+    mix: str = DEFAULT_MIX  # 편성 유형(planner.MIXES): talk(토크 위주) | balanced | music(음악 위주)
     vehicle: dict[str, Any] | None = None
     pending: list[Slot] = field(default_factory=list)
     produced: list[Segment] = field(default_factory=list)
@@ -172,13 +173,15 @@ class RadioService:
 
     # ---------- 방송 ----------
 
-    def start(self, trip_id: str, topics: tuple[str, ...], dj: str, vehicle: dict[str, Any] | None) -> Show:
+    def start(
+        self, trip_id: str, topics: tuple[str, ...], dj: str, vehicle: dict[str, Any] | None, mix: str = DEFAULT_MIX
+    ) -> Show:
         """같은 tripId로 다시 시작하면 이전 방송을 끝내고 새로 만든다."""
         now = self.now()
         self._sweep(now)
         self.end(trip_id)
         remaining = (vehicle or {}).get("remainingMin")
-        show = Show(trip_id, tuple(topics), dj, now, now, vehicle=vehicle, pending=plan_show(remaining))
+        show = Show(trip_id, tuple(topics), dj, now, now, mix=mix, vehicle=vehicle, pending=plan_show(remaining, mix=mix))
         self.shows[trip_id] = show
         self._kick(show)
         return show
@@ -215,9 +218,9 @@ class RadioService:
         elif event_type in ("ROUTE_STARTED", "TRAFFIC_AHEAD") and (show.vehicle or {}).get("remainingMin") is not None:
             # 만들고 있는 조각은 곧 나간다. 그 뒤에 이어지게 짜야 멘트가 연달아 붙지 않는다.
             making = show.making
-            last_kind = making.kind if making else show.produced[-1].kind if show.produced else None
+            recent = [segment.kind for segment in show.produced[-8:]] + ([making.kind] if making else [])
             queued = self._queued_sec(show) + (making.seconds if making else 0)
-            show.pending = replan(show.vehicle["remainingMin"], queued, last_kind)  # type: ignore[index]
+            show.pending = replan(show.vehicle["remainingMin"], queued, recent, mix=show.mix)  # type: ignore[index]
             show.situation_changed = event_type == "TRAFFIC_AHEAD"
             change = "replanned"
         elif event_type == "LONG_DRIVE":

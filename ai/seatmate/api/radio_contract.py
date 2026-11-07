@@ -8,6 +8,7 @@ from typing import Any
 
 from ..llm.validate import is_one_of, is_plain_object
 from ..radio.catalog import DJ_TYPES, MAX_TOPICS, TOPICS
+from ..radio.planner import DEFAULT_MIX, MIXES
 from ..radio.show import EVENT_TYPES
 from .contract import Parsed
 from .vehicle import VehicleError, parse_vehicle_state
@@ -22,6 +23,7 @@ class RadioStart:
     topics: tuple[str, ...]
     dj: str
     vehicle: dict[str, Any] | None
+    mix: str = DEFAULT_MIX
 
 
 @dataclass(frozen=True)
@@ -57,7 +59,7 @@ def parse_radio_start(body: Any) -> Parsed[RadioStart]:
     settings = body.get("settings")
     if not is_plain_object(settings):
         return _fail('settings는 { "topics": [...], "dj": ... } 객체여야 합니다')
-    if error := _unknown(settings, ("topics", "dj"), "settings"):
+    if error := _unknown(settings, ("topics", "dj", "mix"), "settings"):
         return _fail(error)
     topics = settings.get("topics")
     if (
@@ -69,10 +71,13 @@ def parse_radio_start(body: Any) -> Parsed[RadioStart]:
         return _fail(f"settings.topics는 {', '.join(TOPICS)} 중 1~{MAX_TOPICS}개를 겹치지 않게 고른 배열이어야 합니다")
     if not is_one_of(settings.get("dj"), DJ_TYPES):
         return _fail(f"settings.dj는 {', '.join(DJ_TYPES)} 중 하나여야 합니다")
+    mix = settings.get("mix", DEFAULT_MIX)
+    if not is_one_of(mix, MIXES):
+        return _fail(f"settings.mix는 {', '.join(MIXES)} 중 하나여야 합니다(빼면 {DEFAULT_MIX})")
     vehicle = _vehicle(body.get("vehicle"))
     if not vehicle.ok:
         return _fail(vehicle.message)  # type: ignore[arg-type]
-    return Parsed(value=RadioStart(trip_id, tuple(topics), settings["dj"], vehicle.value))
+    return Parsed(value=RadioStart(trip_id, tuple(topics), settings["dj"], vehicle.value, mix))
 
 
 def parse_radio_event(body: Any) -> Parsed[RadioEvent]:
