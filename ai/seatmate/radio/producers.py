@@ -220,10 +220,24 @@ def _hints(hints: tuple[str, ...]) -> dict[str, bool] | None:
 
 
 class GeminiProducer:
-    def __init__(self, llm: Callable[[], LlmClient], tts: GeminiTts, chunk_chars: int = 0) -> None:
+    def __init__(
+        self,
+        llm: Callable[[], LlmClient],
+        tts: GeminiTts,
+        chunk_chars: int = 0,
+        spare_llm: Callable[[], LlmClient] | None = None,
+    ) -> None:
         self._llm = llm
+        self._spare_llm = spare_llm  # 다른 키(다른 프로젝트)로 만든 클라이언트. 요청 제한에 걸리면 이걸로 한 번 더
         self._tts = tts
         self._chunk_chars = chunk_chars
+
+    async def _generate(self, request: LlmRequest) -> Any:
+        result = await self._llm().generate(request)
+        if not result.ok and result.error == "RATE_LIMITED" and self._spare_llm is not None:  # type: ignore[union-attr]
+            logger.info("대본 요청 제한: 다른 키로 다시 요청")
+            result = await self._spare_llm().generate(request)
+        return result
 
     async def speak(self, request: ScriptRequest) -> list[SpokenLine]:
         dj = DJ_TYPES[request.dj]
@@ -248,11 +262,10 @@ class GeminiProducer:
         target = max(30, int(request.target_sec * CHARS_PER_SECOND))
         first = "realtime" if request.kind in _FAST_KINDS else "summary"
         second = "summary" if first == "realtime" else "realtime"
-        llm = self._llm()
         problem = None
         fallback: list[ScriptLine] | None = None  # 길이만 아쉬운 대본(끝내 고쳐지지 않으면 이걸 쓴다)
         for task in (first, first, second):
-            result = await llm.generate(
+            result = await self._generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
                     system=SYSTEM_PROMPT,
@@ -284,13 +297,12 @@ class GeminiProducer:
         story = request.story
         assert story is not None
         target = max(60, int(request.target_sec * CHARS_PER_SECOND) - len(story.body))
-        llm = self._llm()
         problem = None
         frame: tuple[str, str] | None = None
         for task in ("summary", "summary", "realtime"):
             data = self._data(request, speakers, target, problem)
             data["story"] = {"title": story.spoken_title, "body": story.body, "fiction": story.fiction, "author": story.author}
-            result = await llm.generate(
+            result = await self._generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
                     system=STORY_PROMPT,

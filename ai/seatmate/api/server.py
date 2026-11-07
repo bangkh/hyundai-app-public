@@ -73,7 +73,19 @@ def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
         key = os.environ.get("GEMINI_API_KEY")
         if not key:
             raise ValueError("RADIO_PRODUCER=gemini 인데 GEMINI_API_KEY가 없다")
-        producer = GeminiProducer(llm=llm, tts=GeminiTts(key), chunk_chars=int(os.environ.get("RADIO_TTS_CHUNK_CHARS", "0")))
+        # 다른 Google Cloud 프로젝트의 키(선택). 무료 한도는 프로젝트마다라, 첫 키가 한도에 걸리면 이 키로 넘어간다.
+        spare = os.environ.get("GEMINI_API_KEY_2") or None
+        spare_llm = None
+        if spare:
+            spare_client = create_llm_client(read_llm_config({**os.environ, "GEMINI_API_KEY": spare}))
+            spare_llm = lambda: spare_client  # noqa: E731
+            logging.getLogger("seatmate.radio").info("Gemini 키 2개(두 번째는 한도에 걸렸을 때만)")
+        producer = GeminiProducer(
+            llm=llm,
+            tts=GeminiTts((key, spare) if spare else key),
+            chunk_chars=int(os.environ.get("RADIO_TTS_CHUNK_CHARS", "0")),
+            spare_llm=spare_llm,
+        )
     elif mode == "mock":
         producer = MockProducer(time_scale=float(os.environ.get("RADIO_MOCK_TIME_SCALE", "0.3")))
     else:

@@ -192,6 +192,7 @@ curl -X POST localhost:8000/radio/test-1/end
 | 환경변수(`ai/.env`) | 기본값 | 뜻 |
 |---|---|---|
 | `RADIO_PRODUCER` | `LLM_PROVIDER=gemini`면 `gemini`, 아니면 `mock` | `gemini`: 실제 대본·음성. `mock`: 키 없이 정해진 대본과 임시 소리 |
+| `GEMINI_API_KEY_2` | 없음 | (선택) 다른 Google Cloud 프로젝트의 Gemini 키. 무료 한도는 프로젝트마다라, 첫 키가 음성 합성 하루 한도나 대본 요청 제한에 걸리면 이 키로 넘어간다. 같은 프로젝트에서 만든 키는 한도를 같이 써서 소용없다 |
 | `RADIO_TTS_CHUNK_CHARS` | `0` | 실제 모드에서 음성 덩어리 최대 글자 수. `0`이면 화자가 바뀔 때만 나눈다. 값을 주면 덩어리가 짧아지지만 음성 합성 요청이 늘어난다 |
 | `RADIO_MOCK_TIME_SCALE` | `0.3` | Mock 음성 길이 배율. 1이면 실제 낭독 길이(초당 5자) |
 | `RADIO_MOCK_SONG_SEC` | `12` | Mock 곡 길이(초). 실제 곡은 3분 안팎 |

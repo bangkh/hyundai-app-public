@@ -3,7 +3,8 @@
 요청 형식은 시제품(prototype/radio_demo.py)에서 확인한 것과 같다. 기본 출력은 24 kHz, mono, 16-bit WAV다.
 - 바쁨(503)이나 분당 한도(429)면 잠깐 기다렸다가 다시 시도한다.
 - **하루 한도(429, "per day")면 기다려도 소용없으니 그 모델은 한동안 쓰지 않고 바로 다음 모델로 넘어간다.**
-  무료 등급은 모델마다 하루 10번이다(2026-11-05 오류 메시지로 확인).
+  무료 등급은 모델마다 하루 10번이다(2026-11-05 오류 메시지로 확인). 한도는 키가 아니라 Google Cloud 프로젝트마다 매겨진다.
+- 키를 여러 개 주면(다른 프로젝트의 키) 첫 키의 모델이 모두 한도에 걸린 뒤 다음 키로 넘어간다. 로그에는 키 순번만 남긴다.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ class TtsError(RuntimeError):
 class GeminiTts:
     def __init__(
         self,
-        api_key: str,
+        api_key: str | tuple[str, ...],
         *,
         models: tuple[str, ...] = MODELS,
         http: httpx.AsyncClient | None = None,
@@ -45,23 +46,24 @@ class GeminiTts:
         backoff_sec: float = 2.0,
         timeout_sec: float = 60.0,
     ) -> None:
-        self._key = api_key
+        self._keys = (api_key,) if isinstance(api_key, str) else tuple(api_key)
         self._models = models
         self._http = http or httpx.AsyncClient(timeout=timeout_sec)
         self._limit = asyncio.Semaphore(max_concurrency)
         self._retries = retries
         self._backoff = backoff_sec
-        self._paused_until: dict[str, float] = {}  # 하루 한도에 걸린 모델 → 다시 써 볼 시각(monotonic)
+        self._paused_until: dict[tuple[int, str], float] = {}  # 하루 한도에 걸린 (키 순번, 모델) → 다시 써 볼 시각(monotonic)
 
     async def synthesize(self, text: str, voice: str, style: str | None = None) -> bytes:
         async with self._limit:
-            for model in self._models:
-                if time.monotonic() < self._paused_until.get(model, 0):
+            for key_index, model in ((k, m) for k in range(len(self._keys)) for m in self._models):
+                if time.monotonic() < self._paused_until.get((key_index, model), 0):
                     continue
+                key = self._keys[key_index]
                 for attempt in range(self._retries):
                     try:
                         response = await self._http.post(
-                            URL, headers={"x-goog-api-key": self._key}, json=_body(model, text, voice, style)
+                            URL, headers={"x-goog-api-key": key}, json=_body(model, text, voice, style)
                         )
                     except httpx.HTTPError as error:
                         logger.warning("음성 합성 연결 실패(%s): %s", model, type(error).__name__)
@@ -75,8 +77,14 @@ class GeminiTts:
                         break
                     if response.status_code == 429 and "per day" in response.text:
                         pause = _retry_in(response.text) or DAILY_LIMIT_PAUSE_SEC
-                        self._paused_until[model] = time.monotonic() + pause
-                        logger.warning("음성 합성 하루 한도(%s). %d분 동안 이 모델은 쓰지 않음", model, pause // 60)
+                        self._paused_until[(key_index, model)] = time.monotonic() + pause
+                        logger.warning(
+                            "음성 합성 하루 한도(키 %d/%d, %s). %d분 동안 쓰지 않음",
+                            key_index + 1,
+                            len(self._keys),
+                            model,
+                            pause // 60,
+                        )
                         break
                     if response.status_code not in _RETRY_STATUS:
                         logger.warning("음성 합성 거절 %s(%s)", response.status_code, model)

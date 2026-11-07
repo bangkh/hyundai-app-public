@@ -222,3 +222,36 @@ async def test_next_song_artist_reaches_the_script_model():
     llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
     await GeminiProducer(lambda: llm, FakeTts()).speak(request(next_track_title="Going Home", next_track_artist="홀리즈나"))
     assert (llm.requests[0].data["nextSong"], llm.requests[0].data["nextSongArtist"]) == ("Going Home", "홀리즈나")
+
+
+async def test_tts_moves_to_the_second_key_after_both_models_hit_the_daily_limit():
+    seen = []
+    daily = "limit: 10 requests per day on Free Tier. Please retry in 16h40m0s"
+
+    def handler(req: httpx.Request):
+        key, model = req.headers["x-goog-api-key"], json.loads(req.content)["model"]
+        seen.append((key, model))
+        if key == "first":
+            return httpx.Response(429, json={"error": {"code": 429, "message": daily}})
+        return httpx.Response(200, json=audio_response(tiny_wav()))
+
+    tts = GeminiTts(("first", "second"), http=httpx.AsyncClient(transport=httpx.MockTransport(handler)), backoff_sec=60)
+    await tts.synthesize("안녕하세요.", "Sulafat")
+    await tts.synthesize("또 왔어요.", "Sulafat")  # 첫 키는 다시 부르지 않는다
+    assert seen == [
+        ("first", "gemini-3.8-flash-tts"),
+        ("first", "gemini-3.8-flash-lite-tts"),
+        ("second", "gemini-3.8-flash-tts"),
+        ("second", "gemini-3.8-flash-tts"),
+    ]
+
+
+async def test_script_retries_with_the_spare_key_when_rate_limited():
+    class Limited(ScriptLlm):
+        async def generate(self, request):
+            self.requests.append(request)
+            return LlmFail(error="RATE_LIMITED", model="test", latency_ms=0)
+
+    first, spare = Limited([]), ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
+    spoken = await GeminiProducer(lambda: first, FakeTts(), spare_llm=lambda: spare).speak(request())
+    assert spoken[0].text == GOOD and len(first.requests) == 1 and len(spare.requests) == 1
