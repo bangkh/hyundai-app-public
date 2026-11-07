@@ -1,0 +1,99 @@
+"""사연 공급원. 사연은 온에어(bangkh, feature/community-radio-mvp의 community-radio/)가 고르고 거른다.
+
+온에어의 GET /api/posts는 듣는 사람의 관심사·수위(온에어 프로필)에 맞게 거르고 순화한 사연을 순위대로 준다.
+B는 그 목록에서 방송 주제에 맞는 사연을 고르고, DJ 소개 → 사연 본문(그대로) → DJ 반응 코너로 만든다.
+본문은 고치지 않는다. 수위·권리 검사는 온에어가 이미 했다.
+
+- 온에어는 같은 PC(localhost)에서만 부를 수 있다(온에어의 로컬 전용 검사). B 서버와 같은 컴퓨터에서 띄운다.
+- 온에어에 연결되지 않거나 맞는 사연이 없으면 None을 돌려준다. 그러면 B가 이야기를 지어낸다.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+import httpx
+
+from ..llm.validate import is_plain_object, is_usable_text
+
+logger = logging.getLogger("seatmate.radio.stories")
+
+MAX_STORY_CHARS = 800  # 이보다 긴 사연은 한 코너에 읽기 길어서 건너뛴다
+# 방송 주제 → 온에어 관심사 태그. 맞는 태그의 사연을 먼저 고른다(주제 목록은 팀과 통일할 예정).
+TOPIC_TAGS: dict[str, tuple[str, ...]] = {
+    "stock": ("직장",),
+    "love": ("연애",),
+    "idol": (),
+    "society": ("일상", "직장"),
+}
+
+
+@dataclass(frozen=True)
+class Story:
+    id: str
+    title: str
+    body: str
+    tags: tuple[str, ...]
+    cluster: str | None
+    fiction: bool  # 지어낸 사연이면 실제 청취자가 보냈다고 말하지 않는다
+    author: str | None  # 실제 사연일 때 소개할 이름
+
+
+class StorySource(Protocol):
+    async def pick(self, topic: str, used_ids: set[str], used_clusters: set[str]) -> Story | None: ...
+
+
+def parse_story(item: Any) -> Story | None:
+    """온에어 PostView 하나를 Story로. 형식이 틀리거나 너무 길면 None."""
+    if not is_plain_object(item) or item.get("safety_status") not in (None, "allow"):
+        return None
+    if not (isinstance(item.get("id"), str) and is_usable_text(item.get("title"), max_length=200)):
+        return None
+    body = item.get("body")
+    if not isinstance(body, str) or not body.strip() or len(body) > MAX_STORY_CHARS or "\x00" in body:
+        return None
+    tags = item.get("tags") if isinstance(item.get("tags"), list) else []
+    fiction = item.get("rights_status") == "owned_sample" or item.get("source") == "original-fiction"
+    author = item.get("source_author_display")
+    return Story(
+        id=item["id"],
+        title=item["title"].strip(),
+        body=" ".join(body.split()),
+        tags=tuple(t for t in tags if isinstance(t, str)),
+        cluster=item.get("duplicate_cluster_id") if isinstance(item.get("duplicate_cluster_id"), str) else None,
+        fiction=fiction,
+        author=None if fiction or not isinstance(author, str) else author.strip() or None,
+    )
+
+
+def choose(stories: Iterable[Story], topic: str, used_ids: set[str], used_clusters: set[str]) -> Story | None:
+    """주제 태그가 맞는 사연을 먼저, 없으면 온에어가 높게 매긴 순서대로. 한 방송에서 같은 사연·묶음은 다시 쓰지 않는다."""
+    fresh = [s for s in stories if s.id not in used_ids and (s.cluster is None or s.cluster not in used_clusters)]
+    wanted = set(TOPIC_TAGS.get(topic, ()))
+    return next((s for s in fresh if wanted & set(s.tags)), None) or (fresh[0] if fresh else None)
+
+
+class OnAirStories:
+    def __init__(self, base_url: str, http: httpx.AsyncClient | None = None, timeout_sec: float = 5.0) -> None:
+        self._url = base_url.rstrip("/") + "/api/posts"
+        self._http = http or httpx.AsyncClient(timeout=timeout_sec)
+
+    async def pick(self, topic: str, used_ids: set[str], used_clusters: set[str]) -> Story | None:
+        try:
+            response = await self._http.get(self._url, params={"offset": 0, "limit": 50})
+        except httpx.HTTPError as error:
+            logger.warning("온에어에 연결하지 못함: %s", type(error).__name__)
+            return None
+        if response.status_code != 200:
+            logger.warning("온에어 사연 목록 실패 %s", response.status_code)
+            return None
+        try:
+            items = response.json().get("items", [])
+        except ValueError:
+            logger.warning("온에어 응답이 JSON이 아님")
+            return None
+        stories = [story for story in map(parse_story, items if isinstance(items, list) else []) if story is not None]
+        return choose(stories, topic, used_ids, used_clusters)

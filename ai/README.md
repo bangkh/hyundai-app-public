@@ -60,7 +60,7 @@ ai/
     session.py            이번 운행의 대화 상태(서버 메모리)
     time_utils.py         한국 시간, 날짜 표(오늘·이번 주말·다음 주)
     radio/                라디오: 주제·DJ 목록(catalog), 편성표(planner), 방송 상태·미리 만들기·이벤트(show),
-                          DJ 멘트 만들기(producers: Mock·Gemini), 대본 지시문·검사(script), 음성 합성(tts), 곡 목록(music), WAV 도구(audio)
+                          DJ 멘트 만들기(producers: Mock·Gemini), 대본 지시문·검사(script), 음성 합성(tts), 사연 공급원 온에어 연결(stories), 곡 목록(music), WAV 도구(audio)
     balance_game/         밸런스 게임 카드 51장과 카드 고르기(라디오에서는 쓰지 않음)
   prototype/              라디오 시제품(radio_demo.py)
   docs/                   라디오 B 계획(radio-plan.md)

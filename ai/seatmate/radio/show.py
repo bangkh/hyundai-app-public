@@ -22,6 +22,7 @@ from .audio import AudioStore, wav_seconds
 from .music import MusicLibrary, Track
 from .planner import Slot, plan_show, replan
 from .producers import Producer, ScriptRequest
+from .stories import Story, StorySource
 
 logger = logging.getLogger("seatmate.radio")
 
@@ -77,6 +78,7 @@ class Segment:
     track: Track | None = None
     bgm: Track | None = None
     reason: str | None = None
+    story: Story | None = None  # 사연 코너에서 읽은 온에어 사연
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -90,6 +92,7 @@ class Segment:
             ],
             "song": _track_payload(self.track),
             "bgm": _track_payload(self.bgm),
+            "story": {"id": self.story.id, "title": self.story.title, "fiction": self.story.fiction} if self.story else None,
             "durationSec": round(self.duration_sec, 2),
         }
 
@@ -121,6 +124,8 @@ class Show:
     played_tracks: set[str] = field(default_factory=set)
     next_track: Track | None = None  # 다음 노래(바로 앞 멘트에서 소개한 곡)
     long_drive: bool = False  # 오래 운전함(A의 LONG_DRIVE). 다음 멘트에서 쉬어 가기를 권하고 밝은 곡을 고른다
+    used_story_ids: set[str] = field(default_factory=set)  # 이번 방송에서 읽은 사연(다시 읽지 않는다)
+    used_story_clusters: set[str] = field(default_factory=set)
 
     @property
     def closing_made(self) -> bool:
@@ -151,8 +156,10 @@ class RadioService:
         library: MusicLibrary,
         now: Callable[[], int] = lambda: int(time.time() * 1000),
         lookahead: int = LOOKAHEAD,
+        stories: StorySource | None = None,
     ) -> None:
         self.producer = producer
+        self.stories = stories
         self.store = store
         self.library = library
         self.now = now
@@ -254,6 +261,13 @@ class RadioService:
             show.played_tracks.add(track.id)
             return Segment(segment_id, "song", track.duration_sec, track=track, reason=slot.reason)
 
+        story = None
+        if slot.kind == "story" and self.stories is not None:
+            story = await self.stories.pick(show.topic, show.used_story_ids, show.used_story_clusters)
+            if story is not None:
+                show.used_story_ids.add(story.id)
+                if story.cluster:
+                    show.used_story_clusters.add(story.cluster)
         next_slot = show.pending[0] if show.pending else None
         if next_slot is not None and next_slot.kind == "song":
             show.next_track = self.library.pick(self._wanted_tags(show), show.played_tracks)
@@ -267,6 +281,7 @@ class RadioService:
                 vehicle=show.vehicle,
                 reason=slot.reason,
                 hints=("long_drive",) if show.long_drive else (),
+                story=story,
                 next_track_title=show.next_track.title if show.next_track else None,
                 recent_texts=tuple(s.text for seg in show.produced[-4:] for s in seg.sentences),
             )
@@ -281,7 +296,13 @@ class RadioService:
             sentences.append(Sentence(line.text, name, wav_seconds(line.audio)))
         bgm = self.library.pick(("calm",), set())
         return Segment(
-            segment_id, slot.kind, sum(s.duration_sec for s in sentences), tuple(sentences), bgm=bgm, reason=slot.reason
+            segment_id,
+            slot.kind,
+            sum(s.duration_sec for s in sentences),
+            tuple(sentences),
+            bgm=bgm,
+            reason=slot.reason,
+            story=story,
         )
 
     # ---------- 도움 ----------

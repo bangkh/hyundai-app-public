@@ -42,6 +42,7 @@ SYSTEM_PROMPT = """너는 한국 라디오 방송의 대본 작가다. 한 명�
 - 맞춤법에 맞는 표준어로 쓴다. 뜻이 분명하지 않은 말이나 사전에 없는 의성어·의태어는 쓰지 않는다.
 - 사실을 지어내지 않는다. 날짜·숫자·뉴스는 데이터에 있는 것만 쓴다. facts가 없으면 시세나 지수 숫자를 말하지 않는다.
 - recentTexts에 이미 한 말은 되풀이하지 않는다.
+- 작별 인사("조심히 들어가세요", "잘 들어가세요" 등)와 방송 마무리는 closing에서만 한다.
 - problem이 있으면 앞서 쓴 대본의 그 문제를 고쳐서 다시 쓴다.
 
 출력
@@ -156,3 +157,45 @@ def situation_for_script(vehicle: dict[str, Any] | None) -> dict[str, Any] | Non
     if jams:
         situation["jams"] = jams
     return situation or None
+
+
+# ---------- 사연 코너(온에어 사연) ----------
+
+STORY_PROMPT = (
+    SYSTEM_PROMPT
+    + """
+
+사연 코너(story가 주어졌을 때)
+- 사연 본문(story.body)은 따로 그대로 읽는다. 대본에 본문을 다시 쓰거나 바꾸거나 덧붙이지 않는다.
+- intro: 사연을 소개하는 한두 문장. story.fiction이 true면 지어낸 이야기이므로 "오늘의 이야기 한 편 들려드릴게요"처럼 소개하고, 누가 보냈다고 말하지 않는다. false면 story.author를 밝혀 소개한다. 제목(story.title)을 자연스럽게 넣는다.
+- reaction: 사연을 들은 뒤 DJ의 짧은 반응과 공감 두세 문장. 사연에 없는 내용을 지어내지 않는다. nextSong이 있으면 마지막에 그 제목 그대로 소개한다.
+- 출력은 {intro, reaction}이다. 글자 수(targetChars)는 intro와 reaction을 합친 길이다."""
+)
+
+STORY_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "intro": {"type": "string", "maxLength": 300},
+        "reaction": {"type": "string", "maxLength": MAX_LINE_CHARS},
+    },
+    "required": ["intro", "reaction"],
+}
+
+_CLAIMS_REAL_SENDER = re.compile(r"(보내\s?주신|보내\s?준|사연을\s?보내|보내오신|청취자[^.!?]{0,6}(님|분)이)")
+
+
+def parse_story_frame(value: Any) -> tuple[str, str] | None:
+    if not is_plain_object(value):
+        return None
+    intro, reaction = value.get("intro"), value.get("reaction")
+    if not is_usable_text(intro, max_length=300) or not is_usable_text(reaction, max_length=MAX_LINE_CHARS):
+        return None
+    return intro.strip(), reaction.strip()
+
+
+def check_story_frame(intro: str, reaction: str, *, fiction: bool, topic: str, target_chars: int) -> Problem | None:
+    if fiction and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
+        return Problem("지어낸 이야기이므로 누가 보냈다고 하지 말고 '오늘의 이야기'로 소개한다", severe=True)
+    return check_script(
+        [ScriptLine("A", intro), ScriptLine("A", reaction)], topic=topic, target_chars=target_chars, has_facts=False
+    )

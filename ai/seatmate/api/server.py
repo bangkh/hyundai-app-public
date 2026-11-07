@@ -14,6 +14,7 @@ from ..radio.audio import AudioStore
 from ..radio.music import MusicLibrary
 from ..radio.producers import GeminiProducer, MockProducer, Producer
 from ..radio.show import RadioService
+from ..radio.stories import OnAirStories
 from ..radio.tts import GeminiTts
 from ..session import SessionStore
 from .app import AppDeps, create_app
@@ -76,8 +77,12 @@ def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
     logging.getLogger("seatmate.radio").info("라디오 조각 만들기: %s", mode)
     audio_dir = os.environ.get("RADIO_AUDIO_DIR")
     store = AudioStore(Path(audio_dir) if audio_dir else None)
+    onair = os.environ.get("ONAIR_URL")  # 예: http://127.0.0.1:8001 (온에어 서버). 비우면 이야기를 지어낸다
+    if onair:
+        logging.getLogger("seatmate.radio").info("사연 공급원: 온에어 %s", onair)
     return RadioService(
         producer=producer,
+        stories=OnAirStories(onair) if onair else None,
         store=store,
         library=MusicLibrary.placeholder(store, seconds=float(os.environ.get("RADIO_MOCK_SONG_SEC", "12"))),
     )

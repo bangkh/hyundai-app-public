@@ -18,7 +18,20 @@ from ..llm import LlmClient, LlmRequest
 from ..time_utils import SEOUL, seoul_date_time
 from .audio import MOCK_RATE, tone_voice, wav_bytes
 from .catalog import DJ_TYPES, TOPICS
-from .script import CHARS_PER_SECOND, SYSTEM_PROMPT, ScriptLine, check_script, parse_script, response_schema, situation_for_script
+from .script import (
+    CHARS_PER_SECOND,
+    STORY_PROMPT,
+    STORY_SCHEMA,
+    SYSTEM_PROMPT,
+    ScriptLine,
+    check_script,
+    check_story_frame,
+    parse_script,
+    parse_story_frame,
+    response_schema,
+    situation_for_script,
+)
+from .stories import Story
 from .tts import GeminiTts
 
 logger = logging.getLogger("seatmate.radio")
@@ -34,6 +47,7 @@ class ScriptRequest:
     vehicle: dict[str, Any] | None = None
     reason: str | None = None
     hints: tuple[str, ...] = ()  # 차량 데이터에서 온 내용 힌트. 예: long_drive(오래 운전함)
+    story: Story | None = None  # 사연 코너에서 읽을 온에어 사연. 없으면 이야기를 지어낸다
     next_track_title: str | None = None  # 이 멘트 다음에 나갈 곡
     recent_texts: tuple[str, ...] = field(default_factory=tuple)  # 이번 방송에서 앞서 한 멘트(반복 방지)
 
@@ -79,6 +93,22 @@ _TALKS = {
 }
 
 
+def ieyo(word: str) -> str:
+    """받침이 있으면 "이에요", 없으면 "예요". 예: 창밖의 비 → 창밖의 비예요, 퇴근길 → 퇴근길이에요."""
+    code = ord(word[-1]) - 0xAC00 if word else -1
+    if 0 <= code < 11172 and code % 28 == 0:
+        return f"{word}예요"
+    return f"{word}이에요"
+
+
+def mock_story_frame(story: Story) -> tuple[str, str]:
+    """사연 앞뒤의 고정 소개·반응. 지어낸 사연이면 누가 보냈다고 하지 않는다."""
+    intro = (
+        "오늘의 이야기 한 편 들려드릴게요." if story.fiction or not story.author else f"{story.author}님이 보내 주신 사연이에요."
+    )
+    return f"{intro} 제목은 {ieyo(story.title)}.", "듣고 보니 저도 그런 날이 있었던 것 같아요."
+
+
 def mock_script(request: ScriptRequest) -> str:
     """정해진 대본. 실제 대본과 같은 규칙(실존 인물·숫자 지어내기 없음)을 지킨다."""
     dj = DJ_TYPES[request.dj]
@@ -93,7 +123,10 @@ def mock_script(request: ScriptRequest) -> str:
             parts.append("비가 오네요, 천천히 가요.")
         if (vehicle.get("occupants") or 0) >= 2 or vehicle.get("passengerSeated"):
             parts.append("오늘은 함께 듣고 계시네요.")
-        parts.append(f"오늘의 주제는 {topic['label']}이에요.")
+        parts.append(f"오늘의 주제는 {ieyo(topic['label'])}.")
+    elif request.kind == "story" and request.story is not None:
+        intro, reaction = mock_story_frame(request.story)
+        parts += [intro, request.story.body, reaction]
     elif request.kind == "story":
         parts.append(_STORIES[request.topic])
     elif request.kind == "talk":
@@ -104,7 +137,7 @@ def mock_script(request: ScriptRequest) -> str:
     if "long_drive" in request.hints and request.kind in ("story", "talk"):
         parts.append("오래 달리셨네요. 다음 쉼터에서 잠깐 쉬어 가도 좋아요.")
     if request.next_track_title and request.kind != "closing":
-        parts.append(f"다음 곡은 {request.next_track_title}이에요.")
+        parts.append(f"다음 곡은 {ieyo(request.next_track_title)}.")
     return " ".join(parts)
 
 
@@ -161,7 +194,10 @@ class GeminiProducer:
     async def speak(self, request: ScriptRequest) -> list[SpokenLine]:
         dj = DJ_TYPES[request.dj]
         voices: dict[str, str] = dj["voices"]
-        lines = await self._write(request, list(voices))
+        if request.kind == "story" and request.story is not None:
+            lines = await self._story_lines(request, list(voices))
+        else:
+            lines = await self._write(request, list(voices))
         chunks = group_for_tts(lines, self._chunk_chars)
         style = f"{dj['style']}; {_KIND_STYLE.get(request.kind, '')}"
         audio = await asyncio.gather(*(self._synthesize(text, voices[speaker], style) for speaker, text in chunks))
@@ -208,6 +244,48 @@ class GeminiProducer:
             return fallback
         logger.warning("대본을 쓰지 못해 고정 대본을 씀: %s", request.kind)
         return [ScriptLine("A", mock_script(request))]
+
+    async def _story_lines(self, request: ScriptRequest, speakers: list[str]) -> list[ScriptLine]:
+        """온에어 사연 코너: LLM은 소개와 반응만 쓰고, 본문은 그대로 읽는다. 2인 토크면 반응은 B가 한다."""
+        story = request.story
+        assert story is not None
+        target = max(60, int(request.target_sec * CHARS_PER_SECOND) - len(story.body))
+        llm = self._llm()
+        problem = None
+        frame: tuple[str, str] | None = None
+        for task in ("summary", "summary", "realtime"):
+            data = self._data(request, speakers, target, problem)
+            data["story"] = {"title": story.title, "body": story.body, "fiction": story.fiction, "author": story.author}
+            result = await llm.generate(
+                LlmRequest(
+                    task=task,  # type: ignore[arg-type]
+                    system=STORY_PROMPT,
+                    data=data,
+                    response_schema=STORY_SCHEMA,
+                    parse=parse_story_frame,
+                    mock=lambda: dict(zip(("intro", "reaction"), mock_story_frame(story), strict=True)),
+                    max_output_tokens=1024,
+                )
+            )
+            if not result.ok:
+                logger.warning("사연 소개 생성 실패(%s): %s", task, result.error)  # type: ignore[union-attr]
+                continue
+            intro, reaction = result.value  # type: ignore[union-attr,misc]
+            found = check_story_frame(intro, reaction, fiction=story.fiction, topic=request.topic, target_chars=target)
+            if found is None:
+                frame = (intro, reaction)
+                break
+            logger.info("사연 소개 다시 쓰기: %s", found.message)
+            problem = found.message
+            if not found.severe:
+                frame = (intro, reaction)
+        if frame is None:
+            logger.warning("사연 소개를 쓰지 못해 고정 문장을 씀")
+            frame = mock_story_frame(story)
+            if request.next_track_title:
+                frame = (frame[0], f"{frame[1]} 다음 곡은 {ieyo(request.next_track_title)}.")
+        reacting = "B" if "B" in speakers else "A"
+        return [ScriptLine("A", frame[0]), ScriptLine("A", story.body), ScriptLine(reacting, frame[1])]
 
     def _data(self, request: ScriptRequest, speakers: list[str], target: int, problem: str | None) -> dict[str, Any]:
         dj = DJ_TYPES[request.dj]

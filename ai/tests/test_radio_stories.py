@@ -1,0 +1,217 @@
+import asyncio
+
+import httpx
+import pytest
+
+from seatmate.radio.audio import AudioStore
+from seatmate.radio.music import MusicLibrary
+from seatmate.radio.producers import GeminiProducer, MockProducer, ScriptRequest, ieyo
+from seatmate.radio.show import RadioService
+from seatmate.radio.stories import OnAirStories, Story, choose, parse_story
+
+from .test_radio_gemini import FakeTts, ScriptLlm
+
+T0 = 1_793_782_800_000
+
+# 온에어 GET /api/posts 응답의 항목(PostView) 모양 그대로
+POST = {
+    "id": "demo-001",
+    "title": "알람과의 협상 · 퇴근 후",
+    "body": "알람을 다섯 개 맞춰 놓고도 마지막 알람만 듣는다는 걸 발견했다. 결국 네 개를 다시 추가했다.",
+    "tags": ["일상"],
+    "source": "original-fiction",
+    "source_url": None,
+    "source_author_display": "Community Radio 가상 사연",
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연",
+    "severity": {"profanity": 0, "sexual": 0, "violence": 0, "dark_humor": 0},
+    "safety_status": "allow",
+    "classification_confidence": 0.8,
+    "score": 70.0,
+    "score_parts": {},
+    "softened": False,
+    "duplicate_cluster_id": "story-00",
+}
+
+
+def post(**changes):
+    return {**POST, **changes}
+
+
+def story(id="s1", tags=("일상",), cluster=None, fiction=True, author=None, body="사연 본문이에요. 정말 있었던 일 같아요."):
+    return Story(id, f"제목 {id}", body, tuple(tags), cluster, fiction, author)
+
+
+def test_parse_story_from_onair_post():
+    parsed = parse_story(POST)
+    assert (parsed.id, parsed.cluster, parsed.fiction, parsed.author) == ("demo-001", "story-00", True, None)
+    real = parse_story(post(source="community", rights_status="licensed", source_author_display="퇴근길 직장인"))
+    assert real.fiction is False and real.author == "퇴근길 직장인"
+    assert parse_story(post(safety_status="review")) is None
+    assert parse_story(post(body="가" * 801)) is None
+    assert parse_story(post(title=None)) is None
+
+
+def test_choose_prefers_topic_tags_and_skips_used():
+    stories = [story("a", ("게임",)), story("b", ("연애",), cluster="c1"), story("c", ("연애",))]
+    assert choose(stories, "love", set(), set()).id == "b"
+    assert choose(stories, "love", {"b"}, set()).id == "c"
+    assert choose(stories, "love", set(), {"c1"}).id == "c"
+    assert choose(stories, "idol", set(), set()).id == "a"  # 맞는 태그가 없으면 온에어 순위대로
+    assert choose(stories, "love", {"a", "b", "c"}, set()) is None
+
+
+async def test_onair_client_reads_posts_and_survives_failures():
+    seen = []
+
+    def handler(request: httpx.Request):
+        seen.append(request.url)
+        return httpx.Response(
+            200, json={"items": [post(id="x", tags=["연애"]), {"broken": True}], "total": 2, "sample_total": 120}
+        )
+
+    client = OnAirStories("http://127.0.0.1:8001/", http=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    picked = await client.pick("love", set(), set())
+    assert picked.id == "x"
+    assert str(seen[0]) == "http://127.0.0.1:8001/api/posts?offset=0&limit=50"
+
+    def down(request):
+        raise httpx.ConnectError("꺼져 있음")
+
+    assert (
+        await OnAirStories("http://127.0.0.1:8001", http=httpx.AsyncClient(transport=httpx.MockTransport(down))).pick(
+            "love", set(), set()
+        )
+        is None
+    )
+    forbidden = OnAirStories(
+        "http://127.0.0.1:8001", http=httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(403)))
+    )
+    assert await forbidden.pick("love", set(), set()) is None
+
+
+class FakeStories:
+    def __init__(self, stories):
+        self.stories = stories
+        self.calls = 0
+
+    async def pick(self, topic, used_ids, used_clusters):
+        self.calls += 1
+        return choose(self.stories, topic, used_ids, used_clusters)
+
+
+async def settle(show):
+    for _ in range(200):
+        if show.task is None or show.task.done():
+            return
+        await asyncio.sleep(0.005)
+
+
+async def fetch_all(radio, show):
+    segments, after = [], None
+    for _ in range(100):
+        await settle(show)
+        result = radio.segments(show, after)
+        segments += result.segments
+        if result.done:
+            return segments
+        if result.segments:
+            after = result.segments[-1].id
+    raise AssertionError("방송이 끝나지 않음")
+
+
+@pytest.fixture
+def make_radio(tmp_path):
+    services = []
+
+    def make(stories):
+        store = AudioStore(tmp_path)
+        service = RadioService(
+            MockProducer(time_scale=0.02), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0, stories=stories
+        )
+        services.append(service)
+        return service
+
+    yield make
+    for service in services:
+        service.end_all()
+
+
+async def test_show_reads_onair_stories_without_repeating(make_radio):
+    source = FakeStories([story("a", ("연애",)), story("b", ("연애",), body="두 번째 사연이에요. 이것도 재밌어요.")])
+    radio = make_radio(source)
+    show = radio.start("trip-1", "love", "warm_counsel", {"remainingMin": 40})
+    segments = await fetch_all(radio, show)
+    stories = [s.payload() for s in segments if s.kind == "story"]
+    assert len(stories) >= 2
+    assert stories[0]["story"] == {"id": "a", "title": "제목 a", "fiction": True}
+    assert f"오늘의 이야기 한 편 들려드릴게요. 제목은 {ieyo('제목 a')}." in stories[0]["text"]
+    assert "사연 본문이에요." in stories[0]["text"]
+    assert stories[1]["story"]["id"] == "b"
+    assert all(s["story"] is None for s in stories[2:])  # 사연이 떨어지면 이야기를 지어낸다
+
+
+async def test_without_story_source_the_story_is_generated(make_radio):
+    radio = make_radio(None)
+    show = radio.start("trip-1", "love", "warm_counsel", {"remainingMin": 10})
+    segments = await fetch_all(radio, show)
+    story_segment = next(s for s in segments if s.kind == "story")
+    assert story_segment.payload()["story"] is None and "오늘의 이야기" in story_segment.payload()["text"]
+
+
+# ---------- 실제 모드: 소개·반응만 LLM, 본문은 그대로 ----------
+
+
+def story_request(dj="warm_counsel", fiction=True, author=None):
+    return ScriptRequest(
+        kind="story",
+        target_sec=80,
+        topic="love",
+        dj=dj,
+        now_ms=T0,
+        story=story(fiction=fiction, author=author),
+        next_track_title="창밖의 비",
+    )
+
+
+FRAME = {
+    "intro": "오늘의 이야기 한 편 들려드릴게요. 제목은 제목 s1이에요.",
+    "reaction": "듣다 보니 웃음이 나네요. 누구나 그런 날이 있죠. 다음 곡은 창밖의 비예요.",
+}
+
+
+async def test_story_corner_keeps_body_verbatim_and_uses_one_call():
+    llm, tts = ScriptLlm([FRAME]), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(story_request())
+    assert [line.text for line in spoken] == [f"{FRAME['intro']} 사연 본문이에요. 정말 있었던 일 같아요. {FRAME['reaction']}"]
+    assert len(tts.calls) == 1
+    data = llm.requests[0].data
+    assert data["story"]["body"] == "사연 본문이에요. 정말 있었던 일 같아요." and data["story"]["fiction"] is True
+    assert data["targetChars"] == 80 * 6 - len("사연 본문이에요. 정말 있었던 일 같아요.")
+
+
+async def test_duo_reaction_comes_from_the_second_dj():
+    llm, tts = ScriptLlm([FRAME]), FakeTts()
+    await GeminiProducer(lambda: llm, tts).speak(story_request(dj="cheerful_duo"))
+    assert [voice for _, voice, _ in tts.calls] == ["Puck", "Zephyr"]
+
+
+async def test_fiction_must_not_claim_a_real_sender():
+    claimed = {**FRAME, "intro": "청취자님이 보내 주신 사연이에요. 제목은 제목 s1이에요."}
+    llm = ScriptLlm([claimed, FRAME])
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(story_request())
+    assert spoken[0].text.startswith("오늘의 이야기")
+    assert "누가 보냈다고 하지 말고" in llm.requests[1].data["problem"]
+
+
+async def test_story_frame_falls_back_to_fixed_lines():
+    llm = ScriptLlm(["FAIL", "FAIL", "FAIL"])
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(story_request(fiction=False, author="퇴근길 직장인"))
+    assert spoken[0].text.startswith("퇴근길 직장인님이 보내 주신 사연이에요.")
+    assert spoken[0].text.endswith("다음 곡은 창밖의 비예요.")  # 받침 없는 말 뒤에는 "예요"
+
+
+def test_ieyo_follows_the_last_syllable():
+    assert ieyo("창밖의 비") == "창밖의 비예요"
+    assert ieyo("잔잔한 퇴근길") == "잔잔한 퇴근길이에요"
+    assert ieyo("주식") == "주식이에요" and ieyo("사회·생활") == "사회·생활이에요" and ieyo("IT") == "IT이에요"

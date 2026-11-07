@@ -4,7 +4,7 @@ import pytest
 
 from seatmate.radio.audio import AudioStore
 from seatmate.radio.music import MusicLibrary
-from seatmate.radio.producers import MockProducer
+from seatmate.radio.producers import MockProducer, ieyo
 from seatmate.radio.show import RadioService, UnknownSegment
 
 T0 = 1_793_782_800_000  # 2026-11-04 18:00 KST
@@ -68,7 +68,7 @@ async def test_start_prepares_two_segments_ahead(radio):
     await settle(show)
     assert [s.kind for s in show.produced][:4] == ["song", "opening", "song", "story"]
     song = show.produced[2].payload()["song"]
-    assert opening["text"].endswith(f"다음 곡은 {song['title']}이에요.")
+    assert opening["text"].endswith(f"다음 곡은 {ieyo(song['title'])}.")
 
 
 async def test_whole_short_show_runs_to_closing(radio):
