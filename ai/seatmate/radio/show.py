@@ -266,6 +266,8 @@ class RadioService:
 
     async def _make(self, show: Show, slot: Slot) -> Segment:
         segment_id = f"seg-{len(show.produced) + 1:04d}"
+        if slot.kind == "song" and slot.reason == "signal" and self.library.signal is not None:
+            return Segment(segment_id, "song", self.library.signal.duration_sec, track=self.library.signal, reason=slot.reason)
         if slot.kind == "song":
             track = show.next_track or self.library.pick(self._wanted_tags(show), show.played_tracks)
             show.next_track = None

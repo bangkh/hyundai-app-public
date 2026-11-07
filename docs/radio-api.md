@@ -20,7 +20,9 @@
 
 방송은 "멘트 하나·곡 하나" 단위의 **조각**으로 나온다. 서버가 하나 앞서 미리 만들어 두고, 앱은 받은 조각을 순서대로 재생한다.
 
-**첫 조각은 시그널 음악(노래, `reason: "signal"`)이다.** 첫 멘트의 대본과 음성을 만드는 동안 조용하지 않게 하려는 것이다.
+**첫 조각은 25초짜리 시그널 음악(노래, `reason: "signal"`)이다.** 첫 멘트의 대본과 음성을 만드는 동안(약 20초) 조용하지 않게 하려는 것이다.
+
+순서는 시그널 → 오프닝 → 곡 → 사연 → 토크 → 곡 → 사연 → 토크 → … → 클로징이다. **멘트 다음에 곡 없이 멘트가 바로 올 수 있다**(사연 뒤 토크, 토크 뒤 클로징). 멘트마다 곡을 넣으면 운행 시간의 70% 넘게 음악이 돼서, 곡 사이에 멘트 두 개를 둔다. 25분 운행이면 음악이 40% 남짓이다.
 
 ## 공통
 
@@ -65,9 +67,9 @@
       "reason": "signal",
       "text": null,
       "sentences": [],
-      "song": { "id": "rain-01", "title": "창밖의 비", "audioUrl": "/radio/audio/track-rain-01-120.wav", "durationSec": 12.0 },
+      "song": { "id": "signal-01", "title": "시그널", "audioUrl": "/radio/audio/track-signal-01-v2-250.wav", "durationSec": 25.0 },
       "bgm": null,
-      "durationSec": 12.0
+      "durationSec": 25.0
     },
     {
       "id": "seg-0002",
@@ -78,7 +80,7 @@
         { "text": "목요일 오후 네 시, 역삼동을 지나 집으로 가는 길이에요. 비가 조용히 내리네요. ...", "audioUrl": "/radio/audio/seg-1a2b3c4d5e6f7a8b.wav", "durationSec": 23.8 }
       ],
       "song": null,
-      "bgm": { "id": "calm-01", "title": "잔잔한 퇴근길", "audioUrl": "/radio/audio/track-calm-01-120.wav", "durationSec": 12.0 },
+      "bgm": { "id": "calm-01", "title": "잔잔한 퇴근길", "audioUrl": "/radio/audio/track-calm-01-v2-120.wav", "durationSec": 12.0 },
       "durationSec": 23.8
     }
   ],

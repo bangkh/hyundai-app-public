@@ -114,7 +114,8 @@ async def main() -> None:
                 segments.append(segment)
                 arrived.append(time.perf_counter() - started_at)
                 drive_at.append(drive_sec)
-                drive_sec += SONG_NOMINAL_SEC if segment["kind"] == "song" else segment["durationSec"]
+                real_song = segment["kind"] == "song" and segment["reason"] != "signal"  # 시그널은 실제로도 짧다
+                drive_sec += SONG_NOMINAL_SEC if real_song else segment["durationSec"]
                 # 이 조각이 끝나는 시점까지 생긴 차량 이벤트를 보낸다(앱이 재생하는 동안 A가 보내는 것과 같다).
                 while events and events[0]["atMin"] * 60 <= drive_sec:
                     event = events.pop(0)

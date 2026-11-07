@@ -89,8 +89,11 @@ async def test_waiting_and_unknown_cursor(radio):
 async def test_rain_picks_rain_music_and_mentions_it(radio):
     show = radio.start("trip-1", ("일상",), "warm_counsel", {"wiperOn": True, "remainingMin": 20})
     await settle(show)
-    assert "rain" in show.produced[0].track.tags  # 시그널 음악부터 비 분위기
+    assert show.produced[0].track.id == "signal-01"  # 방송은 짧은 시그널로 연다
     assert "비가 오네요" in show.produced[1].payload()["text"]
+    radio.segments(show, show.produced[1].id)
+    await settle(show)
+    assert "rain" in show.produced[2].track.tags  # 첫 곡부터 비 분위기
 
 
 async def test_events_update_content_instead_of_adding_notices(radio):

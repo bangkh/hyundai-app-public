@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from ..llm import LlmClient, create_llm_client, read_llm_config
 from ..radio.audio import AudioStore
 from ..radio.music import MusicLibrary
+from ..radio.planner import SIGNAL_SEC
 from ..radio.producers import GeminiProducer, MockProducer, Producer
 from ..radio.show import RadioService
 from ..radio.stories import OnAirStories
@@ -90,7 +91,9 @@ def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
         producer=producer,
         stories=OnAirStories(onair) if onair else None,
         store=store,
-        library=MusicLibrary.placeholder(store, seconds=float(os.environ.get("RADIO_MOCK_SONG_SEC", "12"))),
+        library=MusicLibrary.placeholder(
+            store, seconds=float(os.environ.get("RADIO_MOCK_SONG_SEC", "12")), signal_seconds=SIGNAL_SEC
+        ),
         **({"now": shifted_clock(clock_start)} if clock_start else {}),
     )
 

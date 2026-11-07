@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .audio import AudioStore, chord_music, wav_bytes
+from .audio import MOCK_RATE, AudioStore, placeholder_music, wav_bytes
 
 
 @dataclass(frozen=True)
@@ -20,34 +20,43 @@ class Track:
     duration_sec: float
 
 
-# 임시 곡: (id, 제목, 태그, 바탕음 Hz)
+# 임시 곡: (id, 제목, 태그, 으뜸음 Hz, 빠르기 BPM, 화음 진행, 음이 잦아드는 시간 초)
 _PLACEHOLDERS = [
-    ("calm-01", "잔잔한 퇴근길", ("calm", "evening"), 196.0),
-    ("calm-02", "늦은 오후", ("calm",), 220.0),
-    ("rain-01", "창밖의 비", ("rain", "calm"), 174.6),
-    ("rain-02", "빗길 드라이브", ("rain",), 207.7),
-    ("bright-01", "아침 출근", ("bright", "morning"), 261.6),
-    ("bright-02", "가벼운 발걸음", ("bright",), 246.9),
-    ("night-01", "새벽 세 시", ("night", "calm"), 164.8),
+    ("calm-01", "잔잔한 퇴근길", ("calm", "evening"), 196.0, 76, ("I", "V", "vi", "IV"), 0.5),
+    ("calm-02", "늦은 오후", ("calm",), 220.0, 72, ("I", "vi", "IV", "V"), 0.5),
+    ("rain-01", "창밖의 비", ("rain", "calm"), 174.6, 68, ("vi", "IV", "I", "V"), 0.6),
+    ("rain-02", "빗길 드라이브", ("rain",), 207.7, 80, ("I", "IV", "vi", "V"), 0.5),
+    ("bright-01", "아침 출근", ("bright", "morning"), 261.6, 104, ("I", "V", "vi", "IV"), 0.35),
+    ("bright-02", "가벼운 발걸음", ("bright",), 246.9, 96, ("I", "IV", "V", "IV"), 0.35),
+    ("night-01", "새벽 세 시", ("night", "calm"), 164.8, 62, ("I", "iii", "IV", "I"), 0.6),
 ]
+MUSIC_VERSION = "v2"  # 임시 곡 소리를 바꾸면 올린다(예전 파일을 다시 쓰지 않게)
 
 
 class MusicLibrary:
-    def __init__(self, tracks: list[Track]) -> None:
+    def __init__(self, tracks: list[Track], signal: Track | None = None) -> None:
         if not tracks:
             raise ValueError("곡 목록이 비어 있음")
         self.tracks = tracks
+        self.signal = signal  # 방송을 여는 짧은 시그널 음악. 없으면 곡 목록에서 고른다
 
     @classmethod
-    def placeholder(cls, store: AudioStore, seconds: float = 12.0) -> MusicLibrary:
-        """시연·개발용 임시 곡. 파일은 한 번만 만든다."""
+    def placeholder(cls, store: AudioStore, seconds: float = 12.0, signal_seconds: float | None = None) -> MusicLibrary:
+        """시연·개발용 임시 곡과 시그널. 파일은 한 번만 만든다. signal_seconds를 비우면 곡과 같은 길이로 만든다."""
+        signal_seconds = seconds if signal_seconds is None else signal_seconds
+        signal_name = f"track-signal-01-{MUSIC_VERSION}-{int(signal_seconds * 10)}.wav"
+        if store.path(signal_name) is None:
+            jingle = placeholder_music(signal_seconds, 261.6, bpm=92, progression=("I", "IV", "V", "I"), decay_sec=0.4)
+            store.put_named(signal_name, wav_bytes(jingle, MOCK_RATE))
+        signal = Track("signal-01", "시그널", ("signal",), signal_name, signal_seconds)
         tracks = []
-        for track_id, title, tags, root in _PLACEHOLDERS:
-            name = f"track-{track_id}-{int(seconds * 10)}.wav"
+        for track_id, title, tags, root, bpm, progression, decay in _PLACEHOLDERS:
+            name = f"track-{track_id}-{MUSIC_VERSION}-{int(seconds * 10)}.wav"
             if store.path(name) is None:  # 만드는 데 시간이 걸려서 이미 있으면 다시 만들지 않는다
-                store.put_named(name, wav_bytes(chord_music(seconds, root), 16_000))
+                music = placeholder_music(seconds, root, bpm=bpm, progression=progression, decay_sec=decay, rate=MOCK_RATE)
+                store.put_named(name, wav_bytes(music, MOCK_RATE))
             tracks.append(Track(track_id, title, tags, name, seconds))
-        return cls(tracks)
+        return cls(tracks, signal)
 
     def pick(self, wanted: tuple[str, ...], played: set[str]) -> Track:
         """원하는 태그가 맞는 곡부터. wanted는 중요한 순서다(예: 비 > 시간대).

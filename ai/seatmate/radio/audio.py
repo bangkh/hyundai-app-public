@@ -47,21 +47,83 @@ def tone_voice(seconds: float, rate: int = MOCK_RATE) -> array.array:
     return samples
 
 
-def chord_music(seconds: float, root_hz: float, rate: int = MOCK_RATE) -> array.array:
-    """저작권 걱정 없는 임시 음악: 부드러운 화음 네 개를 천천히 돈다."""
-    progression = [(1, 5 / 4, 3 / 2), (5 / 6, 1, 5 / 4), (2 / 3, 5 / 6, 1), (3 / 4, 15 / 16, 9 / 8)]
-    samples = array.array("h")
-    chord_len = int(rate * 2.5)
+# 장조 화음(으뜸음에서 몇 반음 위인지). 5도 위 화음부터는 한 옥타브 내려 음역을 좁게 둔다.
+CHORDS = {
+    "I": (0, 4, 7),
+    "ii": (2, 5, 9),
+    "iii": (4, 7, 11),
+    "IV": (5, 9, 12),
+    "V": (-5, -1, 2),
+    "vi": (-3, 0, 4),
+}
+_ARPEGGIO = (0, 1, 2, 3, 2, 1, 3, 1)  # 화음 세 음과 맨 아래 음의 한 옥타브 위(3)를 8분음표로 오르내린다
+_ACCENTS = (1.0, 0.7, 0.8, 0.75, 0.9, 0.7, 0.8, 0.7)
+
+
+def placeholder_music(
+    seconds: float,
+    root_hz: float,
+    *,
+    bpm: float = 76,
+    progression: tuple[str, ...] = ("I", "V", "vi", "IV"),
+    decay_sec: float = 0.45,
+    rate: int = MOCK_RATE,
+) -> array.array:
+    """저작권 걱정 없는 임시 음악: 장조 화음을 오르골처럼 짧게 튕기는 아르페지오와 부드러운 베이스.
+
+    길게 끄는 화음(사인파를 계속 울리는 소리)은 어둡고 무섭게 들려서 쓰지 않는다. 음마다 바로 울리고 금방 잦아든다.
+    한 바퀴(화음 수 × 8분음표 8개)만 만들고 이어 붙인다. 긴 곡도 금방 만들어진다.
+    """
     total = int(rate * seconds)
+    if total <= 0:
+        return array.array("h")
+    eighth = 60 / bpm / 2
+    cycle = int(rate * eighth * 8 * len(progression))
+    loops = total > cycle
+    span = cycle if loops else total
+    buffer = [0.0] * span
+
+    def note(start: int, freq: float, amp: float, length_sec: float, decay: float, attack_sec: float, bright: float) -> None:
+        step = 2 * math.pi * freq / rate
+        fade = math.exp(-1 / (decay * rate))  # 한 샘플마다 줄어드는 비율
+        fade2 = fade * fade  # 배음은 두 배 빨리 사라져 소리가 금방 부드러워진다
+        attack = max(1, int(attack_sec * rate))
+        env, env2 = amp, amp * bright
+        for k in range(int(length_sec * rate)):
+            index = start + k
+            if index >= span:
+                if not loops:
+                    return
+                index -= span  # 한 바퀴 끝을 넘친 울림은 앞으로 돌려 이어 붙인 곳이 매끄럽게
+                if index >= span:
+                    return
+            rise = k / attack if k < attack else 1.0
+            phase = step * k
+            buffer[index] += rise * (env * math.sin(phase) + env2 * math.sin(2 * phase))
+            env *= fade
+            env2 *= fade2
+
+    melody_hz = root_hz * 2
+    for c, name in enumerate(progression):
+        chord = CHORDS[name]
+        tones = (*chord, chord[0] + 12)
+        chord_start = int(rate * eighth * 8 * c)
+        if chord_start >= span:
+            break
+        for beat in (0, 4):  # 베이스는 한 화음에 두 번
+            bass_hz = root_hz / 2 * 2 ** ((chord[0] % 12) / 12)
+            note(chord_start + int(rate * eighth * beat), bass_hz, 0.32, eighth * 4, 0.9, 0.015, 0.5)
+        for i, tone in enumerate(_ARPEGGIO):
+            freq = melody_hz * 2 ** (tones[tone] / 12)
+            note(chord_start + int(rate * eighth * i), freq, 0.26 * _ACCENTS[i], decay_sec * 3.5, decay_sec, 0.004, 0.25)
+
+    peak = max(1e-9, max(abs(v) for v in buffer))
+    scale = 11_000 / peak
+    fade_in, fade_out = int(rate * 0.6), int(rate * 1.5)
+    samples = array.array("h")
     for n in range(total):
-        chord = progression[(n // chord_len) % len(progression)]
-        t = n / rate
-        pos = (n % chord_len) / chord_len
-        envelope = min(1.0, pos * 6) * min(1.0, (1 - pos) * 4)
-        value = sum(math.sin(2 * math.pi * root_hz * ratio * t) for ratio in chord) / len(chord)
-        value += 0.3 * math.sin(2 * math.pi * root_hz * chord[0] / 2 * t)
-        fade = min(1.0, n / (rate * 1.0), (total - n) / (rate * 1.0))
-        samples.append(int(value * envelope * fade * 6000))
+        edge = min(1.0, n / fade_in if fade_in else 1.0, (total - n) / fade_out if fade_out else 1.0)
+        samples.append(int(buffer[n % span] * scale * edge))
     return samples
 
 
