@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -17,6 +19,7 @@ from ..radio.show import RadioService
 from ..radio.stories import OnAirStories
 from ..radio.tts import GeminiTts
 from ..session import SessionStore
+from ..time_utils import SEOUL
 from .app import AppDeps, create_app
 
 
@@ -80,9 +83,25 @@ def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
     onair = os.environ.get("ONAIR_URL")  # 예: http://127.0.0.1:8001 (온에어 서버). 비우면 이야기를 지어낸다
     if onair:
         logging.getLogger("seatmate.radio").info("사연 공급원: 온에어 %s", onair)
+    clock_start = os.environ.get("RADIO_CLOCK_START")
+    if clock_start:
+        logging.getLogger("seatmate.radio").info("라디오 시계: %s부터 흐름(시연 녹음용)", clock_start)
     return RadioService(
         producer=producer,
         stories=OnAirStories(onair) if onair else None,
         store=store,
         library=MusicLibrary.placeholder(store, seconds=float(os.environ.get("RADIO_MOCK_SONG_SEC", "12"))),
+        **({"now": shifted_clock(clock_start)} if clock_start else {}),
     )
+
+
+def shifted_clock(start: str, real_ms: Callable[[], int] = lambda: int(time.time() * 1000)) -> Callable[[], int]:
+    """RADIO_CLOCK_START(예: 2026-11-06T18:40, 한국 시간)부터 실제 시간과 같은 빠르기로 흐르는 시계.
+
+    시연 녹음에서 "금요일 저녁 퇴근길"처럼 요일·시간대를 정해 두려고 쓴다. 비우면 실제 시각을 쓴다.
+    """
+    moment = datetime.fromisoformat(start)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=SEOUL)
+    offset = int(moment.timestamp() * 1000) - real_ms()
+    return lambda: real_ms() + offset

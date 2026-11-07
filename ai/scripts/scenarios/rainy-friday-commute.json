@@ -1,0 +1,44 @@
+{
+  "name": "rainy-friday-commute",
+  "title": "비 오는 금요일 퇴근길",
+  "summary": "혼자 퇴근하는 금요일 저녁. 비가 오고, 가는 길에 정체가 생겨 8분 늦어진다. 도착 5분 전에 클로징.",
+  "clockStart": "2026-11-06T18:40",
+  "topics": ["직장", "연애"],
+  "dj": "warm_counsel",
+  "vehicle": {
+    "remainingMin": 25,
+    "remainingKm": 14.2,
+    "destination": "집",
+    "region": "강남구 역삼동",
+    "wiperOn": true,
+    "outsideTempC": 11,
+    "occupants": 1,
+    "passengerSeated": false,
+    "gear": "DRIVE",
+    "source": "mock"
+  },
+  "events": [
+    {
+      "atMin": 8,
+      "type": "TRAFFIC_AHEAD",
+      "note": "올림픽대로 정체로 도착이 8분 늦어짐",
+      "vehicle": {
+        "remainingMin": 25,
+        "remainingKm": 10.1,
+        "region": "강남구 압구정동",
+        "route": { "delayMin": 8, "jams": [{ "level": "HEAVY", "roadName": "올림픽대로" }] }
+      }
+    },
+    {
+      "atMin": 28,
+      "type": "ARRIVING_SOON",
+      "note": "도착 5분 전",
+      "vehicle": {
+        "remainingMin": 5,
+        "remainingKm": 2.3,
+        "region": "강동구 천호동",
+        "route": { "delayMin": 0, "jams": [] }
+      }
+    }
+  ]
+}

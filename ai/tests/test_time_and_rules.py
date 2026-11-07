@@ -86,3 +86,13 @@ def test_allows_plain_conversation(text):
 
 def test_clean_sentence_removes_emoji_and_spaces():
     assert clean_sentence("  좋아요 😊\n정말   좋아요 ") == "좋아요 정말 좋아요"
+
+
+def test_shifted_clock_starts_at_the_given_seoul_time_and_keeps_running():
+    from seatmate.api.server import shifted_clock
+
+    real = [1_000_000]
+    clock = shifted_clock("2026-11-06T18:40", real_ms=lambda: real[0])
+    assert seoul_date_time(clock()) == "2026-11-06 (금) 18:40"
+    real[0] += 25 * 60_000
+    assert seoul_date_time(clock()) == "2026-11-06 (금) 19:05"

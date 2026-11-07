@@ -172,6 +172,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001     # 온에어
 ```sh
 cd ai && .venv/bin/uvicorn main:app --reload        # 설치는 ai/README.md
 .venv/bin/python scripts/radio_preview.py            # 방송 한 편을 받아 앱처럼 이어 붙인 WAV로 저장(귀로 확인용)
+RADIO_SCENARIO=scripts/scenarios/rainy-friday-commute.json .venv/bin/python scripts/radio_preview.py
+                                                     # 시나리오: 주제·DJ·차량 상태와 운행 중 이벤트(정체, 도착 임박)를 정해진 시각에 보낸다
 
 curl -X POST localhost:8000/radio/start -H 'Content-Type: application/json' \
   -d '{"tripId":"test-1","settings":{"topics":["직장","연애"],"dj":"warm_counsel"},"vehicle":{"remainingMin":12,"destination":"집"}}'
@@ -190,6 +192,7 @@ curl -X POST localhost:8000/radio/test-1/end
 | `RADIO_MOCK_SONG_SEC` | `12` | Mock 곡 길이(초). 실제 곡은 3분 안팎 |
 | `RADIO_AUDIO_DIR` | 시스템 임시 폴더 아래 `seatmate-radio` | 음성·곡 파일을 두는 폴더 |
 | `ONAIR_URL` | 없음 | 온에어 서버 주소(예: `http://127.0.0.1:8001`). 없으면 사연 코너의 이야기를 서버가 지어낸다 |
+| `RADIO_CLOCK_START` | 없음 | 시연 녹음용. 서버 시계를 이 한국 시각(예: `2026-11-06T18:40`)부터 흐르게 한다. "금요일 저녁 퇴근길"처럼 요일·시간대를 정해 둘 때 쓴다 |
 
 ## 아직 없는 것
 

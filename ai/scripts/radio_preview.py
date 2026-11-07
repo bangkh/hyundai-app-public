@@ -6,6 +6,11 @@
 사용: .venv/bin/python scripts/radio_preview.py [서버 주소] [출력 폴더]
 설정: RADIO_TOPICS(쉼표로 여러 개. 일상·직장·연애·자동차·게임·IT·미스터리·반려동물), RADIO_DJ(warm_counsel·late_night·quick_brief·cheerful_duo),
       RADIO_REMAINING_MIN(기본 5), APP_TOKEN(토큰이 필요한 서버면). 토큰은 출력하지 않는다.
+      RADIO_SCENARIO(시나리오 JSON 경로, 예: scripts/scenarios/rainy-friday-commute.json)를 주면 주제·DJ·차량 상태를 거기서 읽고,
+      운행 중 이벤트(정체, 도착 임박 등)를 정해진 운행 시각에 서버로 보낸다.
+
+운행 시각은 "실제 곡 길이로 틀었다면"을 기준으로 센다. 지금 임시 곡은 12초지만 편성은 곡을 3분으로 잡으므로,
+곡 한 개를 SONG_NOMINAL_SEC로 세야 25분 운행에 맞는 시점에 이벤트가 간다.
 """
 
 from __future__ import annotations
@@ -13,6 +18,7 @@ from __future__ import annotations
 import array
 import asyncio
 import io
+import json
 import os
 import sys
 import time
@@ -24,6 +30,7 @@ import httpx
 RATE = 24_000
 BGM_GAIN = 0.15
 GAP_SEC = 0.25
+SONG_NOMINAL_SEC = 180  # 편성이 잡는 곡 길이(planner.SONG_SEC)
 
 
 def decode(data: bytes) -> array.array:
@@ -53,22 +60,40 @@ def mix_under(voice: array.array, bed: array.array) -> array.array:
     return out
 
 
+def load_settings() -> dict:
+    """시나리오 파일이 있으면 그것을, 없으면 환경변수로 정한 기본 설정을 쓴다."""
+    path = os.environ.get("RADIO_SCENARIO")
+    if path:
+        scenario = json.loads(Path(path).read_text(encoding="utf-8"))
+        scenario.setdefault("name", Path(path).stem)
+        scenario.setdefault("events", [])
+        return scenario
+    topics = [t.strip() for t in os.environ.get("RADIO_TOPICS", "일상,연애").split(",") if t.strip()]
+    dj = os.environ.get("RADIO_DJ", "warm_counsel")
+    return {
+        "name": f"server-{'-'.join(topics)}-{dj}",
+        "topics": topics,
+        "dj": dj,
+        "vehicle": {
+            "remainingMin": int(os.environ.get("RADIO_REMAINING_MIN", "5")),
+            "destination": "집",
+            "region": "강남구 역삼동",
+            "wiperOn": True,
+            "gear": "DRIVE",
+            "source": "mock",
+        },
+        "events": [],
+    }
+
+
 async def main() -> None:
     base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
     out_dir = Path(sys.argv[2] if len(sys.argv) > 2 else "prototype/out")
-    topics = [t.strip() for t in os.environ.get("RADIO_TOPICS", "일상,연애").split(",") if t.strip()]
-    dj = os.environ.get("RADIO_DJ", "warm_counsel")
-    remaining = int(os.environ.get("RADIO_REMAINING_MIN", "5"))
+    settings = load_settings()
+    topics, dj, vehicle = settings["topics"], settings["dj"], dict(settings["vehicle"])
+    events = sorted(settings["events"], key=lambda e: e["atMin"])
     headers = {"Authorization": f"Bearer {os.environ['APP_TOKEN']}"} if os.environ.get("APP_TOKEN") else {}
     trip_id = f"preview-{int(time.time())}"
-    vehicle = {
-        "remainingMin": remaining,
-        "destination": "집",
-        "region": "강남구 역삼동",
-        "wiperOn": True,
-        "gear": "DRIVE",
-        "source": "mock",
-    }
 
     async with httpx.AsyncClient(base_url=base, headers=headers, timeout=120) as client:
         started_at = time.perf_counter()
@@ -76,15 +101,28 @@ async def main() -> None:
             "/radio/start", json={"tripId": trip_id, "settings": {"topics": topics, "dj": dj}, "vehicle": vehicle}
         )
         start.raise_for_status()
-        print(f"방송 시작: {'·'.join(topics)}, {dj}, 운행 {remaining}분, 편성 {start.json()['plannedSegments']}개")
+        print(
+            f"방송 시작: {'·'.join(topics)}, {dj}, 운행 {vehicle.get('remainingMin')}분, 편성 {start.json()['plannedSegments']}개"
+        )
 
-        segments, arrived, after = [], [], None
+        segments, arrived, drive_at, fired, after = [], [], [], [], None
+        drive_sec = 0.0  # 실제 곡 길이로 틀었다면 지금 몇 초째 운행 중인지
         while True:
             params = {"after": after} if after else {}
             body = (await client.get(f"/radio/{trip_id}/segments", params=params)).json()
             for segment in body["segments"]:
                 segments.append(segment)
                 arrived.append(time.perf_counter() - started_at)
+                drive_at.append(drive_sec)
+                drive_sec += SONG_NOMINAL_SEC if segment["kind"] == "song" else segment["durationSec"]
+                # 이 조각이 끝나는 시점까지 생긴 차량 이벤트를 보낸다(앱이 재생하는 동안 A가 보내는 것과 같다).
+                while events and events[0]["atMin"] * 60 <= drive_sec:
+                    event = events.pop(0)
+                    vehicle = {**vehicle, **event.get("vehicle", {})}
+                    reply = await client.post(f"/radio/{trip_id}/events", json={"type": event["type"], "vehicle": vehicle})
+                    change = reply.json().get("change")
+                    fired.append({**event, "afterSegment": segment["id"], "change": change})
+                    print(f"  ▶ 운행 {event['atMin']}분 {event['type']} → {change}")
             if body["done"]:
                 break
             if body["segments"]:
@@ -93,7 +131,7 @@ async def main() -> None:
                 await asyncio.sleep(body["retryAfterSec"] or 1)
 
         timeline = array.array("h")
-        lines = []
+        lines, records = [], []
         text_only = 0  # 음성 없이 글자만 온 덩어리 수
         play_at = 0.0  # 앱이 이 조각을 재생하기 시작할 시각(앞 조각이 모두 끝난 뒤, 그리고 준비된 뒤)
         for number, (segment, ready) in enumerate(zip(segments, arrived, strict=True)):
@@ -123,22 +161,41 @@ async def main() -> None:
                 f"  {segment['id']} {segment['kind']:8} {seconds:5.1f}초  준비 {ready:5.1f}초"
                 + (f"  ⚠ {wait:.1f}초 대기" if gap else "")
             )
+            records.append(
+                {
+                    "id": segment["id"],
+                    "kind": segment["kind"],
+                    "reason": segment["reason"],
+                    "text": segment["text"],
+                    "song": segment["song"]["title"] if segment["song"] else None,
+                    "story": segment["story"],
+                    "voiced": all(s["audioUrl"] for s in segment["sentences"]),
+                    "fileStartSec": round(len(timeline) / RATE, 2),
+                    "fileSec": round(seconds, 2),
+                    "driveMin": round(drive_at[number] / 60, 1),
+                    "readySec": round(ready, 1),
+                }
+            )
             timeline.extend(audio)
             play_at += seconds
 
         await client.post(f"/radio/{trip_id}/end")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    name = f"server-{'-'.join(topics)}-{dj}"
+    name = settings["name"]
     with wave.open(str(out_dir / f"{name}.wav"), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
         w.writeframes(timeline.tobytes())
     (out_dir / f"{name}.txt").write_text("\n\n".join(lines), encoding="utf-8")
-    print(f"완성: {out_dir / name}.wav ({len(timeline) / RATE / 60:.1f}분), 대본: {name}.txt")
+    summary = {"settings": settings, "events": fired, "segments": records, "unfiredEvents": events}
+    (out_dir / f"{name}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"완성: {out_dir / name}.wav ({len(timeline) / RATE / 60:.1f}분), 대본: {name}.txt, 기록: {name}.json")
     if text_only:
         print(f"음성 없이 글자만 온 덩어리 {text_only}개(앱에서는 Pleos TTS로 읽음, 미리 듣기 파일에서는 무음)")
+    if events:
+        print(f"보내지 못한 이벤트 {len(events)}개(방송이 먼저 끝남): {[e['type'] for e in events]}")
 
 
 if __name__ == "__main__":
