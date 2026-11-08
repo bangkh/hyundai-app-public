@@ -190,10 +190,21 @@ async def test_story_corner_keeps_body_verbatim_and_uses_one_call():
     assert data["targetChars"] == 80 * 6 - len("사연 본문이에요. 정말 있었던 일 같아요.")
 
 
-async def test_duo_reaction_comes_from_the_second_dj():
-    llm, tts = ScriptLlm([FRAME]), FakeTts()
-    await GeminiProducer(lambda: llm, tts).speak(story_request(dj="cheerful_duo"))
-    assert [voice for _, voice, _ in tts.calls] == ["Puck", "Zephyr"]
+async def test_duo_reacts_to_the_story_as_a_dialogue():
+    banter = [{"speaker": "B", "text": "아니 센서등이 환영을 해요?"}, {"speaker": "A", "text": "그러니까요, 저도 웃었어요."}]
+    llm, tts = ScriptLlm([{"intro": FRAME["intro"], "reaction": banter}]), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(story_request(dj="cheerful_duo"))
+    schema = llm.requests[0].response_schema["properties"]["reaction"]
+    assert schema["type"] == "array"  # 2인 토크면 반응을 대화로 받는다
+    turns = tts.dialogues[0][0]
+    assert [speaker for speaker, _ in turns] == ["A", "B", "A"]  # 소개와 본문은 A, 그 뒤 둘이 주고받는다
+    assert spoken[0].turns[-1] == ("A", "그러니까요, 저도 웃었어요.")
+
+
+async def test_solo_dj_story_reaction_stays_a_sentence():
+    llm = ScriptLlm([FRAME])
+    await GeminiProducer(lambda: llm, FakeTts()).speak(story_request())
+    assert llm.requests[0].response_schema["properties"]["reaction"]["type"] == "string"
 
 
 async def test_fiction_must_not_claim_a_real_sender():

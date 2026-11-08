@@ -191,7 +191,8 @@ STORY_PROMPT = (
 - 사연 본문(story.body)은 따로 그대로 읽는다. 대본에 본문을 다시 쓰거나 바꾸거나 덧붙이지 않는다.
 - intro: 사연을 소개하는 한두 문장. story.fiction이 true면 지어낸 이야기이므로 "오늘의 이야기 한 편 들려드릴게요"처럼 소개하고, 누가 보냈다고 말하지 않는다. false면 story.author를 밝혀 소개한다. 제목(story.title)을 자연스럽게 넣는다.
 - reaction: 사연을 들은 뒤 DJ의 반응과 공감. 사연에서 이어지는 생각이나 듣는 사람에게 건네는 말로 글자 수를 채운다. 사연 속 인물에게 사연에 없는 일을 지어내 붙이지 않는다. nextSong이 있으면 마지막에 그 제목 그대로 소개한다.
-- 출력은 {intro, reaction}이다. 글자 수(targetChars)는 intro와 reaction을 합친 길이다."""
+- 출력은 {intro, reaction}이다. 글자 수(targetChars)는 intro와 reaction을 합친 길이다.
+- dj.speakers가 둘이면 intro는 A가 말하고, reaction은 [{speaker, text}] 대화로 쓴다. 두 DJ가 번갈아 받아치며 반응한다."""
 )
 
 STORY_SCHEMA: dict[str, Any] = {
@@ -206,18 +207,37 @@ STORY_SCHEMA: dict[str, Any] = {
 _CLAIMS_REAL_SENDER = re.compile(r"(보내\s?주신|보내\s?준|사연을\s?보내|보내오신|청취자[^.!?]{0,6}(님|분)이)")
 
 
-def parse_story_frame(value: Any) -> tuple[str, str] | None:
+def story_schema(speakers: list[str]) -> dict[str, Any]:
+    """혼자 하는 DJ는 {intro, reaction(문장)}, 2인 토크는 reaction을 대화 [{speaker, text}]로 받는다."""
+    if len(speakers) < 2:
+        return STORY_SCHEMA
+    lines = response_schema(speakers)["properties"]["lines"]
+    return {**STORY_SCHEMA, "properties": {**STORY_SCHEMA["properties"], "reaction": lines}}
+
+
+def parse_story_frame(value: Any, speakers: list[str] | None = None) -> tuple[str, str | list[ScriptLine]] | None:
+    """(intro, reaction). 2인 토크면 reaction은 ScriptLine 목록이다."""
     if not is_plain_object(value):
         return None
     intro, reaction = value.get("intro"), value.get("reaction")
-    if not is_usable_text(intro, max_length=300) or not is_usable_text(reaction, max_length=MAX_LINE_CHARS):
+    if not is_usable_text(intro, max_length=300):
+        return None
+    if speakers and len(speakers) > 1 and isinstance(reaction, list):
+        lines = parse_script({"lines": reaction}, speakers)
+        return (intro.strip(), lines) if lines else None
+    if not is_usable_text(reaction, max_length=MAX_LINE_CHARS):
         return None
     return intro.strip(), reaction.strip()
 
 
+def reaction_text(reaction: str | list[ScriptLine]) -> str:
+    return reaction if isinstance(reaction, str) else " ".join(line.text for line in reaction)
+
+
 def check_story_frame(
-    intro: str, reaction: str, *, fiction: bool, topic: str, target_chars: int, allowed_latin: str = ""
+    intro: str, reaction: str | list[ScriptLine], *, fiction: bool, topic: str, target_chars: int, allowed_latin: str = ""
 ) -> Problem | None:
+    reaction = reaction_text(reaction)
     if fiction and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
         return Problem("지어낸 이야기이므로 누가 보냈다고 하지 말고 '오늘의 이야기'로 소개한다", severe=True)
     return check_script(

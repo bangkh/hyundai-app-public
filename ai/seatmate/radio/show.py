@@ -67,6 +67,7 @@ class Sentence:
     text: str
     file: str | None  # None이면 음성이 없다. 앱이 Pleos TTS로 text를 읽는다
     duration_sec: float  # 음성이 없으면 글자 수로 어림한 길이
+    turns: tuple[tuple[str, str], ...] = ()  # 2인 토크를 한 파일로 합성했으면 (화자, 말) 차례
 
 
 @dataclass(frozen=True)
@@ -87,7 +88,12 @@ class Segment:
             "reason": self.reason,
             "text": " ".join(s.text for s in self.sentences) or None,
             "sentences": [
-                {"text": s.text, "audioUrl": AUDIO_PATH + s.file if s.file else None, "durationSec": round(s.duration_sec, 2)}
+                {
+                    "text": s.text,
+                    "audioUrl": AUDIO_PATH + s.file if s.file else None,
+                    "durationSec": round(s.duration_sec, 2),
+                    **({"turns": [{"speaker": speaker, "text": text} for speaker, text in s.turns]} if s.turns else {}),
+                }
                 for s in self.sentences
             ],
             "song": _track_payload(self.track),
@@ -345,7 +351,7 @@ class RadioService:
                 continue
             name = self.store.put(line.audio)
             show.files.append(name)
-            sentences.append(Sentence(line.text, name, wav_seconds(line.audio)))
+            sentences.append(Sentence(line.text, name, wav_seconds(line.audio), line.turns))
         bgm = self.library.bed or self.library.pick(("calm",), set())
         return Segment(
             segment_id,

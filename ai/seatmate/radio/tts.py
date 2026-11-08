@@ -15,6 +15,7 @@ import base64
 import logging
 import re
 import time
+from collections.abc import Callable
 
 import httpx
 
@@ -55,6 +56,18 @@ class GeminiTts:
         self._paused_until: dict[tuple[int, str], float] = {}  # 하루 한도에 걸린 (키 순번, 모델) → 다시 써 볼 시각(monotonic)
 
     async def synthesize(self, text: str, voice: str, style: str | None = None) -> bytes:
+        return await self._run(lambda model: _body(model, text, voice, style))
+
+    async def synthesize_dialogue(
+        self, turns: list[tuple[str, str]], voices: dict[str, str], styles: dict[str, str] | None = None
+    ) -> bytes:
+        """두 사람이 주고받는 말을 요청 한 번으로 합성한다(최대 2명). 2인 토크가 차례마다 합성하면 한도가 금방 바닥난다."""
+        speakers = sorted({speaker for speaker, _ in turns})
+        if len(speakers) > 2:
+            raise TtsError("한 번에 합성할 수 있는 화자는 2명까지")
+        return await self._run(lambda model: _dialogue_body(model, turns, {s: voices[s] for s in speakers}, styles or {}))
+
+    async def _run(self, body_for: Callable[[str], dict]) -> bytes:
         async with self._limit:
             for key_index, model in ((k, m) for k in range(len(self._keys)) for m in self._models):
                 if time.monotonic() < self._paused_until.get((key_index, model), 0):
@@ -62,9 +75,7 @@ class GeminiTts:
                 key = self._keys[key_index]
                 for attempt in range(self._retries):
                     try:
-                        response = await self._http.post(
-                            URL, headers={"x-goog-api-key": key}, json=_body(model, text, voice, style)
-                        )
+                        response = await self._http.post(URL, headers={"x-goog-api-key": key}, json=body_for(model))
                     except httpx.HTTPError as error:
                         logger.warning("음성 합성 연결 실패(%s): %s", model, type(error).__name__)
                         await asyncio.sleep(self._backoff * (attempt + 1))
@@ -102,6 +113,22 @@ def _body(model: str, text: str, voice: str, style: str | None) -> dict:
         "input": [{"type": "user_input", "content": [content]}],
         "response_format": {"type": "audio"},
         "generation_config": {"speech_config": [{"voice": voice}]},
+    }
+
+
+def _dialogue_body(model: str, turns: list[tuple[str, str]], voices: dict[str, str], styles: dict[str, str]) -> dict:
+    """차례마다 content 하나, 화자는 annotations의 speaker로 적는다(본문에 "A:"를 붙이지 않는다)."""
+    content = []
+    for speaker, text in turns:
+        note: dict = {"type": "speech_metadata", "speaker": speaker}
+        if styles.get(speaker):
+            note["style"] = styles[speaker]
+        content.append({"type": "text", "text": text, "annotations": [note]})
+    return {
+        "model": model,
+        "input": [{"type": "user_input", "content": content}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": {"speakers": [{"speaker": s, "voice": v} for s, v in voices.items()]}},
     }
 
 

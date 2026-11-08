@@ -47,9 +47,14 @@ class ScriptLlm:
 class FakeTts:
     def __init__(self):
         self.calls = []
+        self.dialogues = []
 
     async def synthesize(self, text, voice, style=None):
         self.calls.append((text, voice, style))
+        return tiny_wav()
+
+    async def synthesize_dialogue(self, turns, voices, styles=None):
+        self.dialogues.append((list(turns), dict(voices), dict(styles or {})))
         return tiny_wav()
 
 
@@ -113,8 +118,42 @@ async def test_opening_uses_fast_model_first_and_duo_uses_two_voices():
     llm, tts = ScriptLlm([duo]), FakeTts()
     await GeminiProducer(lambda: llm, tts).speak(request(kind="opening", dj="cheerful_duo", seconds=3))
     assert llm.requests[0].task == "realtime"
-    assert [voice for _, voice, _ in tts.calls] == ["Puck", "Zephyr"]  # 화자가 바뀔 때만 나눈다
     assert llm.requests[0].data["dj"]["speakers"] == ["A", "B"]
+    # 2인 토크는 대화 전체를 한 번에 합성한다(차례마다 합성하면 한도가 금방 바닥난다)
+    assert tts.calls == [] and len(tts.dialogues) == 1
+    turns, voices, styles = tts.dialogues[0]
+    assert [speaker for speaker, _ in turns] == ["A", "B"] and voices == {"A": "Puck", "B": "Zephyr"}
+    assert "excited" in styles["A"] and "teasing" in styles["B"]
+
+
+async def test_duo_falls_back_to_turn_by_turn_when_dialogue_synthesis_fails():
+    class NoDialogue(FakeTts):
+        async def synthesize_dialogue(self, turns, voices, styles=None):
+            raise RuntimeError("fail")
+
+    duo = {"lines": [{"speaker": "A", "text": "안녕하세요, 오늘도 왔어요."}, {"speaker": "B", "text": "또 왔냐고요? 반가워요."}]}
+    tts = NoDialogue()
+    spoken = await GeminiProducer(lambda: ScriptLlm([duo]), tts).speak(request(kind="opening", dj="cheerful_duo", seconds=3))
+    assert [voice for _, voice, _ in tts.calls] == ["Puck", "Zephyr"] and len(spoken) == 2
+
+
+async def test_dialogue_request_names_each_turns_speaker():
+    seen = []
+
+    def handler(req: httpx.Request):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, json=audio_response(tiny_wav()))
+
+    tts = GeminiTts("key", http=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    await tts.synthesize_dialogue([("A", "왔어요?"), ("B", "왔죠!")], {"A": "Puck", "B": "Zephyr"}, {"A": "excited"})
+    body = seen[0]
+    assert body["generation_config"]["speech_config"] == {
+        "speakers": [{"speaker": "A", "voice": "Puck"}, {"speaker": "B", "voice": "Zephyr"}]
+    }
+    content = body["input"][0]["content"]
+    assert [c["text"] for c in content] == ["왔어요?", "왔죠!"]  # 본문에 "A:"를 붙이지 않는다
+    assert content[0]["annotations"] == [{"type": "speech_metadata", "speaker": "A", "style": "excited"}]
+    assert content[1]["annotations"] == [{"type": "speech_metadata", "speaker": "B"}]
 
 
 async def test_chunk_size_splits_long_turns_at_sentence_ends():

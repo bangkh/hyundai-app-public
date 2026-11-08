@@ -183,7 +183,9 @@ async def main() -> None:
                     voice.extend(array.array("h", bytes(int(RATE * GAP_SEC) * 2)))
                 bed = decode((await client.get(segment["bgm"]["audioUrl"])).content) if segment["bgm"] else array.array("h")
                 audio = mix_under(voice, bed)
-                label = f"[{segment['kind']}{' · ' + segment['reason'] if segment['reason'] else ''}]\n{segment['text']}"
+                turns = [t for sentence in segment["sentences"] for t in sentence.get("turns", [])]
+                script = "\n".join(f"{t['speaker']}: {t['text']}" for t in turns) if turns else segment["text"]
+                label = f"[{segment['kind']}{' · ' + segment['reason'] if segment['reason'] else ''}]\n{script}"
             seconds = len(audio) / RATE
             gap = wait > 0.5 and number > 0  # 첫 조각 전 기다림은 방송 시작 준비라 따로 세지 않는다
             note = f" · 준비 {ready:.1f}초" + (f" · ⚠ 앞 조각이 끝나고 {wait:.1f}초 기다림" if gap else "")
@@ -198,6 +200,7 @@ async def main() -> None:
                     "kind": segment["kind"],
                     "reason": segment["reason"],
                     "text": segment["text"],
+                    "turns": [t for sentence in segment["sentences"] for t in sentence.get("turns", [])],
                     "song": segment["song"]["title"] if segment["song"] else None,
                     "artist": segment["song"]["artist"] if segment["song"] else None,
                     "story": segment["story"],

@@ -21,7 +21,6 @@ from .catalog import DJ_TYPES, TOPICS
 from .script import (
     CHARS_PER_SECOND,
     STORY_PROMPT,
-    STORY_SCHEMA,
     SYSTEM_PROMPT,
     ScriptLine,
     check_script,
@@ -30,6 +29,7 @@ from .script import (
     parse_story_frame,
     response_schema,
     situation_for_script,
+    story_schema,
 )
 from .stories import Story
 from .tts import GeminiTts
@@ -59,6 +59,7 @@ class SpokenLine:
     text: str
     # WAV. None이면 서버가 음성을 만들지 못한 것이다(한도 초과 등). 앱이 Pleos TTS로 text를 읽는다.
     audio: bytes | None
+    turns: tuple[tuple[str, str], ...] = ()  # 2인 토크를 한 번에 합성했으면 (화자, 말) 차례
 
 
 class Producer(Protocol):
@@ -253,6 +254,17 @@ class GeminiProducer:
             lines = await self._write(request, list(voices))
         chunks = group_for_tts(lines, self._chunk_chars)
         style = f"{dj['style']}; {_KIND_STYLE.get(request.kind, '')}"
+        if len({speaker for speaker, _ in chunks}) == 2:
+            # 2인 토크: 차례마다 합성하면 멘트 하나에 열 번 가까이 걸린다. 대화 전체를 한 번에 합성한다.
+            styles = {
+                speaker: f"{dj.get('styles', {}).get(speaker, dj['style'])}; {_KIND_STYLE.get(request.kind, '')}"
+                for speaker in voices
+            }
+            try:
+                clip = await self._tts.synthesize_dialogue(chunks, voices, styles)
+                return [SpokenLine(" ".join(text for _, text in chunks), clip, tuple(chunks))]
+            except Exception:
+                logger.warning("대화 한 번에 합성 실패: 차례마다 합성해 본다")
         audio = await asyncio.gather(*(self._synthesize(text, voices[speaker], style) for speaker, text in chunks))
         return [SpokenLine(text, clip) for (_, text), clip in zip(chunks, audio, strict=True)]
 
@@ -305,7 +317,7 @@ class GeminiProducer:
         assert story is not None
         target = max(60, int(request.target_sec * CHARS_PER_SECOND) - len(story.body))
         problem = None
-        frame: tuple[str, str] | None = None
+        frame: tuple[str, str | list[ScriptLine]] | None = None
         for task in ("summary", "summary", "realtime"):
             data = self._data(request, speakers, target, problem)
             data["story"] = {"title": story.spoken_title, "body": story.body, "fiction": story.fiction, "author": story.author}
@@ -314,8 +326,8 @@ class GeminiProducer:
                     task=task,  # type: ignore[arg-type]
                     system=STORY_PROMPT,
                     data=data,
-                    response_schema=STORY_SCHEMA,
-                    parse=parse_story_frame,
+                    response_schema=story_schema(speakers),
+                    parse=lambda value: parse_story_frame(value, speakers),
                     mock=lambda: dict(zip(("intro", "reaction"), mock_story_frame(story), strict=True)),
                     max_output_tokens=1024,
                 )
@@ -344,8 +356,11 @@ class GeminiProducer:
             frame = mock_story_frame(story)
             if request.next_track_title:
                 frame = (frame[0], f"{frame[1]} {next_song_line(request)}")
+        intro, reaction = frame
+        if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
+            return [ScriptLine("A", intro), ScriptLine("A", story.body), *reaction]
         reacting = "B" if "B" in speakers else "A"
-        return [ScriptLine("A", frame[0]), ScriptLine("A", story.body), ScriptLine(reacting, frame[1])]
+        return [ScriptLine("A", intro), ScriptLine("A", story.body), ScriptLine(reacting, reaction)]
 
     def _data(self, request: ScriptRequest, speakers: list[str], target: int, problem: str | None) -> dict[str, Any]:
         dj = DJ_TYPES[request.dj]

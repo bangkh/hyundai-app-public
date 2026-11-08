@@ -57,9 +57,19 @@ DJ_TYPES: dict[str, dict] = {
     },
     "cheerful_duo": {
         "voices": {"A": "Puck", "B": "Zephyr"},
-        "name": "유쾌한 2인 토크",
+        "name": "신나는 2인 토크",
         "voice": "Puck",
-        "style": "lively, playful Korean daytime radio host, quick banter",
-        "persona": "두 DJ(A, B)가 티격태격하며 웃기게 주고받는다. A가 말을 꺼내면 B가 받아친다. 한 사람이 너무 길게 말하지 않는다.",
+        "style": "very energetic, playful Korean afternoon comedy radio duo, fast banter, big reactions, laughing",
+        "styles": {
+            "A": "excited, fast, a bit over the top, laughing while talking",
+            "B": "playful teasing, quick comebacks, bursts of laughter",
+        },
+        "persona": (
+            "낮 시간 코미디 라디오의 두 DJ(A, B). 시끌벅적하고 신나게 티격태격한다. "
+            "A가 말을 꺼내면 B가 과장된 맞장구나 엉뚱한 해석으로 받아치고, 둘이 같이 웃는다. "
+            "사연 속 장면을 두세 마디짜리 짧은 상황극으로 다시 해 보기도 한다. "
+            "한 사람이 두세 문장 넘게 혼자 말하지 않고, 짧게 자주 주고받는다. "
+            "놀리더라도 듣는 사람이나 사연 속 인물을 깎아내리지 않는다."
+        ),
     },
 }

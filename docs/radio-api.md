@@ -48,7 +48,7 @@
 |---|---|
 | `tripId` | 앱이 운행마다 새로 만든다(UUID 권장). 같은 값으로 다시 시작하면 이전 방송을 끝내고 새로 시작한다 |
 | `settings.topics` | 1~8개를 겹치지 않게 고른 배열: `일상`, `직장`, `연애`, `자동차`, `게임`, `IT`, `미스터리`, `반려동물`. **온에어 관심사와 같은 이름**이라 설정 화면 하나로 두 쪽을 같이 정할 수 있다. 오프닝에서 모두 소개하고, 토크 코너는 돌아가며 쓰고, 사연은 고른 분야의 것부터 고른다 |
-| `settings.dj` | `warm_counsel`(다정한 상담), `late_night`(심야 감성), `quick_brief`(시원한 정리), `cheerful_duo`(유쾌한 2인 토크) |
+| `settings.dj` | `warm_counsel`(다정한 상담), `late_night`(심야 감성), `quick_brief`(시원한 정리), `cheerful_duo`(신나는 2인 토크: 두 DJ가 빠르게 주고받는 낮 시간 코미디 라디오) |
 | `settings.mix` | 편성 유형, 빼도 된다(기본 `talk`). `talk`: 토크 위주, 곡 사이 멘트 4개(25분 운행에 곡 2개, 음악 27%). `balanced`: 곡 사이 사연과 토크(곡 3개, 42%). `music`: 음악 위주, 곡 사이 멘트 1개(곡 4개, 57%). 나중에 설정 화면에서 고르게 할 예정 |
 | `vehicle` | 선택. A의 `VehicleState` 그대로([API 계약](api-contract.md)의 "차량 상태"). `remainingMin`이 있으면 방송 길이를 도착 시간에 맞춘다. 없으면 20분짜리로 짠다 |
 
@@ -99,6 +99,7 @@
 | `sentences[].audioUrl` | **`null`이면 서버가 음성을 만들지 못한 것이다(음성 합성 한도 초과 등). 앱이 Pleos TTS로 `text`를 읽는다.** 이때 `durationSec`은 글자 수로 어림한 값이다 |
 | `song` | 노래 조각일 때 곡 정보와 파일: `id`, `title`, `artist`, `license`(예: `CC0-1.0`), `sourceUrl`, `audioUrl`, `durationSec`. 시그널과 임시 곡은 `artist`·`license`·`sourceUrl`이 `null`이다. 실제 곡은 MP3(`audio/mpeg`), 음성·시그널·임시 곡은 WAV다. 앱의 "지금 나오는 곡"과 크레딧 화면에 `title`·`artist`를 쓰면 된다 |
 | `bgm` | DJ 멘트 아래에 작게 깔 배경음악. 멘트가 끝나면 멈춘다 |
+| `sentences[].turns` | 2인 토크를 한 파일로 합성한 덩어리에만 있다. `[{speaker: "A"|"B", text}]` 차례. 화면에 누가 말하는지 보여 줄 때 쓴다. 음성은 `audioUrl` 하나에 두 목소리가 다 들어 있다 |
 | `story` | 사연 코너에서 온에어 사연을 읽었으면 `{ id, title, fiction }`. 화면에 제목을 띄울 때 쓴다. 서버가 지어낸 이야기면 `null` |
 | `durationSec` | 조각 전체 길이 |
 | `done` | `true`면 방송이 끝났다. 더 부르지 않는다 |
