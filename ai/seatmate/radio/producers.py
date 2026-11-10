@@ -175,6 +175,21 @@ def _song_words(request: ScriptRequest) -> str:
     return f"{request.next_track_title or ''} {request.next_track_artist or ''}"
 
 
+def _without_body(reaction: str | list[ScriptLine], body: str) -> str | list[ScriptLine]:
+    """반응에서 사연 본문의 문장을 그대로 옮긴 부분을 뺀다. 다 빠지면 빈 값(그러면 고정 반응을 쓴다)."""
+    sentences = [s for s in split_sentences(body) if len(s) >= 8]
+
+    def clean(text: str) -> str:
+        for sentence in sentences:
+            text = text.replace(sentence, " ")
+        return " ".join(text.split())
+
+    if isinstance(reaction, str):
+        return clean(reaction)
+    lines = [ScriptLine(line.speaker, clean(line.text)) for line in reaction]
+    return [line for line in lines if line.text]
+
+
 def _switch_if_limited(tasks: list[str], task: str, error: str) -> None:
     """요청 제한(429)에 걸린 모델은 남은 시도에서 빼고 다른 모델로 시도한다.
 
@@ -418,6 +433,8 @@ class GeminiProducer:
         if repeats_body(intro, story.body):
             # 다시 써도 소개에 본문을 넣으면 본문을 두 번 읽게 된다(녹음에서 두 번). 소개만 고정 문장으로 바꾼다.
             intro = mock_story_frame(story)[0]
+        # 반응에 본문 문장을 그대로 옮겨 적었으면 그 문장을 지운다(본문은 바로 앞에서 한 번 읽었다).
+        reaction = _without_body(reaction, story.body) or mock_story_frame(story)[1]
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
             return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)
         reacting = "B" if "B" in speakers else "A"

@@ -262,3 +262,24 @@ async def test_an_intro_that_keeps_retelling_the_body_is_replaced():
     assert len(llm.requests) == 3
     assert text.count(body) == 1  # 본문은 한 번만 읽는다
     assert FRAME["reaction"] in text  # AI가 쓴 반응은 그대로 쓴다
+
+
+async def test_body_sentences_copied_into_the_reaction_are_removed():
+    body = "사연 본문이에요. 정말 있었던 일 같아요."
+    copied = {"intro": FRAME["intro"], "reaction": f"{body} 듣다 보니 웃음이 나네요. 다음 곡은 창밖의 비예요."}
+    spoken = await GeminiProducer(lambda: ScriptLlm([copied] * 3), FakeTts()).speak(story_request())
+    text = " ".join(line.text for line in spoken)
+    assert text.count("정말 있었던 일 같아요.") == 1
+    assert text.endswith("듣다 보니 웃음이 나네요. 다음 곡은 창밖의 비예요.")
+
+
+async def test_duo_reaction_lines_that_only_copy_the_body_are_dropped():
+    body = "사연 본문이에요. 정말 있었던 일 같아요."
+    banter = [
+        {"speaker": "B", "text": body},
+        {"speaker": "A", "text": "아니 그게 진짜야? 다음 곡은 창밖의 비."},
+    ]
+    llm, tts = ScriptLlm([{"intro": FRAME["intro"], "reaction": banter}] * 3), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(story_request(dj="cheerful_duo"))
+    assert " ".join(line.text for line in spoken).count("정말 있었던 일 같아요.") == 1
+    assert spoken[-1].text.endswith("아니 그게 진짜야? 다음 곡은 창밖의 비.")  # B 차례가 빠져 A 혼자 남으면 한 목소리로 합성
