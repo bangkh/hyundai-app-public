@@ -28,3 +28,19 @@ test('report hides story and history deletion clears session',async({page})=>{
 test('mobile layout has no horizontal overflow',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.getByRole('button',{name:'방송 편성하기'})).toBeEnabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await page.screenshot({path:'../docs/mobile-preview.png',fullPage:true});
 });
+test('all uploaded stories, selected playback, warning filter and profanity preview',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'사연 보관함',exact:true}).click();
+ await expect(page.getByRole('button',{name:'이 사연 듣기'})).toHaveCount(33);
+ await page.getByLabel('제목 검색').fill('15만 원');
+ await page.getByRole('button',{name:'이 사연 듣기'}).click();
+ await expect(page.locator('.player-title h2')).toHaveText('15만 원짜리 점심 뒤에 받은 20만 원');
+ await page.getByRole('button',{name:'취향 설정',exact:true}).click();
+ await page.getByLabel('위험한 운전',{exact:true}).check();
+ await page.getByLabel('검사할 텍스트').fill('씨.발 오늘 늦었다');
+ await page.getByRole('button',{name:'필터 검사',exact:true}).click();
+ await expect(page.getByText('[순화] 오늘 늦었다',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'사연 보관함',exact:true}).click();
+ await page.getByLabel('제목 검색').fill('면허');
+ await expect(page.getByRole('button',{name:'이 사연 듣기'})).toBeDisabled();
+ await page.screenshot({path:'test-results/catalog.png',fullPage:true});
+});

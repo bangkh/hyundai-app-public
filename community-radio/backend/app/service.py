@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from uuid import uuid4
-from .adapters import SampleSource, TemplateDJ, BrowserSpeech
+from .adapters import SampleSource, CommunitySource, TemplateDJ, BrowserSpeech
 from .models import Profile
 from .policy import RuleClassifier, digest, eligible, inspect, AXES
 
@@ -9,7 +9,8 @@ class Radio:
     def __init__(self,store):
         self.store=store
         source=SampleSource().fetch()
-        self.classifier=RuleClassifier({digest(p['title']+' '+p['body']) for p in source})
+        self.classifier=RuleClassifier({digest(p['title']+' '+p['body']) for p in source} | CommunitySource().reviewed_hashes())
+        source += CommunitySource().fetch()
         self.dj=TemplateDJ(); self.tts=BrowserSpeech()
         self.posts=source
         self.reload()
@@ -20,7 +21,7 @@ class Radio:
             except Exception: p.update(safety_status='review',safety_reasons=['분류 오류'],classification_confidence=0)
             if p['id'] in revoked: p['rights_status']='prohibited'; p['body']=''; p['title']='삭제된 사연'
     def profile(self): return Profile(**self.store.get('profile',{}))
-    def candidates(self,exclude_seen=True):
+    def candidates(self,exclude_seen=True,deduplicate=True):
         profile=self.profile(); feedback=self.store.get('feedback',[])
         banned={f['post_id'] for f in feedback if f['action']=='report'}
         seen={f['post_id'] for f in feedback if f['action'] in ('skip','complete')} if exclude_seen else set()
@@ -43,6 +44,7 @@ class Radio:
             score=sum(parts[k]*w for k,w in zip(parts,[.30,.25,.20,.10,.15]))
             ranked.append({**p,'body':body,'score':round(score,2),'score_parts':parts,'softened':body!=p['body']})
         ranked.sort(key=lambda p:p['score'],reverse=True)
+        if not deduplicate: return ranked
         unique=[]
         for p in ranked:
             normalized=''.join(p['body'].split())
@@ -68,9 +70,13 @@ class Radio:
         if result['safety_status']!='allow' or any(result['severity'][a]>min(profile.level,2,getattr(profile.axes,a)) for a in AXES):
             raise ValueError('대본 최종 정책 검사를 통과하지 못했습니다.')
         return text
-    def session(self,minutes):
+    def session(self,minutes,post_id=None):
         queue=[]; total=0
-        for p in self.candidates():
+        candidates=self.candidates(False,False) if post_id else self.candidates()
+        if post_id:
+            candidates=[p for p in candidates if p['id']==post_id]
+            if not candidates: raise ValueError('현재 설정에서 재생할 수 없는 사연입니다.')
+        for p in candidates:
             duration=round(len(self.script(p['id']))/4.5)
             queue.append(p['id']); total+=duration
             if minutes and total>=minutes*60: break
@@ -79,7 +85,7 @@ class Radio:
     def revalidate(self):
         s=self.store.get('session')
         if not s: return None
-        allowed={p['id']:p for p in self.candidates(False)}
+        allowed={p['id']:p for p in self.candidates(False,False)}
         s['queue']=[id for id in s['queue'] if id in allowed]
         if s['current_id'] is not None and s['current_id'] not in s['queue']: s.update(current_id=s['queue'][0] if s['queue'] else None,char_index=0)
         self.store.put('session',s)

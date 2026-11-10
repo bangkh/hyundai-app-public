@@ -1,6 +1,7 @@
 import hashlib
 import re
 from .models import Profile
+from .profanity import matches, soften
 
 AXES = ('profanity','sexual','violence','dark_humor')
 WORDS = {'profanity': [('젠장',1),('빌어먹을',2),('씨발',3)],
@@ -14,11 +15,13 @@ def digest(text):
     return hashlib.sha256(re.sub(r'\W','',text).encode()).hexdigest()
 def inspect(text):
     severity = {axis:max([v for w,v in words if w in text] or [0]) for axis,words in WORDS.items()}
+    found=matches(text)
+    severity['profanity']=max([severity['profanity']]+[r['level'] for r in found])
     reasons = []
     if PII.search(text): reasons.append('개인정보 패턴')
     reasons += [w for w in BLOCK if w in text]
     if reasons: return dict(severity=severity,safety_status='block',safety_reasons=reasons,classification_confidence=.95)
-    reasons = [w for w in REVIEW if w in text]
+    reasons = [w for w in REVIEW if w in text] + ['검토 필요 표현: '+r['term'] for r in found if r['action']=='review']
     return dict(severity=severity,safety_status='review' if reasons else 'allow',safety_reasons=reasons,classification_confidence=.8)
 class RuleClassifier:
     def __init__(self, trusted_hashes): self.trusted_hashes = trusted_hashes
@@ -35,11 +38,14 @@ def eligible(post, profile: Profile):
     if post['audio_suitability']<45: return None
     # Public demo supports levels 0..2 only; 3/4 never bypass risk or rights checks.
     limit = min(profile.level,2)
+    if post.get('min_level',0)>limit: return None
+    if set(post.get('content_warnings',[])) & set(profile.excluded_warnings): return None
     body = post['body']
     sev = dict(post['severity'])
     allowed = {a:min(limit,getattr(profile.axes,a)) for a in AXES}
     if any(sev[a]>allowed[a] for a in AXES if a!='profanity'): return None
     if sev['profanity']>allowed['profanity']:
+        body=soften(body,allowed['profanity'])
         for word,score in WORDS['profanity']:
             if score>allowed['profanity']: body=body.replace(word,'이런')
         # Title is not rewritten. Exclude titles exceeding policy.

@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from .store import Store
 from .service import Radio
-from .models import Profile, Feedback, SessionRequest, Progress, AudioRequest, FeedResponse, SessionResponse, ScriptResponse, AudioResponse
+from .models import FilterPreview, Profile, Feedback, SessionRequest, Progress, AudioRequest, FeedResponse, SessionResponse, ScriptResponse, AudioResponse
 
 def create_app(db_path=None):
     app=FastAPI(title='Community Radio — local sample MVP',version='0.1.0')
@@ -43,7 +43,28 @@ def create_app(db_path=None):
         if offset<0 or not 1<=limit<=150: raise HTTPException(422,'페이지 범위 오류')
         all_posts=radio.candidates()
         return {'items':all_posts[offset:offset+limit],'total':len(all_posts),'sample_total':len(radio.posts)}
-    @app.post('/api/ingest/demo',dependencies=[Depends(admin)])
+    @app.post('/api/filter/preview')
+    def filter_preview(req:FilterPreview):
+        from .policy import inspect
+        from .profanity import matches, soften
+        before=inspect(req.text)
+        limit=min(radio.profile().level,radio.profile().axes.profanity,2)
+        cleaned=soften(req.text,limit)
+        after=inspect(cleaned)
+        return {'matches':[{'term':r['term'],'level':r['level'],'action':r['action']} for r in matches(req.text)],
+                'before':before, 'after':after,
+                'text':cleaned if before['safety_status']=='allow' and after['safety_status']=='allow' else None,
+                'notice':'단어 규칙 미리보기입니다. 원문을 저장하거나 재생 승인하지 않습니다.'}
+    @app.get('/api/catalog')
+    def catalog():
+        available={p['id'] for p in radio.candidates(False)}
+        return {'items':[{'id':p['id'],'title':p['title'],'tags':p['tags'],
+                         'content_kind':p.get('content_kind','fiction'),
+                         'content_warnings':p.get('content_warnings',[]),
+                         'playable':p['id'] in available,
+                         'status': '재생 가능' if p['id'] in available else '수위·제외 소재·검토·권리·신고 설정으로 재생 제외'}
+                         for p in radio.posts if p['source']!='original-fiction']}
+    @app.post('/api/ingest/demo' ,dependencies=[Depends(admin)])
     def ingest():
         radio.reload(); return {'count':len(radio.posts)}
     @app.post('/api/posts/{id}/analyze',dependencies=[Depends(admin)])
@@ -57,7 +78,9 @@ def create_app(db_path=None):
         return {'revoked':id,'audio_cache':'none'}
     @app.post('/api/radio/sessions',response_model=SessionResponse)
     def session(req:SessionRequest):
-        with lock: return radio.session(req.minutes)
+        with lock:
+            try: return radio.session(req.minutes,req.post_id)
+            except ValueError as e: raise HTTPException(403,str(e))
     @app.get('/api/radio/current',response_model=SessionResponse | None)
     def current(): return radio.revalidate()
     @app.get('/api/radio/sessions/{id}',response_model=SessionResponse)
@@ -76,7 +99,7 @@ def create_app(db_path=None):
         return {'saved':True}
     @app.post('/api/radio/episodes/{id}/script',response_model=ScriptResponse)
     def script(id:str):
-        try: return {'text':radio.script(id),'provider':'template','fiction':True}
+        try: return {'text':radio.script(id),'provider':'reviewed-script' if id.startswith(('community-','script-')) else 'template','fiction':(radio.allowed(id) or {}).get('content_kind','fiction') in ('fiction','adaptation')}
         except ValueError as e: raise HTTPException(403,str(e))
     @app.post('/api/radio/episodes/{id}/audio',response_model=AudioResponse)
     def audio(id:str,req:AudioRequest):

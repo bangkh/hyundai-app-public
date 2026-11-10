@@ -1,0 +1,1300 @@
+{
+  "version": 1,
+  "source": "sources/profanity_reference.txt",
+  "note": "첨부 자료는 후보 사전일 뿐 어원·평가의 사실성을 보증하지 않음. 일반 명사·정체성·광고는 자동 욕설 처리하지 않음. 혐오·자해 강요 표현은 수위와 무관하게 검토. 문맥 판단은 제한적임.",
+  "context_only": [
+    "개",
+    "개불",
+    "걸레",
+    "게이",
+    "고아",
+    "과메기",
+    "그짝",
+    "금붕어",
+    "냄비",
+    "놈",
+    "년",
+    "돼지",
+    "똥",
+    "멧돼지",
+    "바보",
+    "벌레",
+    "변태",
+    "새끼",
+    "쓰레기",
+    "씹",
+    "양반",
+    "엿",
+    "장애인",
+    "젖",
+    "찐",
+    "홍어",
+    "호모",
+    "한남",
+    "한녀",
+    "자지",
+    "보지"
+  ],
+  "rules": [
+    {
+      "term": "젠장",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "옌장",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "제길",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "꼰대",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "뇌절",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쫄보",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "허접",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "꼴불견",
+      "level": 1,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "빌어먹을",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개소리",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개판",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개차반",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개자식",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "꺼져",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "닥쳐",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "꼬붕",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "꼴통",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "또라이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "등신",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "따까리",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "떨거지",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "똘마니",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "똘추",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "띨빵",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "띨띨이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "맹추",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "멍청이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "머저리",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "무뇌",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "미친놈",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "미친년",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "미친새끼",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "반푼이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "븅딱",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "빠가",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "빡추",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "뻐큐",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "삐꾸",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "아가리",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "열폭",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "염병",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "옘병",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "우라질",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "육갑떨다",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "육갑하다",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "육시랄",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "제기랄",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "주둥아리",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "지랄",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쩌리",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쪼다",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "찌질이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "찌랭이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "찐따",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "찐찌버거",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "폐급",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "허접쓰레기",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "후레자식",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "호로자식",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개쓰레기",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개지랄",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "광녀",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "광년이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "그지깽깽이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "거지새끼",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "거렁뱅이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "눈깔아",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "꼬라봐",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "처먹다",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쳐먹다",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쌍놈",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쌍년",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "썅",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "썩을",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씨댕",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씨방새",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씨부랄",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "애새끼",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "언년이",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "여편네",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "잡놈",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "장뚜룸",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "지기미",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "지끼미",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "짜져있어",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "째져있어",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "천치",
+      "level": 2,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씨발",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씨팔",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "시벌",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "시팔",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "시발",
+      "level": 3,
+      "action": "soften",
+      "boundary": true,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쒸발",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씨바",
+      "level": 3,
+      "action": "soften",
+      "boundary": true,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씨빨",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개새끼",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개놈",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개년",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개씹",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개좆",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "갈보",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "간나새끼",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "간새",
+      "level": 3,
+      "action": "soften",
+      "boundary": true,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "개간나",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쌍간나",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "종간나",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆간나",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "니애미",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "니미",
+      "level": 3,
+      "action": "soften",
+      "boundary": true,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "니애비",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "느금마",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "느개비",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "너검엄빠",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "니미럴",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "니미뽕",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "니기미",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "병신",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "불알",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "빠구리",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "빨통",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹구멍",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹년",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹덕",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹새끼",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹쓰레기",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹지랄",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹창",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "엠창",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "엄창",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "엠창인생",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆같다",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆까",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "존나",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆나",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆만이",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆물",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆밥",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆대가리",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆심",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆집",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "좆빨러",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "창년",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "창놈",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "화냥년",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쌍욕",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅅㅂ",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅆㅂ",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅂㅅ",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅈㄹ",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅈㄴ",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅈ같",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅈ소",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "ㅅㅂㄹㅁ",
+      "level": 3,
+      "action": "soften",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "깜둥이",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "니거",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "김치녀",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "냄져",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "노괴",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "똥꼬충",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "맘충",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "보전깨",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "상폐녀",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "씹치남",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "애비충",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "육변기",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "저능아",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "정박아",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "짱깨",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "짱꼴라",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "쪽발이",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "틀딱",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "피싸개",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "한남충",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "한녀충",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "통구이드립",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "나가 죽어",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "나가 뒤져",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "재기해",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    },
+    {
+      "term": "부모가 홀수",
+      "level": 4,
+      "action": "review",
+      "boundary": false,
+      "replacement": "[순화]"
+    }
+  ]
+}
