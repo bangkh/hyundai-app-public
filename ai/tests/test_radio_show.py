@@ -179,6 +179,26 @@ async def test_passenger_boarding_mid_show_changes_the_next_corners(tmp_path):
     service.end_all()
 
 
+async def test_scripts_get_the_remaining_time_at_air_time(tmp_path):
+    """차량이 남은 시간을 다시 보내지 않아도, 뒤에 나가는 멘트일수록 남은 시간이 줄어든 값으로 대본에 넘긴다."""
+    seen = []
+
+    class Recording(MockProducer):
+        async def speak(self, request):
+            seen.append((request.kind, (request.vehicle or {}).get("remainingMin")))
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    service = RadioService(Recording(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 20, "destination": "집"})
+    await play_all(service, show)
+    minutes = [minute for _, minute in seen]
+    assert seen[0] == ("opening", 20) and seen[-1][0] == "closing"
+    assert minutes == sorted(minutes, reverse=True) and minutes[-1] < 20
+    assert show.vehicle["remainingMin"] == 20  # 받은 차량 상황은 그대로 둔다
+    service.end_all()
+
+
 async def test_end_removes_show_and_its_voice_files(radio):
     show = radio.start("trip-1", ("직장",), "warm_counsel", None)
     await settle(show)

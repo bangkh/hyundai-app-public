@@ -27,6 +27,7 @@ from .script import (
     check_story_frame,
     parse_script,
     parse_story_frame,
+    plain_text,
     response_schema,
     situation_for_script,
     story_schema,
@@ -170,6 +171,19 @@ def _song_words(request: ScriptRequest) -> str:
     return f"{request.next_track_title or ''} {request.next_track_artist or ''}"
 
 
+def _has_traffic(request: ScriptRequest) -> bool:
+    situation = situation_for_script(request.vehicle) or {}
+    return bool(situation.get("trafficDelayMin") or situation.get("jams"))
+
+
+def _with_next_song(lines: list[ScriptLine], request: ScriptRequest) -> list[ScriptLine]:
+    """다시 써도 다음 곡 소개가 빠졌으면 고정 문장으로 붙인다(곡이 소개 없이 나가지 않게)."""
+    title = request.next_track_title
+    if not title or title.lower() in " ".join(line.text for line in lines).lower():
+        return lines
+    return [*lines, ScriptLine(lines[-1].speaker if lines else "A", next_song_line(request))]
+
+
 def next_song_line(request: ScriptRequest) -> str:
     if request.next_track_artist:
         return f"다음 곡, {request.next_track_artist}의 {request.next_track_title} 들려드릴게요."
@@ -262,11 +276,13 @@ class GeminiProducer:
             }
             try:
                 clip = await self._tts.synthesize_dialogue(chunks, voices, styles)
-                return [SpokenLine(" ".join(text for _, text in chunks), clip, tuple(chunks))]
+                turns = tuple((speaker, plain_text(text)) for speaker, text in chunks)
+                return [SpokenLine(" ".join(text for _, text in turns), clip, turns)]
             except Exception:
                 logger.warning("대화 한 번에 합성 실패: 차례마다 합성해 본다")
         audio = await asyncio.gather(*(self._synthesize(text, voices[speaker], style) for speaker, text in chunks))
-        return [SpokenLine(text, clip) for (_, text), clip in zip(chunks, audio, strict=True)]
+        # 음성에는 <laugh> 같은 표시를 넘기고, 화면 글자(음성이 없으면 앱이 Pleos TTS로 읽는 글자)에서는 뺀다.
+        return [SpokenLine(plain_text(text), clip) for (_, text), clip in zip(chunks, audio, strict=True)]
 
     async def _synthesize(self, text: str, voice: str, style: str) -> bytes | None:
         try:
@@ -298,7 +314,13 @@ class GeminiProducer:
                 continue
             lines = result.value  # type: ignore[union-attr]
             found = check_script(
-                lines, topic=request.topic, target_chars=target, has_facts=False, allowed_latin=_song_words(request)
+                lines,
+                topic=request.topic,
+                target_chars=target,
+                has_facts=False,
+                allowed_latin=_song_words(request),
+                next_song=request.next_track_title,
+                traffic=_has_traffic(request),
             )
             if found is None:
                 return lines
@@ -307,7 +329,7 @@ class GeminiProducer:
             if not found.severe:
                 fallback = lines
         if fallback is not None:
-            return fallback
+            return _with_next_song(fallback, request)
         logger.warning("대본을 쓰지 못해 고정 대본을 씀: %s", request.kind)
         return [ScriptLine("A", mock_script(request))]
 
@@ -343,6 +365,9 @@ class GeminiProducer:
                 topic=request.topic,
                 target_chars=target,
                 allowed_latin=_song_words(request),
+                next_song=request.next_track_title,
+                traffic=_has_traffic(request),
+                body=story.body,
             )
             if found is None:
                 frame = (intro, reaction)
@@ -358,9 +383,9 @@ class GeminiProducer:
                 frame = (frame[0], f"{frame[1]} {next_song_line(request)}")
         intro, reaction = frame
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
-            return [ScriptLine("A", intro), ScriptLine("A", story.body), *reaction]
+            return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)
         reacting = "B" if "B" in speakers else "A"
-        return [ScriptLine("A", intro), ScriptLine("A", story.body), ScriptLine(reacting, reaction)]
+        return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), ScriptLine(reacting, reaction)], request)
 
     def _data(self, request: ScriptRequest, speakers: list[str], target: int, problem: str | None) -> dict[str, Any]:
         dj = DJ_TYPES[request.dj]
@@ -371,6 +396,8 @@ class GeminiProducer:
             "kind": request.kind,
             "reason": request.reason,
             "targetChars": target,
+            # 2인 토크는 차례를 짧게 끊다 보니 목표의 절반 길이로 끝나기 쉽다. 차례 수로 길이를 잡아 준다(한 차례 35자 안팎).
+            "turnsTarget": max(4, target // 35) if len(speakers) > 1 else None,
             "now": seoul_date_time(request.now_ms),
             "situation": situation_for_script(request.vehicle),
             "hints": _hints(request.hints),

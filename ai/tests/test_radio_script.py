@@ -22,6 +22,12 @@ def test_parse_keeps_known_speakers_only():
         ("대통령 이야기를 해 볼게요. " * 4, "일상", "정당", True),
         ("다음 교차로에서 좌회전하세요. " * 4, "연애", "길 안내", True),
         ("여러분 안녕하세요. 오늘도 수고하셨어요. " * 3, "연애", "한 사람", False),
+        ("운전자분들 오늘도 수고하셨어요. 천천히 가요. " * 3, "연애", "한 사람", False),
+        ("우리 팀 기쁨조 역할을 맡았대요. 웃기죠. " * 3, "직장", "비하", True),
+        ("그건 개나 줘 버려요. 퇴근이 먼저예요. " * 3, "직장", "비하", True),
+        ("오늘도 소리 질러! 퇴근길 라디오 시작합니다. " * 3, "직장", "상투어", False),
+        ("그게 바로 소중한 추억이 되는 거죠. 오늘도 고마워요. " * 3, "연애", "상투어", False),
+        ("(웃음) 그 마음 알아요. 오늘도 수고했어요. " * 3, "연애", "괄호", False),
         ("짧아요.", "연애", "너무 짧다", False),
         ("길어요. " * 100, "연애", "너무 길다", False),
     ],
@@ -88,3 +94,55 @@ def test_region_goes_to_the_script_as_where_the_car_is_now():
 
     situation = situation_for_script({"region": "강남구 역삼동", "destination": "집"})
     assert situation == {"destination": "집", "currentArea": "강남구 역삼동"}
+
+
+def test_speech_tags_are_allowed_and_not_counted():
+    from seatmate.radio.script import plain_text
+
+    text = "아니 팀장님이 맞팔을 왜 걸어. <laugh> 받으면 주말 피드를 다 보시는 거잖아. <short pause> 망했다."
+    assert plain_text(text) == "아니 팀장님이 맞팔을 왜 걸어. 받으면 주말 피드를 다 보시는 거잖아. 망했다."
+    # 영어 단어 검사와 글자 수에서 표시는 빼고 센다
+    assert check_script(lines(text), topic="직장", target_chars=len(plain_text(text)), has_facts=False) is None
+
+
+def test_next_song_title_must_be_in_the_script():
+    text = "오늘 하루도 수고 많으셨어요. 이제 노래 한 곡 들으면서 가요."
+    problem = check_script(lines(text), topic="일상", target_chars=30, has_facts=False, next_song="창밖의 비")
+    assert problem is not None and "창밖의 비" in problem.message and problem.severe is False
+    ok = text + " 다음 곡은 창밖의 비예요."
+    assert check_script(lines(ok), topic="일상", target_chars=40, has_facts=False, next_song="창밖의 비") is None
+
+
+def test_traffic_talk_needs_traffic_data():
+    text = "퇴근길 차들이 줄지어 서 있어요. 오늘은 천천히 가요. 음악 들으면서요."
+    problem = check_script(lines(text), topic="직장", target_chars=40, has_facts=False, traffic=False)
+    assert problem is not None and "정체 정보" in problem.message
+    assert check_script(lines(text), topic="직장", target_chars=40, has_facts=False, traffic=True) is None
+    also = "창밖으로 비도 오고 차도 막히고 집에 가고 싶은 시간이에요. 천천히 가요."
+    assert check_script(lines(also), topic="직장", target_chars=40, has_facts=False, traffic=False) is not None
+    work = "오늘 일이 밀려서 정신없었죠. 그래도 퇴근했으니 됐어요. 음악 들으면서 가요."
+    assert check_script(lines(work), topic="직장", target_chars=40, has_facts=False, traffic=False) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("와이퍼 움직이는 속도 보니까 오늘 비 많이 오네요. 천천히 가요.", "와이퍼"),
+        ("오늘 하루 당신도 참 수고 많았어요. 천천히 가요. 음악 들으면서요.", "당신"),
+    ],
+)
+def test_signal_names_and_calling_you_are_rewritten(text, message):
+    problem = check_script(lines(text), topic="일상", target_chars=len(text), has_facts=False)
+    assert problem is not None and message in problem.message and problem.severe is False
+
+
+def test_story_intro_must_not_retell_the_body():
+    from seatmate.radio.script import check_story_frame
+
+    body = "알람을 다섯 개 맞춰 놓고도 마지막 알람만 듣는다는 걸 발견했다. 결국 네 개를 다시 추가했다."
+    spoiler = "오늘의 이야기, 알람과의 협상이에요. 마지막 알람만 듣는다는 걸 발견했다는 이야기예요."
+    reaction = "아니 네 개를 다시 추가했다고요? 그럼 아홉 개잖아요. 저도 알람이랑 매일 아침 밀당해요."
+    found = check_story_frame(spoiler, reaction, fiction=True, topic="일상", target_chars=80, body=body)
+    assert found is not None and "미리 말하지" in found.message
+    short = "오늘의 이야기 한 편 들려드릴게요. 제목은 알람과의 협상이에요."
+    assert check_story_frame(short, reaction, fiction=True, topic="일상", target_chars=80, body=body) is None

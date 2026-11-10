@@ -210,14 +210,14 @@ async def test_story_corner_keeps_body_verbatim_and_uses_one_call():
 
 
 async def test_duo_reacts_to_the_story_as_a_dialogue():
-    banter = [{"speaker": "B", "text": "아니 센서등이 환영을 해요?"}, {"speaker": "A", "text": "그러니까요, 저도 웃었어요."}]
+    banter = [{"speaker": "B", "text": "아니 센서등이 환영을 해요?"}, {"speaker": "A", "text": "그러니까. 다음 곡은 창밖의 비."}]
     llm, tts = ScriptLlm([{"intro": FRAME["intro"], "reaction": banter}]), FakeTts()
     spoken = await GeminiProducer(lambda: llm, tts).speak(story_request(dj="cheerful_duo"))
     schema = llm.requests[0].response_schema["properties"]["reaction"]
     assert schema["type"] == "array"  # 2인 토크면 반응을 대화로 받는다
     turns = tts.dialogues[0][0]
     assert [speaker for speaker, _ in turns] == ["A", "B", "A"]  # 소개와 본문은 A, 그 뒤 둘이 주고받는다
-    assert spoken[0].turns[-1] == ("A", "그러니까요, 저도 웃었어요.")
+    assert spoken[0].turns[-1] == ("A", "그러니까. 다음 곡은 창밖의 비.")
 
 
 async def test_solo_dj_story_reaction_stays_a_sentence():

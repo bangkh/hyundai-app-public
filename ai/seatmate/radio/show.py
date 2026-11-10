@@ -338,7 +338,7 @@ class RadioService:
                 topics=topics,
                 dj=show.dj,
                 now_ms=self.now(),
-                vehicle=show.vehicle,
+                vehicle=self._vehicle_on_air(show),
                 reason=slot.reason,
                 hints=hints,
                 story=story,
@@ -380,6 +380,17 @@ class RadioService:
     def _queued_sec(self, show: Show) -> float:
         """이미 만든 조각 중 아직 재생되지 않았을 길이. 앱이 마지막으로 가져간 조각부터 뒤를 더한 어림값."""
         return sum(_length(segment) for segment in show.produced[max(show.cursor, 0) :])
+
+    def _vehicle_on_air(self, show: Show) -> dict[str, Any] | None:
+        """이 조각이 나갈 때의 차량 상황. 남은 시간은 도착 예상 시각에서 앞 조각들의 길이를 빼서 다시 잰다.
+
+        조각은 두 개 앞까지 미리 만들고, 차량은 남은 시간이 크게 바뀔 때만 이벤트를 보낸다. 받은 값을 그대로 넘기면
+        출발할 때의 남은 시간을 클로징에서 말한다(2인 토크 맛보기에서 다 와 가는데 "십 분도 안 남았네요").
+        """
+        if show.vehicle is None or show.arrival_sec is None:
+            return show.vehicle
+        starts_at = sum(_length(segment) for segment in show.produced)
+        return {**show.vehicle, "remainingMin": max(0, round((show.arrival_sec - starts_at) / 60))}
 
     def _played_sec(self, show: Show) -> float:
         """지금 앱이 재생하고 있을 위치(방송 시작부터 초)의 어림값. 앱이 마지막으로 가져간 조각 앞까지의 길이."""

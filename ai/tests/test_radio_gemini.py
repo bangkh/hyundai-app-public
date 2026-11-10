@@ -66,10 +66,11 @@ GOOD = "좋은 관계는 작은 표현에서 자라요. 오늘 고마웠던 일 
 
 
 async def test_writes_script_then_speaks_it_in_one_call():
-    llm, tts = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}]), FakeTts()
+    talk = f"{GOOD} 다음 곡은 창밖의 비예요."
+    llm, tts = ScriptLlm([{"lines": [{"speaker": "A", "text": talk}]}]), FakeTts()
     spoken = await GeminiProducer(lambda: llm, tts).speak(request(next_track_title="창밖의 비"))
     # 무료 등급은 음성 합성이 하루 10번이라, 혼자 말하는 코너는 한 번에 합성한다.
-    assert [line.text for line in spoken] == [GOOD]
+    assert [line.text for line in spoken] == [talk] and len(llm.requests) == 1
     assert len(tts.calls) == 1 and tts.calls[0][1] == "Sulafat"
     assert "conversational" in tts.calls[0][2]
     data = llm.requests[0].data
@@ -123,7 +124,30 @@ async def test_opening_uses_fast_model_first_and_duo_uses_two_voices():
     assert tts.calls == [] and len(tts.dialogues) == 1
     turns, voices, styles = tts.dialogues[0]
     assert [speaker for speaker, _ in turns] == ["A", "B"] and voices == {"A": "Puck", "B": "Zephyr"}
-    assert "excited" in styles["A"] and "teasing" in styles["B"]
+    assert "energetic" in styles["A"] and "teasing" in styles["B"]
+    assert all("not like an announcer" in style for style in styles.values())  # 아나운서 말고 친구 둘처럼
+
+
+async def test_missing_next_song_is_rewritten_then_added_as_a_fixed_line():
+    llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}] * 3)
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request(next_track_title="창밖의 비"))
+    assert len(llm.requests) == 3 and "창밖의 비" in llm.requests[1].data["problem"]
+    assert spoken[-1].text == f"{GOOD} 다음 곡은 창밖의 비예요."  # 끝내 빠지면 고정 문장으로 곡을 소개한다
+
+
+async def test_speech_tags_reach_the_voice_but_not_the_screen():
+    duo = {
+        "lines": [
+            {"speaker": "A", "text": "아니 팀장님이 맞팔을 왜 걸어. <laugh>"},
+            {"speaker": "B", "text": "몰라 <short pause> 망했다."},
+        ]
+    }
+    tts = FakeTts()
+    spoken = await GeminiProducer(lambda: ScriptLlm([duo]), tts).speak(request(kind="opening", dj="cheerful_duo", seconds=3))
+    turns = tts.dialogues[0][0]
+    assert turns[0][1].endswith("<laugh>") and "<short pause>" in turns[1][1]  # 음성 합성에는 표시를 넘긴다
+    assert spoken[0].turns == (("A", "아니 팀장님이 맞팔을 왜 걸어."), ("B", "몰라 망했다."))  # 화면과 Pleos TTS에는 뺀다
+    assert "<" not in spoken[0].text
 
 
 async def test_duo_falls_back_to_turn_by_turn_when_dialogue_synthesis_fails():
