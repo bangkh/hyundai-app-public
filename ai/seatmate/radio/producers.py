@@ -17,7 +17,7 @@ from ..agent.sentences import SentenceSplitter
 from ..llm import LlmClient, LlmRequest
 from ..time_utils import SEOUL, seoul_date_time
 from .audio import MOCK_RATE, tone_voice, wav_bytes
-from .catalog import DJ_TYPES, TOPICS
+from .catalog import DJ_TYPES, TOPICS, has_passenger
 from .script import (
     CHARS_PER_SECOND,
     STORY_PROMPT,
@@ -144,7 +144,7 @@ def mock_script(request: ScriptRequest) -> str:
             parts.append(f"{vehicle['destination']}까지 {vehicle['remainingMin']}분, 함께 가요.")
         if vehicle.get("wiperOn"):
             parts.append("비가 오네요, 천천히 가요.")
-        if (vehicle.get("occupants") or 0) >= 2 or vehicle.get("passengerSeated"):
+        if has_passenger(vehicle):
             parts.append("오늘은 함께 듣고 계시네요.")
         labels = [TOPICS[t]["label"] for t in (request.topics or (request.topic,))]
         parts.append(f"오늘은 {topic_list(labels)} 이야기를 준비했어요.")

@@ -4,7 +4,7 @@
 - 앱에 넘긴 마지막 조각(cursor)보다 LOOKAHEAD개 앞까지 미리 만든다.
 - 차량 데이터는 안내 멘트로 따로 말하지 않고, 방송 내용(대본·선곡·방송 길이)을 만드는 재료로만 쓴다.
   이벤트가 오면 차량 상황을 바꾸고, 아직 만들지 않은 조각부터 반영된다. 이미 만든 조각은 그대로 나간다.
-- 실제 라디오처럼 회전·경고등·길 안내 때도 방송을 멈추지 않는다. 내비 안내 음성은 오디오 포커스로 소리만 줄어든다.
+- 방향지시등·경고등·길 안내 때 멘트를 멈출지는 앱 안의 D 규칙(끼어들기 규칙, PR #7)이 정한다. 서버는 그 신호를 받아도 편성을 바꾸지 않는다.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from typing import Any
 
 from ..time_utils import SEOUL
 from .audio import AudioStore, wav_seconds
+from .catalog import shared_topics
 from .music import MusicLibrary, Track
 from .planner import CLOSING_LEAD_SEC, DEFAULT_MIX, MIXES, SONG_SEC, TALK_SEC, Slot, continue_at, plan_body, plan_show, replan
 from .producers import Producer, ScriptRequest
@@ -305,7 +306,9 @@ class RadioService:
 
         # 사연·토크 코너는 고른 주제를 돌아가며 쓴다. 토크는 한 칸 밀어서 시작해 바로 앞 사연과 주제가 겹치지 않게 한다.
         # 온에어 사연은 이 코너의 주제를 먼저 찾고, 없으면 다른 고른 주제, 그래도 없으면 온에어 순서대로 고른다.
-        topics = show.topics
+        # 동승자가 있으면 사적인 주제(연애)는 돌림에서 빼고, 그 태그가 붙은 사연도 고르지 않는다(D 큐시트 요청).
+        topics = shared_topics(show.topics, show.vehicle)
+        avoid = frozenset(t for t in show.topics if t not in topics)
         topic = topics[0]
         if slot.kind == "story":
             topic = topics[show.stories_made % len(topics)]
@@ -316,12 +319,12 @@ class RadioService:
         story = None
         if slot.kind == "story" and self.stories is not None:
             preferred = (topic, *(t for t in topics if t != topic))
-            story = await self.stories.pick(preferred, show.used_story_ids, show.used_story_clusters)
+            story = await self.stories.pick(preferred, show.used_story_ids, show.used_story_clusters, avoid)
             if story is not None:
                 show.used_story_ids.add(story.id)
                 if story.cluster:
                     show.used_story_clusters.add(story.cluster)
-                topic = next((tag for tag in story.tags if tag in show.topics), topic)
+                topic = next((tag for tag in story.tags if tag in topics), topic)
         next_slot = show.pending[0] if show.pending else None
         if next_slot is not None and next_slot.kind == "song":
             show.next_track = self.library.pick(self._wanted_tags(show), show.played_tracks)
@@ -332,7 +335,7 @@ class RadioService:
                 kind=slot.kind,
                 target_sec=slot.seconds,
                 topic=topic,
-                topics=show.topics,
+                topics=topics,
                 dj=show.dj,
                 now_ms=self.now(),
                 vehicle=show.vehicle,

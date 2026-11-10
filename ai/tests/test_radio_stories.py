@@ -61,6 +61,13 @@ def test_choose_prefers_topic_tags_and_skips_used():
     assert choose(stories, ("연애",), {"a", "b", "c"}, set()) is None
 
 
+def test_choose_skips_stories_with_avoided_tags():
+    stories = [story("a", ("연애",)), story("b", ("연애", "직장")), story("c", ("직장",))]
+    assert choose(stories, ("직장",), set(), set(), frozenset({"연애"})).id == "c"
+    assert choose(stories, ("미스터리",), set(), set(), frozenset({"연애"})).id == "c"  # 순위대로 고를 때도 건너뛴다
+    assert choose(stories[:2], ("직장",), set(), set(), frozenset({"연애"})) is None  # 그러면 이야기를 지어낸다
+
+
 async def test_onair_client_reads_posts_and_survives_failures():
     seen = []
 
@@ -95,9 +102,10 @@ class FakeStories:
         self.stories = stories
         self.calls = 0
 
-    async def pick(self, topics, used_ids, used_clusters):
+    async def pick(self, topics, used_ids, used_clusters, avoid=frozenset()):
         self.calls += 1
-        return choose(self.stories, topics, used_ids, used_clusters)
+        self.avoided = avoid
+        return choose(self.stories, topics, used_ids, used_clusters, avoid)
 
 
 async def settle(show):
@@ -149,6 +157,17 @@ async def test_show_reads_onair_stories_without_repeating(make_radio):
     assert "사연 본문이에요." in stories[0]["text"]
     assert stories[1]["story"]["id"] == "b"
     assert all(s["story"] is None for s in stories[2:])  # 사연이 떨어지면 이야기를 지어낸다
+
+
+async def test_with_a_passenger_private_stories_are_skipped(make_radio):
+    source = FakeStories([story("love", ("연애",)), story("work", ("직장",))])
+    radio = make_radio(source)
+    show = radio.start("trip-1", ("연애", "직장"), "warm_counsel", {"occupants": 2, "remainingMin": 40})
+    segments = await fetch_all(radio, show)
+    picked = [s.payload()["story"] for s in segments if s.kind == "story"]
+    assert picked[0]["id"] == "work"
+    assert all(p is None or p["id"] != "love" for p in picked)
+    assert source.avoided == frozenset({"연애"})
 
 
 async def test_without_story_source_the_story_is_generated(make_radio):

@@ -41,7 +41,9 @@ class Story:
 
 
 class StorySource(Protocol):
-    async def pick(self, topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None: ...
+    async def pick(
+        self, topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str], avoid: frozenset[str] = frozenset()
+    ) -> Story | None: ...
 
 
 def parse_story(item: Any) -> Story | None:
@@ -67,13 +69,23 @@ def parse_story(item: Any) -> Story | None:
     )
 
 
-def choose(stories: Iterable[Story], topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None:
+def choose(
+    stories: Iterable[Story],
+    topics: tuple[str, ...],
+    used_ids: set[str],
+    used_clusters: set[str],
+    avoid: frozenset[str] = frozenset(),
+) -> Story | None:
     """고른 주제(온에어 관심사와 같은 이름)의 사연을 먼저, 없으면 온에어가 높게 매긴 순서대로.
 
     topics는 앞에 둔 주제일수록 먼저 찾는다(첫 번째가 이번 코너의 주제). 같은 주제 안에서는 온에어 순서를 따른다.
-    한 방송에서 같은 사연·묶음은 다시 쓰지 않는다.
+    한 방송에서 같은 사연·묶음은 다시 쓰지 않는다. avoid 태그가 붙은 사연(동승자가 있을 때의 사적인 주제)은 고르지 않는다.
     """
-    fresh = [s for s in stories if s.id not in used_ids and (s.cluster is None or s.cluster not in used_clusters)]
+    fresh = [
+        s
+        for s in stories
+        if s.id not in used_ids and (s.cluster is None or s.cluster not in used_clusters) and not avoid.intersection(s.tags)
+    ]
     for topic in topics:
         found = next((s for s in fresh if topic in s.tags), None)
         if found is not None:
@@ -86,7 +98,9 @@ class OnAirStories:
         self._url = base_url.rstrip("/") + "/api/posts"
         self._http = http or httpx.AsyncClient(timeout=timeout_sec)
 
-    async def pick(self, topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str]) -> Story | None:
+    async def pick(
+        self, topics: tuple[str, ...], used_ids: set[str], used_clusters: set[str], avoid: frozenset[str] = frozenset()
+    ) -> Story | None:
         try:
             response = await self._http.get(self._url, params={"offset": 0, "limit": 50})
         except httpx.HTTPError as error:
@@ -101,4 +115,4 @@ class OnAirStories:
             logger.warning("온에어 응답이 JSON이 아님")
             return None
         stories = [story for story in map(parse_story, items if isinstance(items, list) else []) if story is not None]
-        return choose(stories, topics, used_ids, used_clusters)
+        return choose(stories, topics, used_ids, used_clusters, avoid)

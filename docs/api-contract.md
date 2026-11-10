@@ -244,7 +244,7 @@ curl -X POST localhost:8000/trip/end -H 'Content-Type: application/json' \
 ## 정한 것과 정할 것
 
 **정한 것**
-- **정책 엔진은 앱(Kotlin) 안에 둔다**(옆자리 대화 API 기준). 라디오는 실제 라디오처럼 멈추지 않으므로 이 판단이 필요 없다.
+- **정책 엔진은 앱(Kotlin) 안에 둔다**(옆자리 대화 API 기준). 라디오도 같다: 멘트를 멈출지는 앱 안의 D 규칙(`docs/interrupt-policy.md`, PR #7)이 정한다(2026-11-10).
 - **차량 상태는 A의 `VehicleState`를 그대로 받는다**(위 "차량 상태" 장).
 
 **정할 것**: 라디오 기준으로 [라디오 B 계획](../ai/docs/radio-plan.md) 13장에 모았다. 옆자리(대화) 때의 안건(`proactive` 조건, 도구 동작, 읽지 못한 문장, PC 시뮬레이터 필드)은 주제가 바뀌어 내려놓는다.

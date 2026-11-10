@@ -105,7 +105,7 @@ async def test_events_update_content_instead_of_adding_notices(radio):
     assert radio.event(show, "RAIN_STARTED", {"remainingMin": 30, "wiperOn": True}).change == "updated"
     assert show.vehicle["wiperOn"] is True
     assert [s.kind for s in show.pending] == pending_before
-    assert radio.event(show, "QUIET_REQUIRED", None).change == "ignored"  # 방송은 멈추지 않는다
+    assert radio.event(show, "QUIET_REQUIRED", None).change == "ignored"  # 멘트를 멈출지는 앱이 정한다. 서버 편성은 그대로
 
     assert radio.event(show, "ROUTE_STARTED", {"remainingMin": 8, "wiperOn": True}).change == "replanned"
     assert show.pending[-1].kind == "closing"
@@ -133,6 +133,50 @@ async def test_passenger_changes_the_opening_mood(radio):
     show = radio.start("trip-1", ("연애",), "warm_counsel", {"occupants": 2, "remainingMin": 20})
     await settle(show)
     assert "함께 듣고 계시네요" in show.produced[1].payload()["text"]
+
+
+def test_shared_topics_drop_private_ones_only_with_a_passenger():
+    from seatmate.radio.catalog import shared_topics
+
+    assert shared_topics(("연애", "직장"), {"occupants": 1}) == ("연애", "직장")
+    assert shared_topics(("연애", "직장"), {"occupants": 2}) == ("직장",)
+    assert shared_topics(("연애", "직장"), {"passengerSeated": True}) == ("직장",)
+    assert shared_topics(("연애",), {"occupants": 2}) == ("연애",)  # 연애만 골랐으면 그대로(대본에서 가볍게)
+    assert shared_topics(("연애",), None) == ("연애",)
+
+
+def recording_service(tmp_path, seen):
+    class Recording(MockProducer):
+        async def speak(self, request):
+            seen.append((request.kind, request.topic, request.topics))
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    return RadioService(Recording(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
+
+
+async def test_passenger_keeps_corners_off_private_topics(tmp_path):
+    seen = []
+    service = recording_service(tmp_path, seen)
+    show = service.start("trip-1", ("연애", "직장"), "warm_counsel", {"occupants": 2, "remainingMin": 40})
+    await play_all(service, show)
+    corners = [(kind, topic) for kind, topic, _ in seen if kind in ("story", "talk")]
+    assert len(corners) >= 3 and all(topic == "직장" for _, topic in corners)
+    assert seen[0][0] == "opening" and seen[0][2] == ("직장",)  # 오프닝에서도 연애를 오늘의 주제로 소개하지 않는다
+    service.end_all()
+
+
+async def test_passenger_boarding_mid_show_changes_the_next_corners(tmp_path):
+    seen = []
+    service = recording_service(tmp_path, seen)
+    show = service.start("trip-1", ("연애", "직장"), "warm_counsel", {"occupants": 1, "remainingMin": 40})
+    await settle(show)
+    service.event(show, "PASSENGER_BOARDED", {"occupants": 2, "remainingMin": 38})
+    before = len(seen)
+    await play_all(service, show)
+    later = [topic for kind, topic, _ in seen[before:] if kind in ("story", "talk")]
+    assert later and "연애" not in later
+    service.end_all()
 
 
 async def test_end_removes_show_and_its_voice_files(radio):

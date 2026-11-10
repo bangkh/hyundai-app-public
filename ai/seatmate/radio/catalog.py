@@ -32,6 +32,24 @@ TOPICS: dict[str, dict[str, str]] = {
 }
 MAX_TOPICS = len(TOPICS)
 
+# 동승자가 있으면 덜 다루는 사적인 주제(D 큐시트의 요청, 2026-11-10). 다른 주제도 골랐으면 그쪽으로 돌리고,
+# 이 주제만 골랐으면 듣는 사람이 고른 것이니 그대로 두되 대본에서 가볍게 다룬다.
+PRIVATE_TOPICS = frozenset({"연애"})
+
+
+def has_passenger(vehicle: dict | None) -> bool:
+    """운전자 말고 함께 탄 사람이 있는지. A의 VehicleState에서 occupants(운전자 포함)나 조수석 착석으로 본다."""
+    vehicle = vehicle or {}
+    return (vehicle.get("occupants") or 0) >= 2 or bool(vehicle.get("passengerSeated"))
+
+
+def shared_topics(topics: tuple[str, ...], vehicle: dict | None) -> tuple[str, ...]:
+    """지금 다룰 주제. 동승자가 있으면 사적인 주제를 빼고, 빼고 나서 남는 게 없으면 고른 그대로 둔다."""
+    if not has_passenger(vehicle):
+        return topics
+    return tuple(t for t in topics if t not in PRIVATE_TOPICS) or topics
+
+
 DJ_TYPES: dict[str, dict] = {
     # voices: 화자별 Gemini 목소리. 혼자 진행하는 DJ는 A 하나, 2인 토크는 A·B
     "warm_counsel": {
