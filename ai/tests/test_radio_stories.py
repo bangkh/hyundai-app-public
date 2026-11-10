@@ -206,7 +206,7 @@ async def test_story_corner_keeps_body_verbatim_and_uses_one_call():
     assert len(tts.calls) == 1
     data = llm.requests[0].data
     assert data["story"]["body"] == "사연 본문이에요. 정말 있었던 일 같아요." and data["story"]["fiction"] is True
-    assert data["targetChars"] == 80 * 6 - len("사연 본문이에요. 정말 있었던 일 같아요.")
+    assert data["targetChars"] == 360  # 80초 코너라도 반응은 1분 안팎까지만(본문을 다시 읽으며 늘리지 않게)
 
 
 async def test_duo_reacts_to_the_story_as_a_dialogue():
@@ -251,3 +251,14 @@ def test_spoken_title_drops_the_onair_sample_suffix():
     story = Story("demo-022", "퇴근 인사의 타이밍 · 주말 아침", "본문", ("직장",), None, True, None)
     assert story.spoken_title == "퇴근 인사의 타이밍"
     assert Story("x", "우산", "본문", (), None, True, None).spoken_title == "우산"
+
+
+async def test_an_intro_that_keeps_retelling_the_body_is_replaced():
+    body = "사연 본문이에요. 정말 있었던 일 같아요."
+    spoiler = {"intro": f"오늘의 이야기 한 편 들려드릴게요. {body}", "reaction": FRAME["reaction"]}
+    llm, tts = ScriptLlm([spoiler] * 3), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(story_request())
+    text = " ".join(line.text for line in spoken)
+    assert len(llm.requests) == 3
+    assert text.count(body) == 1  # 본문은 한 번만 읽는다
+    assert FRAME["reaction"] in text  # AI가 쓴 반응은 그대로 쓴다

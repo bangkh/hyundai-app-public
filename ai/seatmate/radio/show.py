@@ -344,7 +344,8 @@ class RadioService:
                 story=story,
                 next_track_title=show.next_track.title if show.next_track else None,
                 next_track_artist=show.next_track.spoken_artist if show.next_track else None,
-                recent_texts=tuple(s.text for seg in show.produced[-4:] for s in seg.sentences),
+                # 앞 코너를 코너마다 한 덩어리로 넘긴다. 문장 단위로 넘기면 2인 토크는 차례가 많아 한 코너도 다 안 들어간다.
+                recent_texts=tuple(" ".join(s.text for s in seg.sentences) for seg in show.produced[-8:] if seg.kind != "song"),
             )
         )
         sentences = []

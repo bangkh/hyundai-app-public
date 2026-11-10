@@ -146,3 +146,12 @@ def test_story_intro_must_not_retell_the_body():
     assert found is not None and "미리 말하지" in found.message
     short = "오늘의 이야기 한 편 들려드릴게요. 제목은 알람과의 협상이에요."
     assert check_story_frame(short, reaction, fiction=True, topic="일상", target_chars=80, body=body) is None
+    reread = f"{body} 아니 아홉 개라니, 저도 알람이랑 매일 아침 밀당해요."
+    found = check_story_frame(short, reread, fiction=True, topic="일상", target_chars=80, body=body)
+    assert found is not None and "다시 읽지" in found.message
+
+
+def test_plain_text_leaves_no_space_before_punctuation():
+    from seatmate.radio.script import plain_text
+
+    assert plain_text("그 머쓱함이란 참 <laugh>.") == "그 머쓱함이란 참."

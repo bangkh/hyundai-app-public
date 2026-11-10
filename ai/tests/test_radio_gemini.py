@@ -318,3 +318,33 @@ async def test_script_retries_with_the_spare_key_when_rate_limited():
     first, spare = Limited([]), ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
     spoken = await GeminiProducer(lambda: first, FakeTts(), spare_llm=lambda: spare).speak(request())
     assert spoken[0].text == GOOD and len(first.requests) == 1 and len(spare.requests) == 1
+
+
+async def test_remaining_time_only_goes_to_corners_that_may_mention_it():
+    vehicle = {"remainingMin": 21, "remainingKm": 9.5, "destination": "집", "wiperOn": True}
+    for kind, hints, shown in (
+        ("talk", (), False),
+        ("talk", ("situation_changed",), True),
+        ("opening", (), True),
+        ("closing", (), True),
+    ):
+        llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
+        await GeminiProducer(lambda llm=llm: llm, FakeTts()).speak(request(kind=kind, vehicle=vehicle, hints=hints))
+        situation = llm.requests[0].data["situation"]
+        assert ("remainingMin" in situation) is shown, kind
+        assert situation["destination"] == "집" and situation["wiperOn"] is True
+
+
+async def test_a_rate_limited_model_hands_the_remaining_tries_to_the_other():
+    class LimitedSummary(ScriptLlm):
+        async def generate(self, request):
+            if request.task == "summary":
+                self.requests.append(request)
+                return LlmFail(error="RATE_LIMITED", model="test", latency_ms=0)
+            return await super().generate(request)
+
+    talk = f"{GOOD} 다음 곡은 창밖의 비예요."
+    llm = LimitedSummary([{"lines": "형식이 틀린 답"}, {"lines": [{"speaker": "A", "text": talk}]}])
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request(next_track_title="창밖의 비"))
+    assert [r.task for r in llm.requests] == ["summary", "realtime", "realtime"]
+    assert [line.text for line in spoken] == [talk]  # 고정 대본으로 떨어지지 않는다

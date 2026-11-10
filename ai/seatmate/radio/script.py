@@ -20,9 +20,10 @@ MAX_LINE_CHARS = 600
 SYSTEM_PROMPT = """너는 20~30대를 위한 한국 개인 라디오의 대본 작가다. 한 명의 운전자만 듣는 라디오에서, 지금 나갈 코너 하나의 대본만 쓴다.
 
 말투(듣는 사람은 20~30대)
-- 회사 생활, 연애, 자취, 퇴근 후 시간처럼 그 나이에 겪는 일을 구체적인 장면으로 말한다. 카톡 답장을 몇 번 고쳐 썼는지, 알람을 몇 개 맞췄는지처럼 손에 잡히게. 이런 장면은 지어도 되지만 실제 뉴스나 통계처럼 말하지 않는다.
+- 회사 생활, 연애, 자취, 퇴근 후 시간처럼 그 나이에 겪는 일을 구체적인 장면으로 말한다. 몇 시 몇 분이었는지, 몇 개였는지, 손에 뭘 들고 있었는지처럼 손에 잡히게. 소재는 코너마다 새로 고른다. 이런 장면은 지어도 되지만 실제 뉴스나 통계처럼 말하지 않는다.
 - 예로 드는 장면은 누구나 겪을 법한 일로 말한다. DJ가 자기 일처럼 말해도 되지만(2026-11-10 결정), 실존 인물·회사·장소를 특정하지 않는다.
 - 웃음은 억지 텐션이나 교훈이 아니라 공감되는 장면과 받아치기에서 나온다. 마지막은 교훈이 아니라 가벼운 한마디로 끝낸다.
+- 듣는 사람에게 바라는 말("~셨으면 좋겠어요", "푹 쉬세요")로 코너를 끝내지 않는다. 그런 인사는 closing에서만 한다.
 - 요즘 말(현타, 갓생, 퇴근각처럼 널리 쓰는 말)은 자연스러울 때만, 한 코너에 두세 번까지.
 - 쓰지 않는 말
   - 진행자 상투어: "소리 질러", "텐션 최고", "성대하게", "드디어 돌아왔습니다"
@@ -57,7 +58,7 @@ SYSTEM_PROMPT = """너는 20~30대를 위한 한국 개인 라디오의 대본 �
   - 길이 막히면(trafficDelayMin) 천천히 가는 길에 어울리는 이야기로
   - 오래 운전했으면(hints.longDrive) 그 코너 안에서 쉬어 가기를 한마디만 자연스럽게 권한다
   - 목적지(destination)·지금 지나는 곳(currentArea)·시간대는 이야기의 배경으로 한두 마디만. currentArea는 목적지가 아니다
-- 날씨·요일·시간대·길 상황을 말로 묘사하는 것은 opening, closing, 그리고 hints.situationChanged가 있는 코너에서만 한다.
+- 날씨·요일·시간대·길 상황·남은 시간을 말하는 것은 opening, closing, 그리고 hints.situationChanged가 있는 코너에서만 한다.
   - 그 밖의 story·talk는 상황 묘사로 시작하지 않고 바로 주제로 들어간다. 상황은 말투와 분위기에만 담는다.
   - hints.situationChanged가 있으면 바뀐 상황(예: 길이 막히기 시작함)을 첫머리에 한두 마디 자연스럽게 녹인다.
 - 길 안내(좌회전, 우회전, 차로 변경, 출구로 나가기 등)는 하지 않는다. situation에 없는 길 이름·장소 이름은 지어내지 않는다.
@@ -67,7 +68,7 @@ SYSTEM_PROMPT = """너는 20~30대를 위한 한국 개인 라디오의 대본 �
 - 남은 시간은 situation.remainingMin 값으로만 말하고, situation에 없는 정체·날씨·동승자는 말하지 않는다. trafficDelayMin이나 jams가 없으면 길이 막힌다거나 차가 밀린다고 말하지 않는다.
 - 숫자는 아라비아 숫자로 쓴다("이분"이 아니라 "2분"). 한글로 쓰면 음성에서 다른 말로 들린다.
 - topic은 이 코너의 주제다. showTopics는 듣는 사람이 고른 주제 전체이며, opening에서 소개한다.
-- recentTexts에 이미 한 말은 되풀이하지 않는다.
+- recentTexts는 이번 방송에서 앞서 나간 코너들이다. 거기서 한 말, 다룬 소재(같은 물건, 같은 상황), 자주 쓴 표현("다들 한 번쯤", "현타")은 다시 쓰지 않고 새 소재를 고른다.
 - 작별 인사("조심히 들어가세요", "잘 들어가세요" 등)와 방송 마무리는 closing에서만 한다.
 - problem이 있으면 앞서 쓴 대본의 그 문제를 고쳐서 다시 쓴다.
 
@@ -128,6 +129,7 @@ _CLICHES = re.compile(
 
 # 음성 합성에 넘기는 표시. 화면 글자와 앱의 Pleos TTS용 글자에서는 뺀다.
 SPEECH_TAGS = re.compile(r"\s*<(?:laugh|short pause)>\s*")
+_SPACE_BEFORE_MARK = re.compile(r"\s+([.,!?])")  # 표시를 빼고 남은 "참 ." 같은 빈칸
 _OTHER_MARKS = re.compile(r"[<>()\[\]]")
 _CALLING_YOU = re.compile(r"당신")
 _SIGNAL_WORDS = re.compile(r"와이퍼")  # 차량 신호 이름. "비가 오네요"처럼 사람이 느끼는 말로 바꾼다
@@ -137,7 +139,7 @@ _TRAFFIC = re.compile(r"((길|차)(이|가|도)?\s?(막히|막혀|밀리|밀려)
 
 def plain_text(text: str) -> str:
     """음성 표시(<laugh>, <short pause>)를 뺀 글자. 화면에 보여 주거나 Pleos TTS로 읽을 때 쓴다."""
-    return " ".join(SPEECH_TAGS.sub(" ", text).split())
+    return _SPACE_BEFORE_MARK.sub(r"\1", " ".join(SPEECH_TAGS.sub(" ", text).split()))
 
 
 _INVESTMENT_ADVICE = re.compile(
@@ -210,7 +212,8 @@ def check_script(
     english = [word for word in _LATIN_WORD.findall(text) if word.lower() not in allowed]
     if english:
         return Problem(f"곡 제목이 아닌 영어 단어({', '.join(english[:3])})를 한국어로 바꿔 다시 쓴다", severe=False)
-    if len(text) < target_chars * 0.7:
+    # 다시 써도 거의 길어지지 않아서(녹음에서 세 번 다 짧음) 기준을 낮췄다. 모자란 시간은 편성이 코너를 더 넣어 채운다.
+    if len(text) < target_chars * 0.55:
         return Problem(f"너무 짧다. {target_chars}자 정도로 다시 쓴다(지금 {len(text)}자)", severe=False)
     if len(text) > target_chars * 1.6:
         return Problem(f"너무 길다. {target_chars}자 정도로 줄여 다시 쓴다(지금 {len(text)}자)", severe=False)
@@ -261,7 +264,7 @@ STORY_PROMPT = (
 사연 코너(story가 주어졌을 때)
 - 사연 본문(story.body)은 따로 그대로 읽는다. 대본에 본문을 다시 쓰거나 바꾸거나 덧붙이지 않는다.
 - intro: 사연을 소개하는 한두 문장. 본문이 바로 이어서 나오므로 본문 내용을 미리 말하거나 요약하지 않는다. story.fiction이 true면 지어낸 이야기이므로 "오늘의 이야기 한 편 들려드릴게요"처럼 소개하고, 누가 보냈다고 말하지 않는다. false면 story.author를 밝혀 소개한다. 제목(story.title)을 자연스럽게 넣는다.
-- reaction: 사연을 들은 뒤 DJ의 반응과 공감. 사연에서 이어지는 생각이나 듣는 사람에게 건네는 말로 글자 수를 채운다. 사연 속 인물에게 사연에 없는 일을 지어내 붙이지 않는다. nextSong이 있으면 마지막에 그 제목 그대로 소개한다.
+- reaction: 사연을 들은 뒤 DJ의 반응과 공감. 사연에서 이어지는 생각이나 듣는 사람에게 건네는 말로 글자 수를 채운다. 본문은 이미 읽었으니 다시 읽거나 옮겨 적지 않는다. 사연 속 인물에게 사연에 없는 일을 지어내 붙이지 않는다. nextSong이 있으면 마지막에 그 제목 그대로 소개한다.
 - 출력은 {intro, reaction}이다. 글자 수(targetChars)는 intro와 reaction을 합친 길이다.
 - dj.speakers가 둘이면 intro는 A가 말하고, reaction은 [{speaker, text}] 대화로 쓴다. 두 DJ가 번갈아 받아치며 반응한다."""
 )
@@ -318,8 +321,10 @@ def check_story_frame(
     body: str = "",
 ) -> Problem | None:
     reaction = reaction_text(reaction)
-    if body and _repeats(intro, body):
+    if body and repeats_body(intro, body):
         return Problem("소개에서 본문 내용을 미리 말하지 말고 제목만 넣어 짧게 소개한다", severe=False)
+    if body and repeats_body(reaction, body, size=25):
+        return Problem("반응에서 본문을 다시 읽지 말고, 본문에서 이어지는 생각을 말한다", severe=False)
     if fiction and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
         return Problem("지어낸 이야기이므로 누가 보냈다고 하지 말고 '오늘의 이야기'로 소개한다", severe=True)
     return check_script(
@@ -336,7 +341,7 @@ def check_story_frame(
 _SQUASH = re.compile(r"[\s.,!?'\"·…~\-]")
 
 
-def _repeats(intro: str, body: str, size: int = 12) -> bool:
-    """소개가 본문의 한 대목(띄어쓰기·문장부호를 뺀 size자)을 그대로 말하는지. 본문은 바로 뒤에 통째로 읽는다."""
+def repeats_body(intro: str, body: str, size: int = 12) -> bool:
+    """소개(또는 반응)가 본문의 한 대목(띄어쓰기·문장부호를 뺀 size자)을 그대로 말하는지. 본문은 바로 뒤에 통째로 읽는다."""
     squashed_intro, squashed_body = _SQUASH.sub("", intro), _SQUASH.sub("", body)
     return any(squashed_intro[i : i + size] in squashed_body for i in range(len(squashed_intro) - size + 1))

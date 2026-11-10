@@ -28,6 +28,7 @@ from .script import (
     parse_script,
     parse_story_frame,
     plain_text,
+    repeats_body,
     response_schema,
     situation_for_script,
     story_schema,
@@ -36,6 +37,9 @@ from .stories import Story
 from .tts import GeminiTts
 
 logger = logging.getLogger("seatmate.radio")
+
+STORY_FRAME_MAX_CHARS = 360  # 사연 소개와 반응을 합친 글자 수의 상한(1분 안팎)
+RECENT_CHARS = 400  # 앞 코너를 대본 모델에 넘길 때 코너마다 이만큼만
 
 
 @dataclass(frozen=True)
@@ -171,6 +175,28 @@ def _song_words(request: ScriptRequest) -> str:
     return f"{request.next_track_title or ''} {request.next_track_artist or ''}"
 
 
+def _switch_if_limited(tasks: list[str], task: str, error: str) -> None:
+    """요청 제한(429)에 걸린 모델은 남은 시도에서 빼고 다른 모델로 시도한다.
+
+    녹음에서 정확성 우선 모델이 두 키 모두 429인데 같은 모델로 다시 보내다가, 마지막 한 번만 빠른 모델로 가서
+    형식이 틀리자 고정 대본이 나갔다.
+    """
+    if error == "RATE_LIMITED":
+        other = "realtime" if task == "summary" else "summary"
+        tasks[:] = [other if t == task else t for t in tasks]
+
+
+def _situation(request: ScriptRequest) -> dict[str, Any] | None:
+    """대본에 넘길 차량 상황. 남은 시간은 오프닝·클로징·길 상황이 바뀐 코너에만 넘긴다.
+
+    모든 코너에 넘기면 코너마다 "남은 21분 동안은"으로 끝난다(녹음에서 코너 열여섯 개 중 열 개).
+    """
+    situation = situation_for_script(request.vehicle)
+    if situation and request.kind in ("story", "talk") and "situation_changed" not in request.hints:
+        situation = {k: v for k, v in situation.items() if k not in ("remainingMin", "remainingKm")} or None
+    return situation
+
+
 def _has_traffic(request: ScriptRequest) -> bool:
     situation = situation_for_script(request.vehicle) or {}
     return bool(situation.get("trafficDelayMin") or situation.get("jams"))
@@ -297,7 +323,9 @@ class GeminiProducer:
         second = "summary" if first == "realtime" else "realtime"
         problem = None
         fallback: list[ScriptLine] | None = None  # 길이만 아쉬운 대본(끝내 고쳐지지 않으면 이걸 쓴다)
-        for task in (first, first, second):
+        tasks = [first, first, second]
+        while tasks:
+            task = tasks.pop(0)
             result = await self._generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
@@ -311,6 +339,7 @@ class GeminiProducer:
             )
             if not result.ok:
                 logger.warning("대본 생성 실패 %s(%s): %s", request.kind, task, result.error)  # type: ignore[union-attr]
+                _switch_if_limited(tasks, task, result.error)  # type: ignore[union-attr]
                 continue
             lines = result.value  # type: ignore[union-attr]
             found = check_script(
@@ -337,10 +366,13 @@ class GeminiProducer:
         """온에어 사연 코너: LLM은 소개와 반응만 쓰고, 본문은 그대로 읽는다. 2인 토크면 반응은 B가 한다."""
         story = request.story
         assert story is not None
-        target = max(60, int(request.target_sec * CHARS_PER_SECOND) - len(story.body))
+        # 짧은 사연 하나에 반응을 1분 넘게 붙이면 본문을 다시 읽거나 같은 말을 늘어놓는다(녹음에서 본문을 두 번 읽음).
+        target = max(60, min(STORY_FRAME_MAX_CHARS, int(request.target_sec * CHARS_PER_SECOND) - len(story.body)))
         problem = None
         frame: tuple[str, str | list[ScriptLine]] | None = None
-        for task in ("summary", "summary", "realtime"):
+        tasks = ["summary", "summary", "realtime"]
+        while tasks:
+            task = tasks.pop(0)
             data = self._data(request, speakers, target, problem)
             data["story"] = {"title": story.spoken_title, "body": story.body, "fiction": story.fiction, "author": story.author}
             result = await self._generate(
@@ -356,6 +388,7 @@ class GeminiProducer:
             )
             if not result.ok:
                 logger.warning("사연 소개 생성 실패(%s): %s", task, result.error)  # type: ignore[union-attr]
+                _switch_if_limited(tasks, task, result.error)  # type: ignore[union-attr]
                 continue
             intro, reaction = result.value  # type: ignore[union-attr,misc]
             found = check_story_frame(
@@ -382,6 +415,9 @@ class GeminiProducer:
             if request.next_track_title:
                 frame = (frame[0], f"{frame[1]} {next_song_line(request)}")
         intro, reaction = frame
+        if repeats_body(intro, story.body):
+            # 다시 써도 소개에 본문을 넣으면 본문을 두 번 읽게 된다(녹음에서 두 번). 소개만 고정 문장으로 바꾼다.
+            intro = mock_story_frame(story)[0]
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
             return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)
         reacting = "B" if "B" in speakers else "A"
@@ -399,11 +435,11 @@ class GeminiProducer:
             # 2인 토크는 차례를 짧게 끊다 보니 목표의 절반 길이로 끝나기 쉽다. 차례 수로 길이를 잡아 준다(한 차례 35자 안팎).
             "turnsTarget": max(4, target // 35) if len(speakers) > 1 else None,
             "now": seoul_date_time(request.now_ms),
-            "situation": situation_for_script(request.vehicle),
+            "situation": _situation(request),
             "hints": _hints(request.hints),
             "nextSong": request.next_track_title,
             "nextSongArtist": request.next_track_artist,
-            "recentTexts": list(request.recent_texts[-6:]),
+            "recentTexts": [text[:RECENT_CHARS] for text in request.recent_texts[-6:]],
             "facts": None,
             "problem": problem,
         }
