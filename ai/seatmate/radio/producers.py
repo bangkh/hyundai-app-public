@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -20,8 +21,6 @@ from .audio import MOCK_RATE, tone_voice, wav_bytes
 from .catalog import DJ_TYPES, TOPICS, has_passenger
 from .script import (
     CHARS_PER_SECOND,
-    STORY_PROMPT,
-    SYSTEM_PROMPT,
     ScriptLine,
     check_script,
     check_story_frame,
@@ -31,6 +30,7 @@ from .script import (
     response_schema,
     situation_for_script,
     story_schema,
+    system_prompt,
 )
 from .stories import Story
 from .tts import GeminiTts
@@ -38,7 +38,9 @@ from .tts import GeminiTts
 logger = logging.getLogger("seatmate.radio")
 
 STORY_FRAME_MAX_CHARS = 360  # 사연 소개와 반응을 합친 글자 수의 상한(1분 안팎)
-RECENT_CHARS = 400  # 앞 코너를 대본 모델에 넘길 때 코너마다 이만큼만
+RECENT_CHARS = 160  # 앞 코너 요약(소재가 겹치지 않게)의 코너당 최대 글자 수
+# 두 키 모두 요청 제한(429)이면 그 모델은 이 시간 동안 부르지 않는다. 녹음에서 하루 한도가 바닥난 모델에 429를 65번 받았다.
+TEXT_COOLDOWN_SEC = 300
 
 
 @dataclass(frozen=True)
@@ -291,13 +293,24 @@ class GeminiProducer:
         self._spare_llm = spare_llm  # 다른 키(다른 프로젝트)로 만든 클라이언트. 요청 제한에 걸리면 이걸로 한 번 더
         self._tts = tts
         self._chunk_chars = chunk_chars
+        self._cooldown: dict[str, float] = {}  # 모델(task) → 다시 불러도 되는 시각(time.monotonic)
 
     async def _generate(self, request: LlmRequest) -> Any:
         result = await self._llm().generate(request)
         if not result.ok and result.error == "RATE_LIMITED" and self._spare_llm is not None:  # type: ignore[union-attr]
             logger.info("대본 요청 제한: 다른 키로 다시 요청")
             result = await self._spare_llm().generate(request)
+        if not result.ok and result.error == "RATE_LIMITED":  # type: ignore[union-attr]
+            logger.warning("대본 모델 %s 요청 제한: %d초 동안 다른 모델로", request.task, TEXT_COOLDOWN_SEC)
+            self._cooldown[request.task] = time.monotonic() + TEXT_COOLDOWN_SEC
         return result
+
+    def _tries(self, tasks: list[str]) -> list[str]:
+        """이번 대본의 시도 순서. 요청 제한으로 쉬는 모델은 다른 모델로 바꾼다(둘 다 쉬면 그대로)."""
+        now = time.monotonic()
+        resting = {task for task, until in self._cooldown.items() if until > now}
+        swap = {"summary": "realtime", "realtime": "summary"}
+        return [swap[t] if t in resting and swap[t] not in resting else t for t in tasks]
 
     async def speak(self, request: ScriptRequest) -> list[SpokenLine]:
         dj = DJ_TYPES[request.dj]
@@ -337,13 +350,13 @@ class GeminiProducer:
         second = "summary" if first == "realtime" else "realtime"
         problem = None
         fallback: list[ScriptLine] | None = None  # 길이만 아쉬운 대본(끝내 고쳐지지 않으면 이걸 쓴다)
-        tasks = [first, first, second]
+        tasks = self._tries([first, first, second])
         while tasks:
             task = tasks.pop(0)
             result = await self._generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
-                    system=SYSTEM_PROMPT,
+                    system=system_prompt(speakers),
                     data=self._data(request, speakers, target, problem),
                     response_schema=response_schema(speakers),
                     parse=lambda value: parse_script(value, speakers),
@@ -384,7 +397,7 @@ class GeminiProducer:
         target = max(60, min(STORY_FRAME_MAX_CHARS, int(request.target_sec * CHARS_PER_SECOND) - len(story.body)))
         problem = None
         frame: tuple[str, str | list[ScriptLine]] | None = None
-        tasks = ["summary", "summary", "realtime"]
+        tasks = self._tries(["summary", "summary", "realtime"])
         while tasks:
             task = tasks.pop(0)
             data = self._data(request, speakers, target, problem)
@@ -392,7 +405,7 @@ class GeminiProducer:
             result = await self._generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
-                    system=STORY_PROMPT,
+                    system=system_prompt(speakers, story=True),
                     data=data,
                     response_schema=story_schema(speakers),
                     parse=lambda value: parse_story_frame(value, speakers),
@@ -454,7 +467,6 @@ class GeminiProducer:
             "hints": _hints(request.hints),
             "nextSong": request.next_track_title,
             "nextSongArtist": request.next_track_artist,
-            "recentTexts": [text[:RECENT_CHARS] for text in request.recent_texts[-6:]],
-            "facts": None,
+            "recentTexts": [text[:RECENT_CHARS] for text in request.recent_texts[-6:]] or None,
             "problem": problem,
         }

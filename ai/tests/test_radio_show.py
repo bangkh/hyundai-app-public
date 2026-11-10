@@ -199,6 +199,23 @@ async def test_scripts_get_the_remaining_time_at_air_time(tmp_path):
     service.end_all()
 
 
+async def test_scripts_get_a_short_gist_of_earlier_corners(tmp_path):
+    seen = []
+
+    class Recording(MockProducer):
+        async def speak(self, request):
+            seen.append(request.recent_texts)
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    service = RadioService(Recording(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
+    await play_all(service, show)
+    last = seen[-1]
+    assert 2 <= len(last) <= 6 and all(len(gist) <= 160 for gist in last)
+    service.end_all()
+
+
 async def test_end_removes_show_and_its_voice_files(radio):
     show = radio.start("trip-1", ("직장",), "warm_counsel", None)
     await settle(show)

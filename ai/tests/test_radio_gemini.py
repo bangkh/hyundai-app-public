@@ -348,3 +348,36 @@ async def test_a_rate_limited_model_hands_the_remaining_tries_to_the_other():
     spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request(next_track_title="창밖의 비"))
     assert [r.task for r in llm.requests] == ["summary", "realtime", "realtime"]
     assert [line.text for line in spoken] == [talk]  # 고정 대본으로 떨어지지 않는다
+
+
+async def test_only_the_needed_prompt_parts_are_sent():
+    llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])
+    await GeminiProducer(lambda: llm, FakeTts()).speak(request())
+    duo = ScriptLlm([{"lines": [{"speaker": "A", "text": "아니 잠깐만."}, {"speaker": "B", "text": "뭐라고?"}]}])
+    await GeminiProducer(lambda: duo, FakeTts()).speak(request(dj="cheerful_duo", seconds=1))
+    solo_system, duo_system = llm.requests[0].system, duo.requests[0].system
+    assert "2인 토크(" not in solo_system and "2인 토크(" in duo_system
+    assert "사연 코너(" not in solo_system and "facts" not in llm.requests[0].data
+    assert len(duo_system) < 3200  # 지시문을 줄였다(예전 3,523자)
+
+
+async def test_a_model_that_is_rate_limited_on_both_keys_rests_for_a_while():
+    class LimitedSummary(ScriptLlm):
+        async def generate(self, request):
+            if request.task == "summary":
+                self.requests.append(request)
+                return LlmFail(error="RATE_LIMITED", model="test", latency_ms=0)
+            return await super().generate(request)
+
+    talk = {"lines": [{"speaker": "A", "text": GOOD}]}
+    llm = LimitedSummary([talk, talk])
+    producer = GeminiProducer(lambda: llm, FakeTts())
+    await producer.speak(request())
+    await producer.speak(request())  # 두 번째 코너는 쉬는 모델을 부르지 않는다
+    assert [r.task for r in llm.requests] == ["summary", "realtime", "realtime"]
+
+
+async def test_a_short_but_whole_script_is_not_rewritten():
+    llm = ScriptLlm([{"lines": [{"speaker": "A", "text": GOOD}]}])  # 목표 120자에 60자 남짓
+    await GeminiProducer(lambda: llm, FakeTts()).speak(request(seconds=20))
+    assert len(llm.requests) == 1

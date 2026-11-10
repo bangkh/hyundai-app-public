@@ -22,7 +22,7 @@ from .audio import AudioStore, wav_seconds
 from .catalog import shared_topics
 from .music import MusicLibrary, Track
 from .planner import CLOSING_LEAD_SEC, DEFAULT_MIX, MIXES, SONG_SEC, TALK_SEC, Slot, continue_at, plan_body, plan_show, replan
-from .producers import Producer, ScriptRequest
+from .producers import Producer, ScriptRequest, split_sentences
 from .stories import Story, StorySource
 
 logger = logging.getLogger("seatmate.radio")
@@ -344,8 +344,8 @@ class RadioService:
                 story=story,
                 next_track_title=show.next_track.title if show.next_track else None,
                 next_track_artist=show.next_track.spoken_artist if show.next_track else None,
-                # 앞 코너를 코너마다 한 덩어리로 넘긴다. 문장 단위로 넘기면 2인 토크는 차례가 많아 한 코너도 다 안 들어간다.
-                recent_texts=tuple(" ".join(s.text for s in seg.sentences) for seg in show.produced[-8:] if seg.kind != "song"),
+                # 앞 코너는 소재만 알면 된다. 코너마다 첫머리 두 문장(사연이면 제목)만 넘긴다(통째로 넘기면 호출당 1,100토큰).
+                recent_texts=tuple(_gist(seg) for seg in show.produced[-8:] if seg.kind != "song"),
             )
         )
         sentences = []
@@ -422,3 +422,10 @@ class RadioService:
     def end_all(self) -> None:
         for trip_id in list(self.shows):
             self.end(trip_id)
+
+
+def _gist(segment: Segment) -> str:
+    """앞 코너가 무슨 이야기였는지. 대본 모델이 같은 소재를 다시 쓰지 않게 넘긴다."""
+    if segment.story is not None:
+        return f"사연 '{segment.story.spoken_title}'"
+    return " ".join(split_sentences(" ".join(s.text for s in segment.sentences))[:2])
