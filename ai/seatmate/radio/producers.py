@@ -28,7 +28,6 @@ from .script import (
     parse_script,
     parse_story_frame,
     plain_text,
-    repeats_body,
     response_schema,
     situation_for_script,
     story_schema,
@@ -176,7 +175,7 @@ def _song_words(request: ScriptRequest) -> str:
 
 
 def _without_body(reaction: str | list[ScriptLine], body: str) -> str | list[ScriptLine]:
-    """반응에서 사연 본문의 문장을 그대로 옮긴 부분을 뺀다. 다 빠지면 빈 값(그러면 고정 반응을 쓴다)."""
+    """소개나 반응에서 사연 본문의 문장을 그대로 옮긴 부분을 뺀다. 다 빠지면 빈 값(그러면 고정 문장을 쓴다)."""
     sentences = [s for s in split_sentences(body) if len(s) >= 8]
 
     def clean(text: str) -> str:
@@ -415,7 +414,6 @@ class GeminiProducer:
                 allowed_latin=_song_words(request),
                 next_song=request.next_track_title,
                 traffic=_has_traffic(request),
-                body=story.body,
             )
             if found is None:
                 frame = (intro, reaction)
@@ -430,11 +428,11 @@ class GeminiProducer:
             if request.next_track_title:
                 frame = (frame[0], f"{frame[1]} {next_song_line(request)}")
         intro, reaction = frame
-        if repeats_body(intro, story.body):
-            # 다시 써도 소개에 본문을 넣으면 본문을 두 번 읽게 된다(녹음에서 두 번). 소개만 고정 문장으로 바꾼다.
-            intro = mock_story_frame(story)[0]
-        # 반응에 본문 문장을 그대로 옮겨 적었으면 그 문장을 지운다(본문은 바로 앞에서 한 번 읽었다).
-        reaction = _without_body(reaction, story.body) or mock_story_frame(story)[1]
+        # 본문은 우리가 한 번 넣어 읽는다. 대본 모델이 소개나 반응에 본문 문장을 그대로 옮겨 적었으면 그 문장을 지운다
+        # (녹음에서 그렇게 본문을 두 번 읽었다). 지우고 아무것도 안 남으면 고정 문장을 쓴다.
+        fixed_intro, fixed_reaction = mock_story_frame(story)
+        intro = _without_body(intro, story.body) or fixed_intro  # type: ignore[assignment]
+        reaction = _without_body(reaction, story.body) or fixed_reaction
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
             return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)
         reacting = "B" if "B" in speakers else "A"

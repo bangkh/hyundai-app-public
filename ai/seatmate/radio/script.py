@@ -318,13 +318,8 @@ def check_story_frame(
     allowed_latin: str = "",
     next_song: str | None = None,
     traffic: bool = True,
-    body: str = "",
 ) -> Problem | None:
     reaction = reaction_text(reaction)
-    if body and repeats_body(intro, body):
-        return Problem("소개에서 본문 내용을 미리 말하지 말고 제목만 넣어 짧게 소개한다", severe=False)
-    if body and repeats_body(reaction, body, size=25):
-        return Problem("반응에서 본문을 다시 읽지 말고, 본문에서 이어지는 생각을 말한다", severe=False)
     if fiction and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
         return Problem("지어낸 이야기이므로 누가 보냈다고 하지 말고 '오늘의 이야기'로 소개한다", severe=True)
     return check_script(
@@ -336,12 +331,3 @@ def check_story_frame(
         next_song=next_song,
         traffic=traffic,
     )
-
-
-_SQUASH = re.compile(r"[\s.,!?'\"·…~\-]")
-
-
-def repeats_body(intro: str, body: str, size: int = 12) -> bool:
-    """소개(또는 반응)가 본문의 한 대목(띄어쓰기·문장부호를 뺀 size자)을 그대로 말하는지. 본문은 바로 뒤에 통째로 읽는다."""
-    squashed_intro, squashed_body = _SQUASH.sub("", intro), _SQUASH.sub("", body)
-    return any(squashed_intro[i : i + size] in squashed_body for i in range(len(squashed_intro) - size + 1))

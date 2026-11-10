@@ -253,21 +253,21 @@ def test_spoken_title_drops_the_onair_sample_suffix():
     assert Story("x", "우산", "본문", (), None, True, None).spoken_title == "우산"
 
 
-async def test_an_intro_that_keeps_retelling_the_body_is_replaced():
+async def test_body_copied_into_the_intro_is_removed_without_a_rewrite():
     body = "사연 본문이에요. 정말 있었던 일 같아요."
-    spoiler = {"intro": f"오늘의 이야기 한 편 들려드릴게요. {body}", "reaction": FRAME["reaction"]}
-    llm, tts = ScriptLlm([spoiler] * 3), FakeTts()
+    spoiler = {"intro": f"오늘의 이야기 한 편 들려드릴게요. 제목은 제목 s1이에요. {body}", "reaction": FRAME["reaction"]}
+    llm, tts = ScriptLlm([spoiler]), FakeTts()
     spoken = await GeminiProducer(lambda: llm, tts).speak(story_request())
     text = " ".join(line.text for line in spoken)
-    assert len(llm.requests) == 3
+    assert all("본문" not in (r.data["problem"] or "") for r in llm.requests)  # 다시 쓰게 하지 않고 옮겨 적은 문장만 지운다
     assert text.count(body) == 1  # 본문은 한 번만 읽는다
-    assert FRAME["reaction"] in text  # AI가 쓴 반응은 그대로 쓴다
+    assert text.startswith("오늘의 이야기 한 편 들려드릴게요. 제목은 제목 s1이에요. 사연 본문이에요.")
 
 
 async def test_body_sentences_copied_into_the_reaction_are_removed():
     body = "사연 본문이에요. 정말 있었던 일 같아요."
     copied = {"intro": FRAME["intro"], "reaction": f"{body} 듣다 보니 웃음이 나네요. 다음 곡은 창밖의 비예요."}
-    spoken = await GeminiProducer(lambda: ScriptLlm([copied] * 3), FakeTts()).speak(story_request())
+    spoken = await GeminiProducer(lambda: ScriptLlm([copied]), FakeTts()).speak(story_request())
     text = " ".join(line.text for line in spoken)
     assert text.count("정말 있었던 일 같아요.") == 1
     assert text.endswith("듣다 보니 웃음이 나네요. 다음 곡은 창밖의 비예요.")
@@ -279,7 +279,7 @@ async def test_duo_reaction_lines_that_only_copy_the_body_are_dropped():
         {"speaker": "B", "text": body},
         {"speaker": "A", "text": "아니 그게 진짜야? 다음 곡은 창밖의 비."},
     ]
-    llm, tts = ScriptLlm([{"intro": FRAME["intro"], "reaction": banter}] * 3), FakeTts()
+    llm, tts = ScriptLlm([{"intro": FRAME["intro"], "reaction": banter}]), FakeTts()
     spoken = await GeminiProducer(lambda: llm, tts).speak(story_request(dj="cheerful_duo"))
     assert " ".join(line.text for line in spoken).count("정말 있었던 일 같아요.") == 1
     assert spoken[-1].text.endswith("아니 그게 진짜야? 다음 곡은 창밖의 비.")  # B 차례가 빠져 A 혼자 남으면 한 목소리로 합성
