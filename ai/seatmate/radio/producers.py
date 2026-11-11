@@ -97,6 +97,9 @@ _STORIES = {
     "IT": "오늘의 이야기 한 편 들려드릴게요. 부모님께 영상 통화를 알려 드린 분이 있었어요. 처음엔 화면에 이마만 나오셨대요. 지금은 부모님이 먼저 영상 통화를 거신다고 해요.",
     "미스터리": "오늘의 이야기 한 편 들려드릴게요. 퇴근해 보니 현관 앞에 우산이 하나 놓여 있었대요. 아무리 찾아도 주인이 없었는데, 다음 날 비가 오자 그 우산이 딱 필요했다고 해요. 지금도 누가 두고 간 건지 모른대요.",
     "반려동물": "오늘의 이야기 한 편 들려드릴게요. 퇴근 시간만 되면 현관 앞에서 기다리는 강아지가 있었어요. 하루는 일찍 들어갔더니 깜짝 놀라 짖었대요. 그날 이후로는 시간을 정확히 지켜 들어간다고 해요.",
+    "군대": "오늘의 창작 이야기 한 편 들려드릴게요. 군 생활 중 빨래에 이름을 적어 둔 사람이 있었어요. 어느 날 자기 양말에 옆자리 동료 이름이 적혀 있었대요. 알고 보니 서로 같은 색 양말에 이름을 잘못 쓴 거였어요.",
+    "역사소설": "오늘은 역사적 사실이 아닌 창작 이야기예요. 옛 마을의 서당에서 붓을 잃어버린 학동이 있었어요. 한참 찾다가 자기 귀 뒤에 꽂아 둔 걸 발견했대요. 그날은 글씨보다 친구들 웃음소리가 더 오래 남았어요.",
+    "잡학": "오늘의 창작 이야기예요. 평소 쓰는 말이 갑자기 낯설어진 사람이 있었어요. 물고기에는 고기가 붙는데 새에는 왜 안 붙을까 궁금했대요. 정답을 찾기 전에 친구와 이상한 동물 이름만 한참 만들었다고 해요.",
 }
 _TALKS = {
     "일상": "별일 없는 하루가 사실 제일 고마운 하루예요. 오늘 하루 중 기억하고 싶은 장면 하나만 떠올려 보세요.",
@@ -107,6 +110,9 @@ _TALKS = {
     "IT": "편리한 기술도 결국 사람 사이를 잇는 데 쓰일 때 가장 빛나요. 오늘은 오랜만에 안부 메시지 하나 보내 보세요.",
     "미스터리": "설명할 수 없는 일이 가끔 하루를 재밌게 만들어요. 오늘 이상하게 맞아떨어진 일이 있었는지 떠올려 보세요.",
     "반려동물": "집에서 기다리는 작은 친구가 있다는 건 큰 위로예요. 오늘 저녁엔 조금 더 오래 쓰다듬어 주세요.",
+    "군대": "군 생활 이야기에서 같은 색 양말을 구분하던 장면이 떠올라요. 이름표는 작아도 찾을 때는 누구보다 눈에 잘 띄죠.",
+    "역사소설": "역사소설 속 인물이 편지를 쓰다 먹물을 엎지르는 장면을 상상해 봤어요. 편지 내용보다 얼룩을 어떻게 가릴지가 더 급했겠죠. 지어낸 장면인데도 괜히 손부터 바빠져요.",
+    "잡학": "매일 쓰는 단어도 소리 내어 반복하면 갑자기 낯설어질 때가 있어요. 오늘은 익숙한 말에서 시작한 질문 하나를 가볍게 떠올려 봐요. 모르는 건 모르는 채로 이야기해도 재밌으니까요.",
 }
 
 
@@ -133,7 +139,7 @@ def topic_list(labels: list[str]) -> str:
 
 def mock_story_frame(story: Story) -> tuple[str, str]:
     """사연 앞뒤의 고정 소개·반응. 지어낸 사연이면 누가 보냈다고 하지 않는다."""
-    intro = (
+    intro = story.disclosure or (
         "오늘의 이야기 한 편 들려드릴게요." if story.fiction or not story.author else f"{story.author}님이 보내 주신 사연이에요."
     )
     return f"{intro} 제목은 {ieyo(story.spoken_title)}.", "듣고 보니 저도 그런 날이 있었던 것 같아요."
@@ -402,6 +408,8 @@ class GeminiProducer:
             task = tasks.pop(0)
             data = self._data(request, speakers, target, problem)
             data["story"] = {"title": story.spoken_title, "body": story.body, "fiction": story.fiction, "author": story.author}
+            if story.content_kind is not None:
+                data["story"].update(contentKind=story.content_kind, disclosure=story.disclosure)
             result = await self._generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
@@ -427,6 +435,7 @@ class GeminiProducer:
                 allowed_latin=_song_words(request),
                 next_song=request.next_track_title,
                 traffic=_has_traffic(request),
+                content_kind=story.content_kind,
             )
             if found is None:
                 frame = (intro, reaction)
@@ -445,6 +454,8 @@ class GeminiProducer:
         # (녹음에서 그렇게 본문을 두 번 읽었다). 지우고 아무것도 안 남으면 고정 문장을 쓴다.
         fixed_intro, fixed_reaction = mock_story_frame(story)
         intro = _without_body(intro, story.body) or fixed_intro  # type: ignore[assignment]
+        if story.disclosure and not intro.startswith(story.disclosure):
+            intro = f"{story.disclosure} {intro}"
         reaction = _without_body(reaction, story.body) or fixed_reaction
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
             return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)

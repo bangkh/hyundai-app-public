@@ -99,7 +99,16 @@ class Segment:
             ],
             "song": _track_payload(self.track),
             "bgm": _track_payload(self.bgm),
-            "story": {"id": self.story.id, "title": self.story.title, "fiction": self.story.fiction} if self.story else None,
+            "story": (
+                {
+                    "id": self.story.id,
+                    "title": self.story.title,
+                    "fiction": self.story.fiction,
+                    **({"contentKind": self.story.content_kind} if self.story.content_kind is not None else {}),
+                }
+                if self.story
+                else None
+            ),
             "durationSec": round(self.duration_sec, 2),
         }
 

@@ -1,11 +1,12 @@
 import asyncio
+from dataclasses import replace
 
 import httpx
 import pytest
 
 from seatmate.radio.audio import AudioStore
 from seatmate.radio.music import MusicLibrary
-from seatmate.radio.producers import GeminiProducer, MockProducer, ScriptRequest, ieyo
+from seatmate.radio.producers import GeminiProducer, MockProducer, ScriptRequest, ieyo, mock_story_frame
 from seatmate.radio.show import RadioService
 from seatmate.radio.stories import OnAirStories, Story, choose, parse_story
 
@@ -50,6 +51,28 @@ def test_parse_story_from_onair_post():
     assert parse_story(post(safety_status="review")) is None
     assert parse_story(post(body="가" * 801)) is None
     assert parse_story(post(title=None)) is None
+
+
+@pytest.mark.parametrize(
+    ("kind", "fiction", "notice"),
+    [
+        ("fiction", True, "창작 사연이에요."),
+        ("adaptation", True, "커뮤니티 소재를 바탕으로 각색한 이야기예요."),
+        ("anecdote", False, "사용자가 제공한 경험담을 각색했어요."),
+        ("trivia", False, "사용자가 제공한 글에서 질문을 가져온 잡학 이야기예요."),
+    ],
+)
+def test_licensed_onair_content_is_introduced_by_kind(kind, fiction, notice):
+    parsed = parse_story(
+        post(
+            content_kind=kind, source="uploaded-scriptbook", rights_status="licensed", source_author_display="사용자 제공 대본집"
+        )
+    )
+    assert parsed.content_kind == kind and parsed.fiction is fiction
+    intro, _ = mock_story_frame(parsed)
+    assert intro.startswith(notice)
+    assert "보내 주신" not in intro
+    assert parsed.body == POST["body"]
 
 
 def test_choose_prefers_topic_tags_and_skips_used():
@@ -207,6 +230,40 @@ async def test_story_corner_keeps_body_verbatim_and_uses_one_call():
     data = llm.requests[0].data
     assert data["story"]["body"] == "사연 본문이에요. 정말 있었던 일 같아요." and data["story"]["fiction"] is True
     assert data["targetChars"] == 360  # 80초 코너라도 반응은 1분 안팎까지만(본문을 다시 읽으며 늘리지 않게)
+
+
+@pytest.mark.parametrize("kind", ["fiction", "adaptation", "anecdote", "trivia"])
+async def test_generated_intro_preserves_onair_disclosure_and_body(kind):
+    parsed = parse_story(post(content_kind=kind, source="user-submitted", rights_status="licensed"))
+    request = replace(story_request(), story=parsed)
+    llm, tts = ScriptLlm([FRAME]), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(request)
+    text = " ".join(line.text for line in spoken)
+    assert text.startswith(parsed.disclosure)
+    assert text.count(parsed.body) == 1
+    assert len(tts.calls) == 1
+    assert llm.requests[0].data["story"]["contentKind"] == kind
+    assert llm.requests[0].data["story"]["disclosure"] == parsed.disclosure
+
+
+async def test_show_returns_onair_content_kind_in_story_metadata(make_radio):
+    parsed = parse_story(post(content_kind="adaptation", source="uploaded-scriptbook", rights_status="licensed"))
+    radio = make_radio(FakeStories([parsed]))
+    show = radio.start("trip-1", ("일상",), "warm_counsel", {"remainingMin": 10})
+    segments = await fetch_all(radio, show)
+    payload = next(s.payload() for s in segments if s.story is not None)
+    assert payload["story"] == {"id": POST["id"], "title": POST["title"], "fiction": True, "contentKind": "adaptation"}
+    assert payload["text"].startswith(parsed.disclosure)
+
+
+@pytest.mark.parametrize("kind", ["anecdote", "trivia"])
+async def test_onair_source_label_is_not_claimed_as_a_direct_listener_submission(kind):
+    parsed = parse_story(post(content_kind=kind, source="user-submitted", rights_status="licensed"))
+    claimed = {**FRAME, "intro": "청취자님이 보내 주신 사연이에요. 제목은 알람과의 협상이에요."}
+    llm = ScriptLlm([claimed, FRAME])
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(replace(story_request(), story=parsed))
+    assert all("보내 주신" not in line.text for line in spoken)
+    assert "직접 보낸 청취자" in llm.requests[1].data["problem"]
 
 
 async def test_duo_reacts_to_the_story_as_a_dialogue():

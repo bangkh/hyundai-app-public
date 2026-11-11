@@ -83,6 +83,31 @@ async def test_mix_setting_changes_the_running_order(radio):
     assert talk.json()["plannedSegments"] > music.json()["plannedSegments"]
 
 
+@pytest.mark.parametrize("topic", ["군대", "역사소설", "잡학"])
+async def test_new_onair_topics_finish_a_show_including_fallback_story(radio, topic):
+    async with client_for(radio) as client:
+        response = await client.post(
+            "/radio/start",
+            json={**START, "settings": {"topics": [topic], "dj": "warm_counsel"}, "vehicle": {"remainingMin": 10}},
+        )
+        assert response.status_code == 200
+        segments = await fetch_until_done(client)
+    assert segments[-1]["kind"] == "closing"
+    assert {"story", "talk"}.issubset(s["kind"] for s in segments)
+    assert all(s["text"] for s in segments if s["kind"] != "song")
+
+
+async def test_all_eleven_onair_interests_can_be_selected(radio):
+    # 온에어 c04a7b8의 Profile.interests. API가 예전 8개 한도로 거부하지 않아야 한다.
+    topics = ["일상", "직장", "연애", "자동차", "게임", "IT", "미스터리", "반려동물", "군대", "역사소설", "잡학"]
+    async with client_for(radio) as client:
+        response = await client.post("/radio/start", json={**START, "settings": {"topics": topics, "dj": "warm_counsel"}})
+        assert response.status_code == 200
+        segments = await fetch_until_done(client)
+    opening = next(s["text"] for s in segments if s["kind"] == "opening")
+    assert all(topic in opening for topic in topics)
+
+
 @pytest.mark.parametrize(
     ("body", "message"),
     [

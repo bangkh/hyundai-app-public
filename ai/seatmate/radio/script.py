@@ -59,6 +59,7 @@ STORY_RULES = """
 사연 코너(story가 주어졌을 때)
 - 본문(story.body)은 프로그램이 따로 그대로 읽는다. 대본에 본문을 옮겨 적거나 요약하지 않는다.
 - intro: 제목(story.title)을 넣어 한두 문장으로 소개한다. fiction이 true면 "오늘의 이야기"로 소개하고 누가 보냈다고 하지 않는다. false면 story.author를 밝혀 소개한다.
+- story.contentKind가 있으면 story.author는 출처 표기이므로 청취자가 직접 보낸 것처럼 소개하지 않는다. fiction·adaptation은 창작이 포함된 이야기, anecdote는 확인되지 않은 경험담, trivia는 제공 글의 질문이다. 내용과 반응을 검증된 실화·역사·상식으로 단정하지 않는다. story.disclosure는 프로그램이 소개 앞에 붙이므로 대본에 다시 쓰지 않는다.
 - reaction: 본문을 들은 뒤의 반응. 본문에서 이어지는 생각으로 채우고, 사연 속 인물에게 없는 일을 지어 붙이지 않는다. nextSong이 있으면 마지막에 소개한다.
 - 출력은 {intro, reaction}이고 targetChars는 둘을 합친 길이다. 2인 토크면 intro는 A가 말하고 reaction은 [{speaker, text}] 대화로 쓴다."""
 
@@ -142,7 +143,7 @@ _DIRECTIONS = re.compile(r"(좌회전|우회전|유턴|차로를\s?바꾸|차선
 _MARKET_NUMBER = re.compile(r"((코스피|코스닥|지수|주가)[^.!?]{0,15}\d)|(\d[\d,.]*\s?(%|퍼센트|포인트))")
 
 
-# 시세 숫자를 데이터(facts)로만 말해야 하는 주제. 지금 주제(온에어 관심사 8개)에는 없다.
+# 시세 숫자를 데이터(facts)로만 말해야 하는 주제. 지금 주제(온에어 관심사 11개)에는 없다.
 # 주식 주제를 다시 넣으면(LS증권 시세 연동) 여기에 추가한다.
 MARKET_TOPICS: frozenset[str] = frozenset()
 
@@ -299,8 +300,11 @@ def check_story_frame(
     allowed_latin: str = "",
     next_song: str | None = None,
     traffic: bool = True,
+    content_kind: str | None = None,
 ) -> Problem | None:
     reaction = reaction_text(reaction)
+    if content_kind is not None and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
+        return Problem("출처 표기를 직접 보낸 청취자로 바꾸지 말고, 제공된 콘텐츠 분류에 맞게 소개한다", severe=True)
     if fiction and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
         return Problem("지어낸 이야기이므로 누가 보냈다고 하지 말고 '오늘의 이야기'로 소개한다", severe=True)
     return check_script(

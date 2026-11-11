@@ -22,6 +22,12 @@ from ..llm.validate import is_plain_object, is_usable_text
 logger = logging.getLogger("seatmate.radio.stories")
 
 MAX_STORY_CHARS = 800  # 이보다 긴 사연은 한 코너에 읽기 길어서 건너뛴다
+DISCLOSURES = {
+    "fiction": "창작 사연이에요.",
+    "adaptation": "커뮤니티 소재를 바탕으로 각색한 이야기예요. 대사와 반응에는 창작이 포함돼 있어요.",
+    "anecdote": "사용자가 제공한 경험담을 각색했어요. 실제 일인지는 별도로 확인되지 않았어요.",
+    "trivia": "사용자가 제공한 글에서 질문을 가져온 잡학 이야기예요.",
+}
 
 
 @dataclass(frozen=True)
@@ -33,6 +39,11 @@ class Story:
     cluster: str | None
     fiction: bool  # 지어낸 사연이면 실제 청취자가 보냈다고 말하지 않는다
     author: str | None  # 실제 사연일 때 소개할 이름
+    content_kind: str | None = None  # 온에어의 창작·각색·경험담·잡학 분류. 구 API는 생략
+
+    @property
+    def disclosure(self) -> str | None:
+        return DISCLOSURES.get(self.content_kind)
 
     @property
     def spoken_title(self) -> str:
@@ -56,7 +67,14 @@ def parse_story(item: Any) -> Story | None:
     if not isinstance(body, str) or not body.strip() or len(body) > MAX_STORY_CHARS or "\x00" in body:
         return None
     tags = item.get("tags") if isinstance(item.get("tags"), list) else []
-    fiction = item.get("rights_status") == "owned_sample" or item.get("source") == "original-fiction"
+    kind = item.get("content_kind")
+    content_kind = kind if isinstance(kind, str) and kind in DISCLOSURES else None
+    # 이용 허락(licensed)은 내용이 실화라는 뜻이 아니다. 새 분류가 있으면 그 값을 우선한다.
+    fiction = (
+        content_kind in ("fiction", "adaptation")
+        if content_kind is not None
+        else item.get("rights_status") == "owned_sample" or item.get("source") == "original-fiction"
+    )
     author = item.get("source_author_display")
     return Story(
         id=item["id"],
@@ -66,6 +84,7 @@ def parse_story(item: Any) -> Story | None:
         cluster=item.get("duplicate_cluster_id") if isinstance(item.get("duplicate_cluster_id"), str) else None,
         fiction=fiction,
         author=None if fiction or not isinstance(author, str) else author.strip() or None,
+        content_kind=content_kind,
     )
 
 
