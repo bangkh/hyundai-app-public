@@ -50,9 +50,10 @@ async def fetch_until_done(client):
     raise AssertionError("방송이 끝나지 않음")
 
 
-async def test_full_show_over_http(radio):
+@pytest.mark.parametrize("dj", ["warm_counsel", "cheerful_duo"])
+async def test_full_show_over_http(radio, dj):
     async with client_for(radio) as client:
-        started = await client.post("/radio/start", json=START)
+        started = await client.post("/radio/start", json={**START, "settings": {**START["settings"], "dj": dj}})
         assert started.json() == {"ok": True, "tripId": "trip-1", "plannedSegments": 4}
         segments = await fetch_until_done(client)
         assert [s["kind"] for s in segments] == ["song", "opening", "talk", "closing"]
@@ -116,6 +117,8 @@ async def test_all_eleven_onair_interests_can_be_selected(radio):
         ({**START, "settings": {"topics": ["일상", "일상"], "dj": "warm_counsel"}}, "settings.topics"),
         ({**START, "settings": {"topics": "일상", "dj": "warm_counsel"}}, "settings.topics"),
         ({**START, "settings": {"topics": ["일상"], "dj": "baecheolsu"}}, "settings.dj"),
+        ({**START, "settings": {"topics": ["일상"], "dj": "late_night"}}, "settings.dj"),
+        ({**START, "settings": {"topics": ["일상"], "dj": "quick_brief"}}, "settings.dj"),
         ({**START, "settings": {"topics": ["일상"], "dj": "warm_counsel", "voice": "x"}}, "settings에 모르는 필드"),
         ({**START, "settings": {"topics": ["일상"], "dj": "warm_counsel", "mix": "radio"}}, "settings.mix"),
         ({**START, "vehicle": {"speedKph": 3}}, "vehicle에 모르는 필드"),

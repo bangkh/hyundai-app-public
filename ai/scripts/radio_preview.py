@@ -4,7 +4,7 @@
 조각마다 "방송을 시작한 뒤 몇 초 만에 준비됐는지"도 적어서, 재생이 끊기는 곳이 있는지 볼 수 있다.
 
 사용: .venv/bin/python scripts/radio_preview.py [서버 주소] [출력 폴더]
-설정: RADIO_TOPICS(쉼표로 여러 개. 일상·직장·연애·자동차·게임·IT·미스터리·반려동물·군대·역사소설·잡학), RADIO_DJ(warm_counsel·late_night·quick_brief·cheerful_duo),
+설정: RADIO_TOPICS(쉼표로 여러 개. 일상·직장·연애·자동차·게임·IT·미스터리·반려동물·군대·역사소설·잡학), RADIO_DJ(warm_counsel·cheerful_duo),
       RADIO_REMAINING_MIN(기본 5), RADIO_MIX(talk·balanced·music), RADIO_PREVIEW_SONG_SEC(곡을 앞부분 N초만, 기본 0=전체), APP_TOKEN(토큰이 필요한 서버면). 토큰은 출력하지 않는다.
       RADIO_SCENARIO(시나리오 JSON 경로, 예: scripts/scenarios/rainy-friday-commute.json)를 주면 주제·DJ·차량 상태를 거기서 읽고,
       운행 중 이벤트(정체, 도착 임박 등)를 정해진 운행 시각에 서버로 보낸다.

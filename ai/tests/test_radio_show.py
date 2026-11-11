@@ -72,14 +72,14 @@ async def test_start_prepares_two_segments_ahead(radio):
 
 
 async def test_whole_short_show_runs_to_closing(radio):
-    show = radio.start("trip-1", ("연애",), "late_night", {"destination": "회사", "remainingMin": 3})
+    show = radio.start("trip-1", ("연애",), "cheerful_duo", {"destination": "회사", "remainingMin": 3})
     segments = await play_all(radio, show)
     assert [s.kind for s in segments] == ["song", "opening", "talk", "closing"]
     assert "곧 회사에 도착이에요" in segments[-1].payload()["text"]
 
 
 async def test_waiting_and_unknown_cursor(radio):
-    show = radio.start("trip-1", ("게임",), "quick_brief", None)
+    show = radio.start("trip-1", ("게임",), "warm_counsel", None)
     first = radio.segments(show, None)
     assert first.segments == [] and first.done is False and first.retry_after_sec == 2  # 아직 만드는 중
     with pytest.raises(UnknownSegment):
@@ -230,7 +230,7 @@ async def test_end_removes_show_and_its_voice_files(radio):
 
 async def test_restart_with_same_trip_replaces_show(radio):
     first = radio.start("trip-1", ("직장",), "warm_counsel", None)
-    second = radio.start("trip-1", ("연애",), "late_night", None)
+    second = radio.start("trip-1", ("연애",), "cheerful_duo", None)
     assert radio.get("trip-1") is second and first is not second
 
 

@@ -65,6 +65,7 @@ def shared_topics(topics: tuple[str, ...], vehicle: dict | None) -> tuple[str, .
 DJ_TYPES: dict[str, dict] = {
     # voices: 화자별 Gemini 목소리. 혼자 진행하는 DJ는 A 하나, 2인 토크는 A·B
     "warm_counsel": {
+        # 2026-11-11 청취 후 선택한 기준 목소리·스타일. 튜닝은 voice_preview.py 옵션으로 먼저 비교한다.
         "voices": {"A": "Sulafat"},
         "name": "다정한 상담 DJ",
         "voice": "Sulafat",
@@ -74,21 +75,8 @@ DJ_TYPES: dict[str, dict] = {
             "위로나 교훈으로 결론을 내리지 않고, 공감되는 장면 하나와 가벼운 한마디로 끝낸다. 과장된 감탄사는 쓰지 않는다."
         ),
     },
-    "late_night": {
-        "voices": {"A": "Gacrux"},
-        "name": "심야 감성 DJ",
-        "voice": "Gacrux",
-        "style": "mature Korean night radio host, relaxed but steady broadcast pace",
-        "persona": "담담하게 음악과 지난 이야기를 들려준다. 말수가 적고 여운을 남긴다.",
-    },
-    "quick_brief": {
-        "voices": {"A": "Charon"},
-        "name": "시원한 정리 DJ",
-        "voice": "Charon",
-        "style": "clear, brisk Korean radio host, confident",
-        "persona": "핵심을 빠르고 시원하게 정리한다. 군더더기 없이 말하고, 끝에 한 줄로 요약한다.",
-    },
     "cheerful_duo": {
+        # 2026-11-11 선택한 두 번째 유형. 1인 Sulafat와 함께 현재 목소리·스타일을 유지한다.
         "voices": {"A": "Puck", "B": "Zephyr"},
         "name": "신나는 2인 토크",
         "voice": "Puck",
