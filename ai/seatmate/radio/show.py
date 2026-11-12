@@ -4,7 +4,7 @@
 - 앱에 넘긴 마지막 조각(cursor)보다 LOOKAHEAD개 앞까지 미리 만든다.
 - 차량 데이터는 안내 멘트로 따로 말하지 않고, 방송 내용(대본·선곡·방송 길이)을 만드는 재료로만 쓴다.
   이벤트가 오면 차량 상황을 바꾸고, 아직 만들지 않은 조각부터 반영된다. 이미 만든 조각은 그대로 나간다.
-- 방향지시등·경고등·길 안내 때 멘트를 멈출지는 앱 안의 D 규칙(끼어들기 규칙, PR #7)이 정한다. 서버는 그 신호를 받아도 편성을 바꾸지 않는다.
+- 방향지시등·경고등·길 안내 등에서 재생을 멈출지는 앱 안의 D 규칙(d/radio-policy)이 정한다. 서버는 그 신호를 받아도 편성을 바꾸지 않는다.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ IDLE_TTL_MS = 90 * 60 * 1000
 RETRY_AFTER_SEC = 2
 ESTIMATED_CHARS_PER_SEC = 6  # 음성이 없을 때 길이 어림(앱이 Pleos TTS로 읽는 시간)
 
-# A의 VehicleEventType 전체. 라디오 내용에 쓰지 않는 것(방향지시등, 경고등 등)은 받고 무시한다.
+# A의 VehicleEventType 전체. 재생 판단은 하지 않는다. 함께 받은 vehicle은 상태 갱신에 쓰일 수 있다.
 EVENT_TYPES = (
     "PASSENGER_BOARDED",
     "PASSENGER_LEFT",
