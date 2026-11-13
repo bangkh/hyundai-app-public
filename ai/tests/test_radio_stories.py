@@ -402,3 +402,13 @@ async def test_a_story_right_after_a_jam_is_rewritten_until_it_mentions_the_jam(
     spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request)
     assert "길 상황" in llm.requests[1].data["problem"]
     assert spoken[0].text.startswith("올림픽대로가 막히기 시작했네요.")
+
+
+async def test_the_jam_line_comes_before_the_story_disclosure():
+    parsed = parse_story(post(content_kind="fiction", source="user-submitted", rights_status="licensed"))
+    jam = {"route": {"delayMin": 8, "jams": [{"roadName": "올림픽대로", "level": "HEAVY"}]}}
+    request = replace(story_request(), story=parsed, vehicle=jam, hints=("situation_changed",))
+    told = {**FRAME, "intro": "올림픽대로가 막히기 시작했네요. " + FRAME["intro"]}
+    spoken = await GeminiProducer(lambda: ScriptLlm([told]), FakeTts()).speak(request)
+    text = " ".join(line.text for line in spoken)
+    assert text.startswith(f"올림픽대로가 막히기 시작했네요. {parsed.disclosure} {FRAME['intro']}")

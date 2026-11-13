@@ -24,6 +24,7 @@ from .script import (
     ScriptLine,
     check_script,
     check_story_frame,
+    mentions_traffic,
     parse_script,
     parse_story_frame,
     plain_text,
@@ -217,6 +218,16 @@ def _situation(request: ScriptRequest) -> dict[str, Any] | None:
     if situation and request.kind in ("story", "talk") and "situation_changed" not in request.hints:
         situation = {k: v for k, v in situation.items() if k not in ("remainingMin", "remainingKm")} or None
     return situation
+
+
+def _with_disclosure(intro: str, disclosure: str, request: ScriptRequest) -> str:
+    """사연 분류 안내("창작 사연이에요.")를 소개 앞에 붙인다. 길이 막히기 시작한 직후라 소개 첫 문장이 길 상황이면
+    그 뒤에 붙인다("올림픽대로가 막히기 시작했네요. 창작 사연이에요. 오늘의 이야기…").
+    """
+    sentences = split_sentences(intro)
+    if _traffic_just_changed(request) and len(sentences) > 1 and mentions_traffic(sentences[0]):
+        return " ".join([sentences[0], disclosure, *sentences[1:]])
+    return f"{disclosure} {intro}"
 
 
 def _traffic_just_changed(request: ScriptRequest) -> bool:
@@ -469,7 +480,7 @@ class GeminiProducer:
         fixed_intro, fixed_reaction = mock_story_frame(story)
         intro = _without_body(intro, story.body) or fixed_intro  # type: ignore[assignment]
         if story.disclosure and not intro.startswith(story.disclosure):
-            intro = f"{story.disclosure} {intro}"
+            intro = _with_disclosure(intro, story.disclosure, request)
         reaction = _without_body(reaction, story.body) or fixed_reaction
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
             return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)

@@ -137,6 +137,11 @@ _TRAFFIC = re.compile(
 _TRAFFIC_MENTION = re.compile(r"(막히|막혀|막혔|밀리|밀려|밀렸|정체|꽉\s?찼|가다\s?서다|거북이)")
 
 
+def mentions_traffic(text: str) -> bool:
+    """막힘·정체를 말하는 문장인지."""
+    return bool(_TRAFFIC_MENTION.search(text))
+
+
 def plain_text(text: str) -> str:
     """음성 표시(<laugh>, <short pause>)를 뺀 글자. 화면에 보여 주거나 Pleos TTS로 읽을 때 쓴다."""
     return _SPACE_BEFORE_MARK.sub(r"\1", " ".join(SPEECH_TAGS.sub(" ", text).split()))
@@ -203,7 +208,7 @@ def check_script(
         return Problem(f'진행자 상투어나 교훈조("{found.group(0)}")를 빼고, 구체적인 장면으로 다시 쓴다', severe=False)
     if not traffic and _TRAFFIC.search(text):
         return Problem("정체 정보가 없으니 길이 막힌다는 말을 빼고 다시 쓴다", severe=False)
-    if mention_traffic and not _TRAFFIC_MENTION.search(text):
+    if mention_traffic and not mentions_traffic(text):
         return Problem("길이 막히기 시작했으니 첫머리에 바뀐 길 상황을 한마디 넣는다", severe=False)
     if _SIGNAL_WORDS.search(text):
         return Problem('"와이퍼" 같은 차량 신호 이름 대신 "비가 오네요"처럼 사람이 느끼는 말로 다시 쓴다', severe=False)
