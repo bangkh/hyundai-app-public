@@ -59,7 +59,7 @@ STORY_RULES = """
 사연 코너(story가 주어졌을 때)
 - 본문(story.body)은 프로그램이 따로 그대로 읽는다. 본문 전체를 다시 읽거나 소개에서 줄거리를 미리 요약하지 않는다.
 - angle: 사연의 한 장면을 가볍게 받아주거나 DJ 자신의 관찰·일상 장면으로 이어갈 생각 하나를 짧게 정한다. 각색된 사건을 사실처럼 추가하지 않는다. angle은 제작 메모이며 읽거나 자막에 넣지 않는다.
-- intro: 제목(story.title)을 넣어 한 문장으로 소개하고 줄거리는 말하지 않는다. fiction이 true면 "오늘의 이야기"로 소개하고 누가 보냈다고 하지 않는다. fiction이 false고 contentKind가 없으며 author가 있으면 author를 밝혀 소개한다.
+- intro: 제목(story.title)을 넣어 한 문장으로 소개하고 줄거리는 말하지 않는다. hints.situationChanged가 있으면 그 앞에 바뀐 길 상황을 한마디 넣는다(예: "올림픽대로가 막히기 시작했네요."). fiction이 true면 "오늘의 이야기"로 소개하고 누가 보냈다고 하지 않는다. fiction이 false고 contentKind가 없으며 author가 있으면 author를 밝혀 소개한다.
 - story.contentKind가 있으면 story.author는 출처 표기이므로 청취자가 직접 보낸 것처럼 소개하지 않는다. fiction·adaptation은 창작이 포함된 이야기, anecdote는 확인되지 않은 경험담, trivia는 제공 글의 질문이다. 내용과 반응을 검증된 실화·역사·상식으로 단정하지 않는다. story.disclosure는 프로그램이 소개 앞에 붙이므로 대본에 다시 쓰지 않는다.
 - reaction: 본문을 들은 DJ의 짧고 자연스러운 감상과 대화다. 사건·결말이나 인상적인 말을 한 번 가볍게 받아주는 것은 괜찮다. 같은 내용을 여러 문장이나 여러 턴에서 표현만 바꿔 되풀이하지 않는다. angle의 관찰, DJ 자신의 사소한 경험이나 가벼운 농담으로 이어가거나 자연스럽게 마무리한다. 사연 속 인물에게 없는 일을 지어 붙이지 않는다.
 - 1인 DJ는 하나의 감상이나 관찰을 한두 문장으로 말한다. 2인 DJ는 하나의 생각을 2~3턴으로 이어 받아치고 같은 뜻을 다시 말하지 않는다. 각자 사건을 한 번씩 요약하지 않는다. 분량보다 자연스러운 마무리를 우선한다. nextSong이 있으면 마지막에 소개한다.
@@ -130,7 +130,11 @@ _OTHER_MARKS = re.compile(r"[<>()\[\]]")
 _CALLING_YOU = re.compile(r"당신")
 _SIGNAL_WORDS = re.compile(r"와이퍼")  # 차량 신호 이름. "비가 오네요"처럼 사람이 느끼는 말로 바꾼다
 # 정체 정보가 없을 때 지어내면 안 되는 길 상황. "일이 밀려" 같은 말은 걸리지 않게 길·차와 묶어서 찾는다
-_TRAFFIC = re.compile(r"((길|차)(이|가|도)?\s?(막히|막혀|밀리|밀려)|막히는\s?길|정체|차들이\s?줄지어|도로가\s?꽉)")
+_TRAFFIC = re.compile(
+    r"((길|차|차들)(이|가|도)?\s?(막히|막혀|막혔|밀리|밀려|밀렸)|막히는\s?길|정체|차들이\s?(줄지어|천천히|느릿느릿)|도로가\s?꽉)"
+)
+# 길 상황이 바뀐 코너(hints.situationChanged)에서 바뀐 정체를 말했는지 볼 때 쓰는 말
+_TRAFFIC_MENTION = re.compile(r"(막히|막혀|막혔|밀리|밀려|밀렸|정체|꽉\s?찼|가다\s?서다|거북이)")
 
 
 def plain_text(text: str) -> str:
@@ -171,11 +175,13 @@ def check_script(
     next_song: str | None = None,
     traffic: bool = True,
     max_chars: int | None = None,
+    mention_traffic: bool = False,
 ) -> Problem | None:
     """allowed_latin: 영어로 써도 되는 말(다음 곡 제목·아티스트). 그 밖의 영어 단어는 한국어로 바꾸게 한다.
 
     next_song: 이 멘트 뒤에 나갈 곡 제목. 있으면 대본에 그 제목이 그대로 나와야 한다.
     traffic: 정체 정보(trafficDelayMin, jams)가 있는지. 없으면 막히는 길 이야기를 지어내지 않았는지 본다.
+    mention_traffic: 길이 막히기 시작한 직후의 코너인지. 그렇다면 정체를 한마디라도 말했는지 본다(시연의 핵심 장면이다).
     """
     raw = " ".join(line.text for line in lines)
     text = plain_text(raw)
@@ -197,6 +203,8 @@ def check_script(
         return Problem(f'진행자 상투어나 교훈조("{found.group(0)}")를 빼고, 구체적인 장면으로 다시 쓴다', severe=False)
     if not traffic and _TRAFFIC.search(text):
         return Problem("정체 정보가 없으니 길이 막힌다는 말을 빼고 다시 쓴다", severe=False)
+    if mention_traffic and not _TRAFFIC_MENTION.search(text):
+        return Problem("길이 막히기 시작했으니 첫머리에 바뀐 길 상황을 한마디 넣는다", severe=False)
     if _SIGNAL_WORDS.search(text):
         return Problem('"와이퍼" 같은 차량 신호 이름 대신 "비가 오네요"처럼 사람이 느끼는 말로 다시 쓴다', severe=False)
     if _CALLING_YOU.search(text):
@@ -308,6 +316,7 @@ def check_story_frame(
     next_song: str | None = None,
     traffic: bool = True,
     content_kind: str | None = None,
+    mention_traffic: bool = False,
 ) -> Problem | None:
     reaction = reaction_text(reaction)
     if content_kind is not None and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
@@ -322,6 +331,7 @@ def check_story_frame(
         allowed_latin=allowed_latin,
         next_song=next_song,
         traffic=traffic,
+        mention_traffic=mention_traffic,
         # 목표 100자는 대본을 짧게 요청하기 위한 값이다. 제목이 긴 사연·듀오의 자연스러운 반응이나
         # 곡 소개까지 160자로 제한해 불필요하게 여러 번 다시 쓰지 않도록 여유를 둔다.
         max_chars=max(320, len(plain_text(intro)) + 180, int(target_chars * 1.6)),

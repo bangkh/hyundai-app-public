@@ -163,3 +163,17 @@ def test_plain_text_leaves_no_space_before_punctuation():
     from seatmate.radio.script import plain_text
 
     assert plain_text("그 머쓱함이란 참 <laugh>.") == "그 머쓱함이란 참."
+
+
+def test_slow_cars_count_as_traffic_talk():
+    text = "창밖을 보니까 비가 내려서 차들이 천천히 움직이고 있어요. 오늘도 고생 많았죠."
+    problem = check_script(lines(text), topic="직장", target_chars=40, has_facts=False, traffic=False)
+    assert problem is not None and "정체 정보" in problem.message
+
+
+def test_the_corner_right_after_a_jam_mentions_it():
+    plain = "오늘의 이야기, 의자 하나 사러 갔다가 면접 봤습니다, 들려드릴게요."
+    problem = check_script(lines(plain), topic="직장", target_chars=30, has_facts=False, mention_traffic=True)
+    assert problem is not None and "길 상황" in problem.message
+    told = "올림픽대로가 막히기 시작했네요. " + plain
+    assert check_script(lines(told), topic="직장", target_chars=40, has_facts=False, mention_traffic=True) is None

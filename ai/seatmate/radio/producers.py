@@ -219,6 +219,11 @@ def _situation(request: ScriptRequest) -> dict[str, Any] | None:
     return situation
 
 
+def _traffic_just_changed(request: ScriptRequest) -> bool:
+    """길이 막히기 시작한 직후의 코너인지(정체 정보가 있고, 길 상황이 바뀌었다는 힌트가 붙었다)."""
+    return "situation_changed" in request.hints and _has_traffic(request)
+
+
 def _has_traffic(request: ScriptRequest) -> bool:
     situation = situation_for_script(request.vehicle) or {}
     return bool(situation.get("trafficDelayMin") or situation.get("jams"))
@@ -383,6 +388,7 @@ class GeminiProducer:
                 allowed_latin=_song_words(request),
                 next_song=request.next_track_title,
                 traffic=_has_traffic(request),
+                mention_traffic=_traffic_just_changed(request),
             )
             if found is None:
                 return lines
@@ -442,6 +448,7 @@ class GeminiProducer:
                 allowed_latin=_song_words(request),
                 next_song=request.next_track_title,
                 traffic=_has_traffic(request),
+                mention_traffic=_traffic_just_changed(request),
                 content_kind=story.content_kind,
             )
             if found is None:

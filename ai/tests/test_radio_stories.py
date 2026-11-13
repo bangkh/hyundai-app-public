@@ -390,3 +390,15 @@ async def test_duo_reaction_lines_that_only_copy_the_body_are_dropped():
     spoken = await GeminiProducer(lambda: llm, tts).speak(story_request(dj="cheerful_duo"))
     assert " ".join(line.text for line in spoken).count("정말 있었던 일 같아요.") == 1
     assert spoken[-1].text.endswith("아니 그게 진짜야? 다음 곡은 창밖의 비.")  # B 차례가 빠져 A 혼자 남으면 한 목소리로 합성
+
+
+async def test_a_story_right_after_a_jam_is_rewritten_until_it_mentions_the_jam():
+    plain = {"angle": "짧은 감상", "intro": FRAME["intro"], "reaction": FRAME["reaction"]}
+    told = {**plain, "intro": "올림픽대로가 막히기 시작했네요. " + FRAME["intro"]}
+    llm = ScriptLlm([plain, told])
+    request = story_request()
+    jam = {"route": {"delayMin": 8, "jams": [{"roadName": "올림픽대로", "level": "HEAVY"}]}}
+    request = ScriptRequest(**{**request.__dict__, "vehicle": jam, "hints": ("situation_changed",)})
+    spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request)
+    assert "길 상황" in llm.requests[1].data["problem"]
+    assert spoken[0].text.startswith("올림픽대로가 막히기 시작했네요.")
