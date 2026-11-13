@@ -229,7 +229,55 @@ async def test_story_corner_keeps_body_verbatim_and_uses_one_call():
     assert len(tts.calls) == 1
     data = llm.requests[0].data
     assert data["story"]["body"] == "사연 본문이에요. 정말 있었던 일 같아요." and data["story"]["fiction"] is True
-    assert data["targetChars"] == 360  # 80초 코너라도 반응은 1분 안팎까지만(본문을 다시 읽으며 늘리지 않게)
+    assert data["targetChars"] == 100  # 소개와 반응은 짧게 요청하고 분량보다 자연스러움을 우선한다
+
+
+@pytest.mark.parametrize("dj", ["warm_counsel", "cheerful_duo"])
+async def test_story_planning_angle_is_not_spoken_and_uses_one_request(dj):
+    angle = "비공개 제작 메모: 낯선 건물에 들어갈 때의 습관"
+    reaction = (
+        "저는 낯선 건물에 가면 괜히 자세부터 바르게 돼요."
+        if dj == "warm_counsel"
+        else [
+            {"speaker": "A", "text": "난 낯선 건물만 가면 자세가 바르더라."},
+            {"speaker": "B", "text": "문 앞에서부터 면접 자세야?"},
+        ]
+    )
+    llm, tts = ScriptLlm([{"angle": angle, "intro": "오늘의 이야기 한 편 들려드릴게요.", "reaction": reaction}]), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(replace(story_request(dj=dj), next_track_title=None))
+    assert len(llm.requests) == 1
+    schema = llm.requests[0].response_schema
+    assert list(schema["properties"])[0] == "angle" and "angle" in schema["required"]
+    assert all(angle not in line.text for line in spoken)
+    assert all(angle not in text for text, *_ in tts.calls)
+    assert all(angle not in text for turns, *_ in tts.dialogues for _, text in turns)
+
+
+@pytest.mark.parametrize("dj", ["warm_counsel", "cheerful_duo"])
+async def test_completed_story_is_read_once_and_dj_reacts_briefly(dj):
+    # 본문에 마무리까지 있어도 DJ의 감상 자체를 없애지 않는다.
+    body = "중고 의자를 사러 갔다가 회사 면접을 보고 왔어요. 의자는 잘못이 없어요."
+    source = story(body=body)
+    reaction = (
+        "저는 회사 건물에 들어가면 괜히 자세가 바르게 돼요."
+        if dj == "warm_counsel"
+        else [
+            {"speaker": "B", "text": "너 회사 건물만 가면 자세가 바르더라?"},
+            {"speaker": "A", "text": "나도 모르게 인사부터 해."},
+        ]
+    )
+    llm, tts = ScriptLlm([{"intro": "오늘의 이야기예요. 제목은 제목 s1이에요.", "reaction": reaction}]), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(
+        replace(story_request(dj=dj), target_sec=120, story=source, next_track_title=None)
+    )
+    text = " ".join(line.text for line in spoken)
+    assert text.count(body) == 1
+    assert "자세" in text  # 이어지는 감상·대화는 남는다
+    assert llm.requests[0].data["story"]["body"] == body
+    assert llm.requests[0].data["targetChars"] == 100
+    if dj == "cheerful_duo":
+        assert llm.requests[0].data["turnsTarget"] == 3
+        assert {speaker for speaker, _ in spoken[0].turns} == {"A", "B"}
 
 
 @pytest.mark.parametrize("kind", ["fiction", "adaptation", "anecdote", "trivia"])

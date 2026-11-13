@@ -1,6 +1,6 @@
 import pytest
 
-from seatmate.radio.script import ScriptLine, check_script, parse_script, situation_for_script
+from seatmate.radio.script import ScriptLine, check_script, check_story_frame, parse_script, situation_for_script
 
 
 def lines(text):
@@ -40,6 +40,29 @@ def test_check_finds_problems(text, topic, message, severe):
 def test_check_passes_good_script_and_allows_trip_numbers():
     text = "집까지 12분 남았네요. 오늘 하루도 정말 수고 많으셨어요. 편하게 들으면서 가요."
     assert check_script(lines(text), topic="직장", target_chars=50, has_facts=False) is None
+
+
+def test_story_frame_accepts_long_title_and_natural_duo_without_weakening_regular_talk():
+    intro = "오늘의 이야기 제목은 " + "긴 제목과 " * 38 + "마지막 이야기예요."
+    reaction = [
+        ScriptLine("A", "나는 그런 날엔 괜히 자세부터 바르게 되더라."),
+        ScriptLine("B", "너는 문 앞에만 가도 인사를 세 번 하잖아."),
+        ScriptLine("A", "맞아. 문이 열리기 전에 먼저 인사할 때도 있어."),
+    ]
+    text = " ".join([intro, *(line.text for line in reaction)])
+    assert len(text) > 320  # 긴 제목을 빼고도 자연스러운 대화 분량을 남긴다
+    assert check_story_frame(intro, reaction, fiction=True, topic="직장", target_chars=100) is None
+    regular = check_script([ScriptLine("A", text)], topic="직장", target_chars=100, has_facts=False)
+    assert regular is not None and "너무 길다" in regular.message
+
+
+def test_story_frame_still_rejects_excessive_length_and_unsafe_content():
+    intro = "오늘의 이야기 제목은 사무실 앞에서 만난 인사예요."
+    long_reaction = "괜히 문 앞에서 머뭇거릴 때가 있어요. " * 30
+    problem = check_story_frame(intro, long_reaction, fiction=True, topic="직장", target_chars=100)
+    assert problem is not None and "너무 길다" in problem.message
+    unsafe = check_story_frame(intro, "다음 교차로에서 좌회전하세요.", fiction=True, topic="직장", target_chars=100)
+    assert unsafe is not None and unsafe.severe and "길 안내" in unsafe.message
 
 
 def test_market_numbers_only_matter_for_market_topics(monkeypatch):

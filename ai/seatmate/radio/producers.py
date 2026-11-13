@@ -37,7 +37,7 @@ from .tts import GeminiTts
 
 logger = logging.getLogger("seatmate.radio")
 
-STORY_FRAME_MAX_CHARS = 360  # 사연 소개와 반응을 합친 글자 수의 상한(1분 안팎)
+STORY_FRAME_MAX_CHARS = 100  # 소개와 짧은 감상 한 가지만 요청한다.
 RECENT_CHARS = 160  # 앞 코너 요약(소재가 겹치지 않게)의 코너당 최대 글자 수
 # 두 키 모두 요청 제한(429)이면 그 모델은 이 시간 동안 부르지 않는다. 녹음에서 하루 한도가 바닥난 모델에 429를 65번 받았다.
 TEXT_COOLDOWN_SEC = 300
@@ -399,7 +399,8 @@ class GeminiProducer:
         """온에어 사연 코너: LLM은 소개와 반응만 쓰고, 본문은 그대로 읽는다. 2인 토크면 반응은 B가 한다."""
         story = request.story
         assert story is not None
-        # 짧은 사연 하나에 반응을 1분 넘게 붙이면 본문을 다시 읽거나 같은 말을 늘어놓는다(녹음에서 본문을 두 번 읽음).
+        # 본문이 이미 마무리된 사연일 수 있으므로 소개와 감상을 짧게 요청한다.
+        # 사연 자체는 줄이지 않고, 남는 편성 시간은 다른 코너에서 채운다.
         target = max(60, min(STORY_FRAME_MAX_CHARS, int(request.target_sec * CHARS_PER_SECOND) - len(story.body)))
         problem = None
         frame: tuple[str, str | list[ScriptLine]] | None = None
@@ -407,6 +408,9 @@ class GeminiProducer:
         while tasks:
             task = tasks.pop(0)
             data = self._data(request, speakers, target, problem)
+            if len(speakers) > 1:
+                # 일반 토크의 긴 대화 목표를 사연 반응에 그대로 적용하지 않는다.
+                data["turnsTarget"] = 3
             data["story"] = {"title": story.spoken_title, "body": story.body, "fiction": story.fiction, "author": story.author}
             if story.content_kind is not None:
                 data["story"].update(contentKind=story.content_kind, disclosure=story.disclosure)
@@ -417,7 +421,10 @@ class GeminiProducer:
                     data=data,
                     response_schema=story_schema(speakers),
                     parse=lambda value: parse_story_frame(value, speakers),
-                    mock=lambda: dict(zip(("intro", "reaction"), mock_story_frame(story), strict=True)),
+                    mock=lambda: {
+                        "angle": "DJ의 짧은 감상",
+                        **dict(zip(("intro", "reaction"), mock_story_frame(story), strict=True)),
+                    },
                     max_output_tokens=1024,
                 )
             )

@@ -31,7 +31,7 @@ BASE_PROMPT = """너는 20~30대를 위한 한국 개인 라디오의 대본 작
 
 코너
 - kind에 맞춘다. opening: 인사, 지금 상황 한두 마디, 오늘의 주제(showTopics) 소개. talk: topic에 맞는 이야기 한두 가지. story: "오늘의 이야기 한 편 들려드릴게요"처럼 소개하고 topic에 맞는 지어낸 이야기를 들려준 뒤 짧게 반응한다(누가 보냈다고 하지 않는다). closing: 도착 인사와 마무리.
-- 글자 수(targetChars)에 맞춘다. 많아도 20%를 넘기지 않는다.
+- 사연 본문이 없는 코너는 글자 수(targetChars)에 맞추고 많아도 20%를 넘기지 않는다. 사연 본문이 주어진 코너는 소개·반응의 자연스러운 마무리를 우선하고 글자 수를 채우려고 늘이지 않는다.
 - topic.rules를 지킨다. recentTexts(앞서 나간 코너의 첫머리)에서 다룬 소재와 표현은 다시 쓰지 않는다.
 - nextSong이 있으면 마지막 문장에서 제목 그대로 소개한다(nextSongArtist가 있으면 "홀리즈나의 Going Home"처럼). 연주곡일 수 있으니 "부릅니다"라고 하지 않는다. 없으면 노래 이야기를 하지 않고, 곡 제목이나 가수를 지어내지 않는다.
 - 작별 인사와 방송 마무리는 closing에서만 한다.
@@ -41,7 +41,7 @@ BASE_PROMPT = """너는 20~30대를 위한 한국 개인 라디오의 대본 작
 - situation과 hints는 내용과 분위기의 재료다. 안내 방송처럼 알리지 않고, 신호 이름 대신 사람이 느끼는 말로 한다("와이퍼" 말고 "비가 오네요").
 - 비(wiperOn), 함께 탄 사람(occupants 2 이상이나 passengerSeated: 함께 듣는 분위기로, 사적인 이야기는 가볍게), 정체(trafficDelayMin, jams), 오래 운전(hints.longDrive: 쉬어 가기를 한마디만 권함)에 맞춘다.
 - 날씨·시간대·길 상황·남은 시간은 opening, closing, hints.situationChanged가 있는 코너에서만 말한다. 그 밖의 코너는 바로 주제로 들어간다. situationChanged가 있으면 바뀐 상황을 첫머리에 한두 마디 녹인다.
-- situation에 없는 정체, 남은 시간, 길 이름, 장소 이름은 지어내지 않는다. currentArea는 지금 지나는 곳이지 목적지가 아니다. 날짜·숫자·뉴스 같은 사실은 데이터에 있는 것만 쓴다.
+- situation에 없는 정체, 남은 시간, 길 이름, 장소 이름은 지어내지 않는다. 앞차의 행동이나 주변 차량의 와이퍼처럼 제공된 데이터로 확인할 수 없는 주변 모습을 실제로 본 것처럼 말하지 않는다. currentArea는 지금 지나는 곳이지 목적지가 아니다. 날짜·숫자·뉴스 같은 사실은 데이터에 있는 것만 쓴다.
 - 길 안내(좌회전, 차로 변경 등)는 하지 않는다.
 
 출력
@@ -52,16 +52,19 @@ DUO_PROMPT = """
 2인 토크(dj.speakers가 A, B)
 - DJ끼리는 오래된 친구처럼 반말("맞아")로, 듣는 사람에게 하는 말(인사, 수고했다는 말, 곡 소개, 묻는 말)은 해요체("고생 많았어요", "들려드릴게요")로 한다.
 - 한 차례는 한두 문장. 말을 자르고("아니 잠깐만"), 되묻고("뭐라고?"), 따라 하며 주고받는다. 편을 가르면 끝까지 지킨다.
-- <laugh>는 한 코너에 서너 번까지. 차례 수(turnsTarget 안팎)로 글자 수를 채운다."""
+- <laugh>는 한 코너에 서너 번까지. 일반 토크는 차례 수(turnsTarget 안팎)로 글자 수를 채운다. 사연 반응은 아래 사연 코너 규칙을 우선한다."""
 
 STORY_RULES = """
 
 사연 코너(story가 주어졌을 때)
-- 본문(story.body)은 프로그램이 따로 그대로 읽는다. 대본에 본문을 옮겨 적거나 요약하지 않는다.
-- intro: 제목(story.title)을 넣어 한두 문장으로 소개한다. fiction이 true면 "오늘의 이야기"로 소개하고 누가 보냈다고 하지 않는다. false면 story.author를 밝혀 소개한다.
+- 본문(story.body)은 프로그램이 따로 그대로 읽는다. 본문 전체를 다시 읽거나 소개에서 줄거리를 미리 요약하지 않는다.
+- angle: 사연의 한 장면을 가볍게 받아주거나 DJ 자신의 관찰·일상 장면으로 이어갈 생각 하나를 짧게 정한다. 각색된 사건을 사실처럼 추가하지 않는다. angle은 제작 메모이며 읽거나 자막에 넣지 않는다.
+- intro: 제목(story.title)을 넣어 한 문장으로 소개하고 줄거리는 말하지 않는다. fiction이 true면 "오늘의 이야기"로 소개하고 누가 보냈다고 하지 않는다. fiction이 false고 contentKind가 없으며 author가 있으면 author를 밝혀 소개한다.
 - story.contentKind가 있으면 story.author는 출처 표기이므로 청취자가 직접 보낸 것처럼 소개하지 않는다. fiction·adaptation은 창작이 포함된 이야기, anecdote는 확인되지 않은 경험담, trivia는 제공 글의 질문이다. 내용과 반응을 검증된 실화·역사·상식으로 단정하지 않는다. story.disclosure는 프로그램이 소개 앞에 붙이므로 대본에 다시 쓰지 않는다.
-- reaction: 본문을 들은 뒤의 반응. 본문에서 이어지는 생각으로 채우고, 사연 속 인물에게 없는 일을 지어 붙이지 않는다. nextSong이 있으면 마지막에 소개한다.
-- 출력은 {intro, reaction}이고 targetChars는 둘을 합친 길이다. 2인 토크면 intro는 A가 말하고 reaction은 [{speaker, text}] 대화로 쓴다."""
+- reaction: 본문을 들은 DJ의 짧고 자연스러운 감상과 대화다. 사건·결말이나 인상적인 말을 한 번 가볍게 받아주는 것은 괜찮다. 같은 내용을 여러 문장이나 여러 턴에서 표현만 바꿔 되풀이하지 않는다. angle의 관찰, DJ 자신의 사소한 경험이나 가벼운 농담으로 이어가거나 자연스럽게 마무리한다. 사연 속 인물에게 없는 일을 지어 붙이지 않는다.
+- 1인 DJ는 하나의 감상이나 관찰을 한두 문장으로 말한다. 2인 DJ는 하나의 생각을 2~3턴으로 이어 받아치고 같은 뜻을 다시 말하지 않는다. 각자 사건을 한 번씩 요약하지 않는다. 분량보다 자연스러운 마무리를 우선한다. nextSong이 있으면 마지막에 소개한다.
+- 반응 예시(사연이 충전기를 두고 나온 이야기인 경우): 나쁜 예는 '충전기를 두고 왔네요. 충전이 안 돼서 당황했겠어요. 충전기를 놓고 온 게 문제였네요.'처럼 같은 내용을 계속 풀어 말하는 것이다. 좋은 1인 예는 '충전기 두고 나오면 당황하죠. 저는 가방에 선만 넣으면 늘 엉키더라고요.'처럼 한 번 받아주고 다른 생각으로 잇는 것이다. 좋은 2인 예는 A: '난 가방에 선만 넣으면 다 엉켜.' B: '네 가방에 자동 뜨개질 기능 있나 봐.'처럼 서로 받아치는 것이다. 이 예시의 소재와 표현을 실제 대본에 가져오지 않는다.
+- 출력은 {angle, intro, reaction} 순서이고 targetChars는 intro와 reaction을 합친 길이다. 2인 토크면 intro는 A가 말하고 reaction은 [{speaker, text}] 대화로 쓴다."""
 
 
 def system_prompt(speakers: list[str], story: bool = False) -> str:
@@ -167,6 +170,7 @@ def check_script(
     allowed_latin: str = "",
     next_song: str | None = None,
     traffic: bool = True,
+    max_chars: int | None = None,
 ) -> Problem | None:
     """allowed_latin: 영어로 써도 되는 말(다음 곡 제목·아티스트). 그 밖의 영어 단어는 한국어로 바꾸게 한다.
 
@@ -209,7 +213,7 @@ def check_script(
     # 모자란 시간은 편성이 코너를 더 넣어 채운다. 한두 문장으로 끝난 깨진 대본만 다시 쓰게 한다.
     if len(text) < target_chars * 0.3:
         return Problem(f"너무 짧다. {target_chars}자 정도로 다시 쓴다(지금 {len(text)}자)", severe=False)
-    if len(text) > target_chars * 1.6:
+    if len(text) > (max_chars if max_chars is not None else target_chars * 1.6):
         return Problem(f"너무 길다. {target_chars}자 정도로 줄여 다시 쓴다(지금 {len(text)}자)", severe=False)
     return None
 
@@ -254,17 +258,18 @@ def situation_for_script(vehicle: dict[str, Any] | None) -> dict[str, Any] | Non
 STORY_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
+        "angle": {"type": "string", "maxLength": 80},
         "intro": {"type": "string", "maxLength": 300},
         "reaction": {"type": "string", "maxLength": MAX_LINE_CHARS},
     },
-    "required": ["intro", "reaction"],
+    "required": ["angle", "intro", "reaction"],
 }
 
 _CLAIMS_REAL_SENDER = re.compile(r"(보내\s?주신|보내\s?준|사연을\s?보내|보내오신|청취자[^.!?]{0,6}(님|분)이)")
 
 
 def story_schema(speakers: list[str]) -> dict[str, Any]:
-    """혼자 하는 DJ는 {intro, reaction(문장)}, 2인 토크는 reaction을 대화 [{speaker, text}]로 받는다."""
+    """제작 메모 angle과 소개·반응을 받는다. 2인 토크의 반응은 대화다."""
     if len(speakers) < 2:
         return STORY_SCHEMA
     lines = response_schema(speakers)["properties"]["lines"]
@@ -272,8 +277,10 @@ def story_schema(speakers: list[str]) -> dict[str, Any]:
 
 
 def parse_story_frame(value: Any, speakers: list[str] | None = None) -> tuple[str, str | list[ScriptLine]] | None:
-    """(intro, reaction). 2인 토크면 reaction은 ScriptLine 목록이다."""
+    """(intro, reaction)만 반환한다. angle은 읽지 않으며 기존 응답처럼 없어도 된다."""
     if not is_plain_object(value):
+        return None
+    if "angle" in value and not is_usable_text(value["angle"], max_length=80):
         return None
     intro, reaction = value.get("intro"), value.get("reaction")
     if not is_usable_text(intro, max_length=300):
@@ -315,4 +322,7 @@ def check_story_frame(
         allowed_latin=allowed_latin,
         next_song=next_song,
         traffic=traffic,
+        # 목표 100자는 대본을 짧게 요청하기 위한 값이다. 제목이 긴 사연·듀오의 자연스러운 반응이나
+        # 곡 소개까지 160자로 제한해 불필요하게 여러 번 다시 쓰지 않도록 여유를 둔다.
+        max_chars=max(320, len(plain_text(intro)) + 180, int(target_chars * 1.6)),
     )
