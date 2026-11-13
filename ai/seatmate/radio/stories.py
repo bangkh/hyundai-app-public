@@ -11,6 +11,7 @@ B는 그 목록에서 듣는 사람이 고른 주제(온에어 관심사와 같�
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -22,6 +23,9 @@ from ..llm.validate import is_plain_object, is_usable_text
 logger = logging.getLogger("seatmate.radio.stories")
 
 MAX_STORY_CHARS = 800  # 이보다 긴 사연은 한 코너에 읽기 길어서 건너뛴다
+# 온에어 필터가 남긴 "[순화]" 같은 표시. 화면용이라 소리로 읽으면 말이 안 된다(녹음에서 "[순화], 그래도 웃고 넘겼다").
+# 본문은 고치지 않고 읽으므로, 이런 표시가 있는 사연은 건너뛰고 다른 사연을 고른다.
+_MARKER = re.compile(r"\[[^\[\]\n]{1,10}\]")
 DISCLOSURES = {
     "fiction": "창작 사연이에요.",
     "adaptation": "커뮤니티 소재를 바탕으로 각색한 이야기예요. 대사와 반응에는 창작이 포함돼 있어요.",
@@ -65,6 +69,9 @@ def parse_story(item: Any) -> Story | None:
         return None
     body = item.get("body")
     if not isinstance(body, str) or not body.strip() or len(body) > MAX_STORY_CHARS or "\x00" in body:
+        return None
+    if _MARKER.search(body) or _MARKER.search(item["title"]):
+        logger.info("표시가 남은 사연은 건너뜀: %s", item["id"])
         return None
     tags = item.get("tags") if isinstance(item.get("tags"), list) else []
     kind = item.get("content_kind")

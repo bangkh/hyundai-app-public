@@ -51,6 +51,9 @@ def test_parse_story_from_onair_post():
     assert parse_story(post(safety_status="review")) is None
     assert parse_story(post(body="가" * 801)) is None
     assert parse_story(post(title=None)) is None
+    # 온에어 필터 표시가 남은 사연은 읽지 않는다(본문을 고치지 않고 건너뛴다)
+    assert parse_story(post(body="우산을 네 개 들고 걸었다. [순화], 그래도 웃고 넘겼다.")) is None
+    assert parse_story(post(title="[순화] 퇴근길")) is None
 
 
 @pytest.mark.parametrize(
