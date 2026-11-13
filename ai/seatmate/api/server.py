@@ -113,6 +113,8 @@ def create_radio_from_env(llm: Callable[[], LlmClient]) -> RadioService:
         stories=OnAirStories(onair) if onair else None,
         store=store,
         library=library.with_songs(songs),
+        # 앞에 쌓인 소리가 이보다 적어지면 다음 멘트를 만든다(멘트를 나가기 직전 상황으로 만들기 위해)
+        lead_sec=float(os.environ.get("RADIO_LEAD_SEC", "90")),
         **({"now": shifted_clock(clock_start)} if clock_start else {}),
     )
 

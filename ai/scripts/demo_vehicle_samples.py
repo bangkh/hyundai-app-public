@@ -150,10 +150,18 @@ def validated_event(kind: str, vehicle: dict):
     return result.value
 
 
+def played_until(show, after: str | None) -> float:
+    """after 조각까지 다 들은 앱의 재생 위치. 서버는 이 위치를 보고 다음 멘트를 나가기 직전에 만든다."""
+    if after is None:
+        return 0.0
+    ids = [segment.id for segment in show.produced]
+    return sum(segment.duration_sec for segment in show.produced[: ids.index(after) + 1])
+
+
 async def next_segment(service: RadioService, show, after: str | None):
-    """앱의 조각 조회와 동일한 커서로 한 조각을 받는다."""
+    """앱의 조각 조회와 동일한 커서로 한 조각을 받는다. 받은 조각까지 다 들었다고 재생 위치를 알려 준다."""
     for _ in range(50):
-        result = service.segments(show, after)
+        result = service.segments(show, after, played_until(show, after))
         if result.segments:
             if len(result.segments) != 1:
                 raise RuntimeError("예상과 다른 조각 수")
@@ -298,8 +306,8 @@ async def generate_version(
         if signal.reason != "signal" or opening.kind != "opening":
             raise RuntimeError("시그널·오프닝 편성이 다릅니다")
         events.append(event_record(service, show, "TRAFFIC_AHEAD", TRAFFIC, opening.id))
-        if events[-1]["change"] != "replanned":
-            raise RuntimeError("정체 이벤트로 재편성하지 않았습니다")
+        if events[-1]["change"] != "updated":
+            raise RuntimeError("정체 이벤트가 차량 상황에 반영되지 않았습니다")
         song = await next_segment(service, show, opening.id)
         selected_story = await next_segment(service, show, song.id)
         if (

@@ -26,12 +26,17 @@ async def settle(show):
     raise AssertionError("조각 만들기가 끝나지 않음")
 
 
+def caught_up(show):
+    """받은 조각을 다 들은 앱의 재생 위치(앱이 positionSec으로 알려 준다)."""
+    return sum(segment.duration_sec for segment in show.produced[: show.cursor + 1])
+
+
 async def play_all(radio, show):
-    """앱처럼 끝날 때까지 조각을 가져온다."""
+    """앱처럼 끝날 때까지 조각을 가져온다. 받은 조각은 바로 다 들었다고 재생 위치를 알려 준다."""
     seen, after = [], None
     for _ in range(100):
         await settle(show)
-        result = radio.segments(show, after)
+        result = radio.segments(show, after, caught_up(show))
         seen += result.segments
         if result.done:
             return seen
@@ -44,7 +49,7 @@ async def play_all_until(radio, show, enough):
     seen, after = list(show.produced[: show.cursor + 1]), (show.produced[show.cursor].id if show.cursor >= 0 else None)
     for _ in range(100):
         await settle(show)
-        result = radio.segments(show, after)
+        result = radio.segments(show, after, caught_up(show))
         seen += result.segments
         if enough(seen) or result.done:
             return seen
@@ -107,8 +112,10 @@ async def test_events_update_content_instead_of_adding_notices(radio):
     assert [s.kind for s in show.pending] == pending_before
     assert radio.event(show, "QUIET_REQUIRED", None).change == "ignored"  # 멘트를 멈출지는 앱이 정한다. 서버 편성은 그대로
 
-    assert radio.event(show, "ROUTE_STARTED", {"remainingMin": 8, "wiperOn": True}).change == "replanned"
-    assert show.pending[-1].kind == "closing"
+    # 경로가 바뀌어도 편성을 다시 짜지 않는다. 도착 예상 시각만 바꾸고, 자리를 채울 때 길이를 맞춘다.
+    assert radio.event(show, "ROUTE_STARTED", {"remainingMin": 8, "wiperOn": True}).change == "updated"
+    assert [s.kind for s in show.pending] == pending_before
+    assert show.arrival_sec == pytest.approx(radio._played_sec(show) + 8 * 60)
 
     assert radio.event(show, "ARRIVING_SOON", None).change == "closing"
     assert [s.kind for s in show.pending] == ["closing"]
@@ -213,6 +220,88 @@ async def test_scripts_get_a_short_gist_of_earlier_corners(tmp_path):
     await play_all(service, show)
     last = seen[-1]
     assert 2 <= len(last) <= 6 and all(len(gist) <= 160 for gist in last)
+    service.end_all()
+
+
+def jit_service(tmp_path, seen, clock):
+    """음성 길이는 0, 곡은 100초. 시계와 재생 위치를 테스트가 직접 움직인다."""
+
+    class Recording(MockProducer):
+        async def speak(self, request):
+            seen.append((request.kind, request.hints, (request.vehicle or {}).get("route")))
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    library = MusicLibrary.placeholder(store, seconds=100, signal_seconds=2)
+    return RadioService(Recording(time_scale=0), store, library, now=lambda: clock[0])
+
+
+async def test_a_corner_is_written_just_before_it_airs(tmp_path):
+    """자리는 미리 잡고 멘트는 나가기 직전에 만든다. 곡이 나가는 동안 온 정체 소식이 그 뒤 코너에 들어간다."""
+    seen, clock = [], [T0]
+    service = jit_service(tmp_path, seen, clock)
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
+    await settle(show)
+    taken = service.segments(show, None, 0).segments
+    await settle(show)
+    taken += service.segments(show, taken[-1].id, 0).segments
+    await settle(show)
+    assert [s.kind for s in taken] == ["song", "opening", "song"]  # 곡(100초)까지 채우고 기다린다
+    assert show.pending[0].kind == "story" and len(show.produced) == 3
+    song_end = sum(s.duration_sec for s in show.produced)
+
+    # 곡이 나가는 동안 정체. 편성은 그대로 두고 상황만 바꾼다.
+    before = [slot.kind for slot in show.pending]
+    route = {"delayMin": 8, "jams": [{"roadName": "올림픽대로", "level": "HEAVY"}]}
+    assert service.event(show, "TRAFFIC_AHEAD", {"remainingMin": 38, "route": route}).change == "updated"
+    assert [slot.kind for slot in show.pending] == before
+
+    service.segments(show, taken[-1].id, song_end - 95)  # 곡이 95초 남음: 아직 만들지 않는다
+    await settle(show)
+    assert len(show.produced) == 3
+    service.segments(show, taken[-1].id, song_end - 85)  # 85초 남음(LEAD_SEC 90초 안): 지금 만든다
+    await settle(show)
+    assert show.produced[3].kind == "story"
+    _, story_hints, story_route = next(entry for entry in seen if entry[0] == "story")
+    assert "situation_changed" in story_hints and story_route["delayMin"] == 8
+    service.end_all()
+
+
+async def test_without_a_position_the_server_counts_time_since_the_start(tmp_path):
+    seen, clock = [], [T0]
+    service = jit_service(tmp_path, seen, clock)
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
+    await settle(show)
+    taken = service.segments(show, None).segments
+    await settle(show)
+    taken += service.segments(show, taken[-1].id).segments
+    await settle(show)
+    assert [s.kind for s in show.produced] == ["song", "opening", "song"]
+    clock[0] += 5_000  # 5초 흐름: 곡이 끝나기 97초 전이라 아직
+    service.segments(show, taken[-1].id)
+    await settle(show)
+    assert len(show.produced) == 3
+    clock[0] += 10_000  # 15초 흐름: 곡이 끝나기 87초 전
+    service.segments(show, taken[-1].id)
+    await settle(show)
+    assert show.produced[3].kind == "story"
+    service.end_all()
+
+
+async def test_a_shorter_drive_skips_to_the_closing_without_replanning(tmp_path):
+    seen, clock = [], [T0]
+    service = jit_service(tmp_path, seen, clock)
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 30})
+    await settle(show)
+    taken = service.segments(show, None, 0).segments
+    await settle(show)
+    taken += service.segments(show, taken[-1].id, 0).segments
+    await settle(show)
+    assert service.event(show, "ROUTE_STARTED", {"remainingMin": 2}).change == "updated"
+    assert any(slot.kind == "story" for slot in show.pending)  # 아직 그대로다(자리를 채울 때 맞춘다)
+    service.segments(show, taken[-1].id, sum(s.duration_sec for s in show.produced))
+    await settle(show)
+    assert show.produced[-1].kind == "closing"  # 사연·토크 자리는 건너뛰고 바로 클로징
     service.end_all()
 
 

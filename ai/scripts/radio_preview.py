@@ -133,10 +133,12 @@ async def main() -> None:
 
         segments, arrived, drive_at, fired, after = [], [], [], [], None
         drive_sec = 0.0  # 실제 곡 길이로 틀었다면 지금 몇 초째 운행 중인지
+        played_sec = 0.0  # 받은 조각을 다 들었다고 서버에 알려 주는 재생 위치(서버는 이걸 보고 다음 멘트를 만든다)
         while True:
-            params = {"after": after} if after else {}
+            params = {"positionSec": round(played_sec, 2), **({"after": after} if after else {})}
             body = (await client.get(f"/radio/{trip_id}/segments", params=params)).json()
             for segment in body["segments"]:
+                played_sec += segment["durationSec"]
                 segments.append(segment)
                 arrived.append(time.perf_counter() - started_at)
                 drive_at.append(drive_sec)
@@ -147,7 +149,11 @@ async def main() -> None:
                 while events and events[0]["atMin"] * 60 <= drive_sec:
                     event = events.pop(0)
                     vehicle = {**vehicle, **event.get("vehicle", {})}
-                    reply = await client.post(f"/radio/{trip_id}/events", json={"type": event["type"], "vehicle": vehicle})
+                    reply = await client.post(
+                        f"/radio/{trip_id}/events",
+                        params={"positionSec": round(played_sec, 2)},  # 이벤트가 난 때의 재생 위치(이 조각이 끝난 때)
+                        json={"type": event["type"], "vehicle": vehicle},
+                    )
                     change = reply.json().get("change")
                     fired.append({**event, "afterSegment": segment["id"], "change": change})
                     print(f"  ▶ 운행 {event['atMin']}분 {event['type']} → {change}")

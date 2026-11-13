@@ -24,6 +24,22 @@ def _error(status: int, error: str, message: str) -> JSONResponse:
     return JSONResponse({"ok": False, "error": error, "message": message}, status_code=status)
 
 
+MAX_POSITION_SEC = 24 * 3600
+
+
+def _position(value: str | None) -> float | None | JSONResponse:
+    """positionSec 쿼리. 없으면 None, 숫자가 아니거나 범위를 벗어나면 400."""
+    if value is None:
+        return None
+    try:
+        position = float(value)
+    except ValueError:
+        position = -1.0
+    if not (0 <= position <= MAX_POSITION_SEC):  # NaN도 여기서 걸린다
+        return _error(400, "BAD_REQUEST", "positionSec은 0 이상 86400 이하의 초여야 합니다. 예: 312.5")
+    return position
+
+
 def register_radio(app: FastAPI, radio: RadioService | None, check_auth: CheckAuth, read_json: ReadJson) -> None:
     def ready(request: Request) -> JSONResponse | None:
         if denied := check_auth(request):
@@ -56,8 +72,13 @@ def register_radio(app: FastAPI, radio: RadioService | None, check_auth: CheckAu
         return JSONResponse({"ok": True, "tripId": show.trip_id, "plannedSegments": len(show.pending)})
 
     @app.get("/radio/{trip_id}/segments")
-    async def radio_segments(trip_id: str, request: Request, after: str | None = None) -> Response:
-        """after 다음에 준비된 조각들. 아직 없으면 빈 목록과 retryAfterSec."""
+    async def radio_segments(
+        trip_id: str, request: Request, after: str | None = None, positionSec: str | None = None
+    ) -> Response:
+        """after 다음에 준비된 조각들. 아직 없으면 빈 목록과 retryAfterSec.
+
+        positionSec(선택): 앱의 지금 재생 위치(방송 시작부터 초). 서버는 이걸로 다음 멘트를 나가기 직전에 만든다.
+        """
         if denied := ready(request):
             return denied
         show = find_show(trip_id)
@@ -65,8 +86,11 @@ def register_radio(app: FastAPI, radio: RadioService | None, check_auth: CheckAu
             return show
         if after is not None and not SEGMENT_ID.fullmatch(after):
             return _error(400, "BAD_REQUEST", "after는 조각 id여야 합니다. 예: seg-0003")
+        position = _position(positionSec)
+        if isinstance(position, JSONResponse):
+            return position
         try:
-            result = radio.segments(show, after)  # type: ignore[union-attr]
+            result = radio.segments(show, after, position)  # type: ignore[union-attr]
         except UnknownSegment:
             return _error(400, "BAD_REQUEST", f"이 방송에 없는 조각입니다: {after}")
         return JSONResponse(
@@ -79,13 +103,18 @@ def register_radio(app: FastAPI, radio: RadioService | None, check_auth: CheckAu
         )
 
     @app.post("/radio/{trip_id}/events")
-    async def radio_events(trip_id: str, request: Request) -> Response:
-        """A의 차량 이벤트. 아직 만들지 않은 조각부터 편성을 바꾼다."""
+    async def radio_events(trip_id: str, request: Request, positionSec: str | None = None) -> Response:
+        """A의 차량 이벤트. 아직 만들지 않은 조각부터 반영한다. positionSec(선택)은 이벤트가 난 때의 재생 위치다."""
         if denied := ready(request):
             return denied
         show = find_show(trip_id)
         if isinstance(show, JSONResponse):
             return show
+        position = _position(positionSec)
+        if isinstance(position, JSONResponse):
+            return position
+        if position is not None:
+            radio.note_position(show, position)  # type: ignore[union-attr]
         body, bad = await read_json(request)
         if bad:
             return bad

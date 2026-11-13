@@ -36,11 +36,13 @@ START = {
 
 
 async def fetch_until_done(client):
-    segments, after = [], None
+    """앱처럼 가져온다. 받은 조각은 바로 다 들었다고 재생 위치(positionSec)를 알려 준다."""
+    segments, after, played = [], None, 0.0
     for _ in range(200):
-        params = {"after": after} if after else {}
+        params = {"positionSec": played, **({"after": after} if after else {})}
         body = (await client.get("/radio/trip-1/segments", params=params)).json()
         segments += body["segments"]
+        played += sum(segment["durationSec"] for segment in body["segments"])
         if body["done"]:
             return segments
         if body["segments"]:
@@ -137,6 +139,9 @@ async def test_bad_cursor_event_and_unknown_trip(radio):
         await client.post("/radio/start", json=START)
         assert (await client.get("/radio/trip-1/segments", params={"after": "../x"})).status_code == 400
         assert (await client.get("/radio/trip-1/segments", params={"after": "seg-0099"})).status_code == 400
+        for bad in ("-1", "abc", "nan", "999999"):
+            assert (await client.get("/radio/trip-1/segments", params={"positionSec": bad})).status_code == 400
+        assert (await client.get("/radio/trip-1/segments", params={"positionSec": "12.5"})).status_code == 200
         bad_event = await client.post("/radio/trip-1/events", json={"type": "SUNNY"})
         assert bad_event.status_code == 400 and "VehicleEventType" in bad_event.json()["message"]
         assert (await client.get("/radio/audio/..%2F..%2Fetc%2Fpasswd")).status_code == 404
@@ -160,3 +165,17 @@ async def test_radio_not_configured():
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         response = await client.post("/radio/start", json=START)
     assert response.status_code == 503
+
+
+async def test_an_event_can_carry_the_playback_position(radio):
+    async with client_for(radio) as client:
+        await client.post("/radio/start", json={**START, "vehicle": {"remainingMin": 30}})
+        show = radio.get("trip-1")
+        bad = await client.post("/radio/trip-1/events", params={"positionSec": "x"}, json={"type": "TRAFFIC_AHEAD"})
+        assert bad.status_code == 400
+        reply = await client.post(
+            "/radio/trip-1/events", params={"positionSec": "200"}, json={"type": "TRAFFIC_AHEAD", "vehicle": {"remainingMin": 10}}
+        )
+        assert reply.json() == {"ok": True, "change": "updated"}
+        assert show.position_sec == 200
+        assert show.arrival_sec >= 10 * 60  # 재생 위치 200초 뒤로 10분

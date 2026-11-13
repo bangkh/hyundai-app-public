@@ -142,7 +142,9 @@ async def fetch_all(radio, show):
     segments, after = [], None
     for _ in range(100):
         await settle(show)
-        result = radio.segments(show, after)
+        # 받은 조각은 바로 다 들었다고 재생 위치를 알려 준다(멘트는 앞에 쌓인 소리가 적어질 때 만든다)
+        played = sum(segment.duration_sec for segment in show.produced[: show.cursor + 1])
+        result = radio.segments(show, after, played)
         segments += result.segments
         if result.done:
             return segments

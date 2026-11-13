@@ -30,7 +30,7 @@ async def test_demo_uses_one_story_and_records_post_event_requests(tmp_path: Pat
     assert result["status"] == "ok" and result["mock"] and not result["policyEvaluated"]
     assert result["videoSuppressesSongIntros"] and not result["previewContainsMusic"] and result["originalContainsMusic"]
     assert [s["kind"] for s in result["segments"]] == ["song", "opening", "song", "story", "talk", "story", "talk", "closing"]
-    assert [e["change"] for e in result["events"]] == ["replanned", "closing"]
+    assert [e["change"] for e in result["events"]] == ["updated", "closing"]  # 편성은 다시 짜지 않고 상황만 바꾼다
     assert result["events"][0]["afterSegment"] == result["segments"][1]["id"]
     assert result["events"][1]["afterSegment"] == result["segments"][-2]["id"]
     arrival_vehicle = result["events"][1]["vehicle"]
