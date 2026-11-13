@@ -21,6 +21,31 @@ data class VehicleState(
     val destination: String? = null,
     /** Coarse current area from the navigation address, e.g. "서울특별시 성동구 성수동1가". */
     val region: String? = null,
+    // --- Personalized radio (2026-11-05) ---
+    val remainingKm: Double? = null,
+    val tollWon: Int? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    /** Speed limit of the current road from navigation, km/h. */
+    val speedLimitKmh: Int? = null,
+    /** The road ahead on the active route. null = no route. */
+    val route: RouteAhead? = null,
+    /** Saved and recent destinations with trip estimates. */
+    val places: List<Place> = emptyList(),
+    /** Occupied seats including the driver. */
+    val occupants: Int? = null,
+    val fuelPercent: Int? = null,
+    val batteryPercent: Int? = null,
+    val rangeKm: Double? = null,
+    /** Driving time / distance of the current trip (vehicle trip computer). */
+    val tripMin: Int? = null,
+    val tripKm: Double? = null,
+    /** Front wiper running = probably raining. */
+    val wiperOn: Boolean? = null,
+    val cabinTempC: Float? = null,
+    val outsideTempC: Float? = null,
+    /** NORMAL / ECO / SPORT */
+    val drivingMode: String? = null,
     /** "pleos" or "mock" */
     val source: String = "pleos",
 )
@@ -32,6 +57,9 @@ enum class VehicleEventType {
     WARNING_ACTIVE, WARNING_CLEARED,
     GUIDANCE_IMMINENT, GUIDANCE_CLEARED,
     REGION_CHANGED,
+    // radio
+    ROUTE_STARTED, ROUTE_ENDED, ARRIVING_SOON, TRAFFIC_AHEAD, BRANCH_AHEAD,
+    LOW_ENERGY, LONG_DRIVE, RAIN_STARTED, RAIN_STOPPED,
 }
 
 /** A standard event plus the full state right after it happened. */
@@ -100,7 +128,35 @@ class VehicleEventAdapter(private val emit: (VehicleEvent) -> Unit) {
         if (wasNear && !isNear) fire(VehicleEventType.GUIDANCE_CLEARED)
 
         if (next.region != null && next.region != prev.region) fire(VehicleEventType.REGION_CHANGED)
+
+        if (prev.destination == null && next.destination != null) fire(VehicleEventType.ROUTE_STARTED)
+        if (prev.destination != null && next.destination == null) fire(VehicleEventType.ROUTE_ENDED)
+        if (crossedDown(prev.remainingMin, next.remainingMin, ARRIVING_MIN)) fire(VehicleEventType.ARRIVING_SOON)
+        if ((trouble(next.route) - trouble(prev.route)).isNotEmpty()) fire(VehicleEventType.TRAFFIC_AHEAD)
+        if ((branches(next.route) - branches(prev.route)).isNotEmpty()) fire(VehicleEventType.BRANCH_AHEAD)
+        if (lowEnergy(next) && !lowEnergy(prev)) fire(VehicleEventType.LOW_ENERGY)
+        if (prev.tripMin.let { it != null && it < LONG_DRIVE_MIN } && next.tripMin.let { it != null && it >= LONG_DRIVE_MIN })
+            fire(VehicleEventType.LONG_DRIVE)
+        if (rose(prev.wiperOn, next.wiperOn)) fire(VehicleEventType.RAIN_STARTED)
+        if (prev.wiperOn == true && next.wiperOn == false) fire(VehicleEventType.RAIN_STOPPED)
     }
+
+    private fun crossedDown(a: Int?, b: Int?, limit: Int) = b != null && b <= limit && (a == null || a > limit)
+
+    /** Heavy/slow jams and incidents, by identity, so a moving distance doesn't refire. */
+    private fun trouble(r: RouteAhead?): Set<String> = r?.let {
+        it.jams.filter { j -> j.level == "HEAVY" || j.level == "SLOW" }.map { j -> "${j.roadName}|${j.fromName}|${j.toName}" } +
+            it.incidents.map { i -> "${i.kind}|${i.description}" }
+    }.orEmpty().toSet()
+
+    /** Exits and rest areas within [BRANCH_METERS]. */
+    private fun branches(r: RouteAhead?): Set<String> =
+        r?.maneuvers.orEmpty().filter { it.branch && it.distanceM <= BRANCH_METERS }.map { it.kind + it.description }.toSet()
+
+    private fun lowEnergy(s: VehicleState) =
+        s.fuelPercent.let { it != null && it <= LOW_ENERGY_PERCENT } ||
+            s.batteryPercent.let { it != null && it <= LOW_ENERGY_PERCENT } ||
+            s.rangeKm.let { it != null && it <= LOW_RANGE_KM }
 
     companion object {
         // Hysteresis so creeping in traffic doesn't flap between started/stopped.
@@ -112,6 +168,14 @@ class VehicleEventAdapter(private val emit: (VehicleEvent) -> Unit) {
         const val MIN_SAMPLE_GAP_MS = 100L
         /** Stay quiet from this distance before a turn until the instruction moves on. */
         const val GUIDANCE_METERS = 300.0
+        /** Wrap the show up this many minutes before arrival. */
+        const val ARRIVING_MIN = 5
+        /** Announce an exit / rest area once it is this close. */
+        const val BRANCH_METERS = 3_000.0
+        const val LOW_ENERGY_PERCENT = 15
+        const val LOW_RANGE_KM = 50.0
+        /** Suggest a break after this long behind the wheel. */
+        const val LONG_DRIVE_MIN = 120
     }
 }
 

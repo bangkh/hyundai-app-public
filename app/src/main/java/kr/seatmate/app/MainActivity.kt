@@ -26,6 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kr.seatmate.app.vehicle.Gear
+import kr.seatmate.app.vehicle.Jam
+import kr.seatmate.app.vehicle.Maneuver
+import kr.seatmate.app.vehicle.RouteAhead
 import kr.seatmate.app.vehicle.MockVehicleSource
 import kr.seatmate.app.vehicle.PleosVehicleSource
 import kr.seatmate.app.vehicle.VehicleEventAdapter
@@ -61,6 +64,14 @@ class MainActivity : ComponentActivity() {
         "회전 200m 앞" to { it.copy(nextTurnMeters = 200.0, remainingMin = 24, destination = "회사") },
         "회전 지남" to { it.copy(nextTurnMeters = 1_500.0) },
         "성수동 진입" to { it.copy(region = "서울특별시 성동구 성수동1가") },
+        "경로 시작" to { it.copy(destination = "판교역", remainingMin = 30, remainingKm = 22.0, route = RouteAhead()) },
+        "정체 발생" to { it.copy(route = (it.route ?: RouteAhead()).copy(jams = listOf(Jam("HEAVY", "경부고속도로", "양재IC", "판교IC", 1_200.0, 3_000.0, 12.0)), delayMin = 9)) },
+        "휴게소 2km" to { it.copy(route = (it.route ?: RouteAhead()).copy(maneuvers = listOf(Maneuver("RESTAREA", "만남의광장휴게소", 2_000.0, true)))) },
+        "도착 5분 전" to { it.copy(remainingMin = 5) },
+        "도착" to { it.copy(destination = null, remainingMin = null, remainingKm = null, route = null, nextTurnMeters = null) },
+        "연료 10%" to { it.copy(fuelPercent = 10) },
+        "2시간 운전" to { it.copy(tripMin = 120) },
+        "와이퍼" to { it.copy(wiperOn = it.wiperOn != true) },
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,13 +101,20 @@ class MainActivity : ComponentActivity() {
                 Text("옆자리 · 차량 이벤트", style = MaterialTheme.typography.headlineSmall)
                 Text("Mock")
                 Switch(useMock.value, onCheckedChange = { switchSource(it) })
+                if (!useMock.value) Button(onClick = { (source as? PleosVehicleSource)?.requestRoute("판교역", 37.3947, 127.1112) }) { Text("판교역 안내") }
             }
             Text(
                 "조수석 착석 ${s.passengerSeated.mark()} · 조수석 문 열림 ${s.passengerDoorOpen.mark()} · " +
                     "속도 ${s.speedKmh?.let { "%.0f km/h".format(it) } ?: "?"} · 기어 ${s.gear} · " +
                     "방향지시등 ${s.turnSignalOn.mark()} · 경고등 ${s.warningActive.mark()} · 출처 ${s.source}\n" +
                     "다음 안내 ${s.nextTurnMeters?.let { "%.0f m".format(it) } ?: "-"} · 남은 시간 ${s.remainingMin ?: "-"}분 · " +
-                    "목적지 ${s.destination ?: "-"} · 지역 ${s.region ?: "?"}",
+                    "목적지 ${s.destination ?: "-"} · 지역 ${s.region ?: "?"}\n" +
+                    "탑승 ${s.occupants ?: "?"}명 · 연료 ${s.fuelPercent ?: "?"}% · 배터리 ${s.batteryPercent ?: "?"}% · " +
+                    "주행가능 ${s.rangeKm?.let { "%.0f km".format(it) } ?: "?"} · 운전 ${s.tripMin ?: "?"}분 · " +
+                    "와이퍼 ${s.wiperOn.mark()} · 실내 ${s.cabinTempC ?: "?"}℃ · 외기 ${s.outsideTempC ?: "?"}℃ · 모드 ${s.drivingMode ?: "?"} · 제한 ${s.speedLimitKmh ?: "-"}\n" +
+                    "앞길 ${s.route?.maneuvers?.take(3)?.joinToString { "${it.description}(${it.distanceM.toInt()}m)" } ?: "-"} · " +
+                    "정체 ${s.route?.jams?.size ?: "-"} · 사고·공사 ${s.route?.incidents?.size ?: "-"} · 주의 ${s.route?.cautions?.firstOrNull()?.kind ?: "-"}\n" +
+                    "갈 수도 있는 곳 ${s.places.joinToString { "${it.name}${it.etaMin?.let { m -> " ${m}분" } ?: ""}" }.ifBlank { "-" }}",
             )
             if (useMock.value) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 mockActions.forEach { (label, change) -> Button(onClick = { mock.update(change) }) { Text(label) } }

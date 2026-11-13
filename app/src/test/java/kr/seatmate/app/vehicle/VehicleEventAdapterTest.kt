@@ -71,6 +71,35 @@ class VehicleEventAdapterTest {
         assertEquals(emptyList<VehicleEventType>(), step { it.copy(region = null) })
     }
 
+    @Test fun radioTrip() {
+        step { it }
+        val jam = Jam("HEAVY", "경부고속도로", "양재IC", "판교IC", 1_200.0, 3_000.0, 12.0)
+        val exit = Maneuver("EXIT_IC_R", "판교IC", 2_500.0, branch = true)
+        assertEquals(listOf(ROUTE_STARTED), step { it.copy(destination = "판교역", remainingMin = 30, route = RouteAhead()) })
+        assertEquals(listOf(TRAFFIC_AHEAD), step { it.copy(route = it.route!!.copy(jams = listOf(jam))) })
+        // Same jam with a new offset is not news.
+        assertEquals(emptyList<VehicleEventType>(), step { it.copy(route = it.route!!.copy(jams = listOf(jam.copy(startM = 800.0)))) })
+        assertEquals(listOf(TRAFFIC_AHEAD), step { it.copy(route = it.route!!.copy(incidents = listOf(Incident("ACCIDENT", "2차로 사고", 37.4, 127.1)))) })
+        assertEquals(emptyList<VehicleEventType>(), step { it.copy(route = it.route!!.copy(maneuvers = listOf(exit.copy(distanceM = 8_000.0)))) })
+        assertEquals(listOf(BRANCH_AHEAD), step { it.copy(route = it.route!!.copy(maneuvers = listOf(exit))) })
+        assertEquals(emptyList<VehicleEventType>(), step { it.copy(route = it.route!!.copy(maneuvers = listOf(exit.copy(distanceM = 900.0)))) })
+        assertEquals(listOf(ARRIVING_SOON), step { it.copy(remainingMin = 5) })
+        assertEquals(emptyList<VehicleEventType>(), step { it.copy(remainingMin = 3) })
+        assertEquals(listOf(ROUTE_ENDED), step { it.copy(destination = null, remainingMin = null, route = null) })
+    }
+
+    @Test fun energyTimeWeather() {
+        step { it.copy(fuelPercent = 40, tripMin = 100, wiperOn = false) }
+        assertEquals(listOf(LOW_ENERGY), step { it.copy(fuelPercent = 15) })
+        assertEquals(emptyList<VehicleEventType>(), step { it.copy(rangeKm = 30.0) }) // already low
+        assertEquals(listOf(LONG_DRIVE), step { it.copy(tripMin = 120) })
+        assertEquals(emptyList<VehicleEventType>(), step { it.copy(tripMin = 121) })
+        assertEquals(listOf(RAIN_STARTED), step { it.copy(wiperOn = true) })
+        assertEquals(emptyList<VehicleEventType>(), step { it.copy(wiperOn = null) }) // lost signal != rain stopped
+        assertEquals(listOf(RAIN_STARTED), step { it.copy(wiperOn = true) })
+        assertEquals(listOf(RAIN_STOPPED), step { it.copy(wiperOn = false) })
+    }
+
     @Test fun regionFromAddress() {
         assertEquals("서울특별시 성동구 성수동1가", PleosVehicleSource.region("서울특별시 성동구 성수동1가 685-1"))
         assertEquals("경상남도 산청군 산청읍", PleosVehicleSource.region("경상남도 산청군 산청읍 산12-3"))
