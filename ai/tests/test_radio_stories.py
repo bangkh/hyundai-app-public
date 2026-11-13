@@ -413,3 +413,20 @@ async def test_the_previous_corner_reaches_the_script_model():
     await GeminiProducer(lambda: llm, FakeTts()).speak(replace(story_request(), kind="talk", story=None, previous=previous))
     assert llm.requests[0].data["previous"] == previous
     assert "previous는 바로 앞 코너다" in llm.requests[0].system
+
+
+async def test_a_story_breathes_around_its_body():
+    """소개·본문·반응을 한 번에 합성하더라도 사이사이 짧게 쉰다. 화면 글자에는 멈춤 표시가 없다."""
+    llm, tts = ScriptLlm([FRAME]), FakeTts()
+    spoken = await GeminiProducer(lambda: llm, tts).speak(story_request())
+    voiced = tts.calls[0][0]
+    assert voiced.count("<short pause>") == 2 and voiced.index("<short pause>") < voiced.index("사연 본문이에요.")
+    assert "<" not in " ".join(line.text for line in spoken)
+
+
+async def test_a_story_after_a_song_gets_room_to_settle_in():
+    after_song = replace(story_request(), previous={"kind": "song", "song": "Wetlands", "artist": "홀리즈나"})
+    plain, settled = ScriptLlm([FRAME]), ScriptLlm([FRAME])
+    await GeminiProducer(lambda: plain, FakeTts()).speak(story_request())
+    await GeminiProducer(lambda: settled, FakeTts()).speak(after_song)
+    assert settled.requests[0].data["targetChars"] == plain.requests[0].data["targetChars"] + 60

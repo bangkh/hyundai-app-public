@@ -37,6 +37,10 @@ from .tts import GeminiTts
 
 logger = logging.getLogger("seatmate.radio")
 
+AFTER_SONG_INTRO_CHARS = 60  # 곡 뒤 사연 소개에 더 주는 글자 수(곡을 받고 숨 고르는 한두 마디)
+# 사연 소개와 본문 사이, 본문과 반응 사이의 짧은 멈춤. 음성 합성에만 넘기고 화면 글자에서는 뺀다(plain_text).
+# 셋을 한 번에 합성하니 멈춤 없이 이어 읽어서 사연이 갑자기 시작하는 느낌이었다.
+PAUSE = " <short pause>"
 STORY_FRAME_MAX_CHARS = 100  # 소개와 짧은 감상 한 가지만 요청한다.
 RECENT_CHARS = 160  # 앞 코너 요약(소재가 겹치지 않게)의 코너당 최대 글자 수
 # 두 키 모두 요청 제한(429)이면 그 모델은 이 시간 동안 부르지 않는다. 녹음에서 하루 한도가 바닥난 모델에 429를 65번 받았다.
@@ -416,6 +420,9 @@ class GeminiProducer:
         # 본문이 이미 마무리된 사연일 수 있으므로 소개와 감상을 짧게 요청한다.
         # 사연 자체는 줄이지 않고, 남는 편성 시간은 다른 코너에서 채운다.
         target = max(60, min(STORY_FRAME_MAX_CHARS, int(request.target_sec * CHARS_PER_SECOND) - len(story.body)))
+        if (request.previous or {}).get("kind") == "song":
+            # 곡 뒤에는 곡을 받고 한두 마디 숨을 고른 뒤 소개한다. 바로 "오늘의 이야기"로 넘어가면 여유가 없다(11/13 피드백).
+            target += AFTER_SONG_INTRO_CHARS
         problem = None
         frame: tuple[str, str | list[ScriptLine]] | None = None
         tasks = self._tries(["summary", "summary", "realtime"])
@@ -480,9 +487,10 @@ class GeminiProducer:
         intro = _without_body(intro, story.body) or fixed_intro  # type: ignore[assignment]
         reaction = _without_body(reaction, story.body) or fixed_reaction
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
-            return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)
+            return _with_next_song([ScriptLine("A", intro + PAUSE), ScriptLine("A", story.body + PAUSE), *reaction], request)
         reacting = "B" if "B" in speakers else "A"
-        return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), ScriptLine(reacting, reaction)], request)
+        lines = [ScriptLine("A", intro + PAUSE), ScriptLine("A", story.body + PAUSE), ScriptLine(reacting, reaction)]
+        return _with_next_song(lines, request)
 
     def _data(self, request: ScriptRequest, speakers: list[str], target: int, problem: str | None) -> dict[str, Any]:
         dj = DJ_TYPES[request.dj]
