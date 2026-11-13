@@ -1,14 +1,12 @@
 # Android / Gradle
 .gradle/
+.kotlin/
 .idea/
 local.properties
 **/build/
 *.jks
 *.keystore
 
-# Node / Next.js
-node_modules/
-.next/
 
 # Secrets
 .env
@@ -17,3 +15,8 @@ node_modules/
 
 # Personal
 /고종한 계획서.md
+
+# Python
+__pycache__/
+.venv/
+*.pyc
