@@ -73,8 +73,8 @@ def test_licensed_onair_content_is_introduced_by_kind(kind, fiction, notice):
     )
     assert parsed.content_kind == kind and parsed.fiction is fiction
     intro, _ = mock_story_frame(parsed)
-    assert intro.startswith(notice)
-    assert "보내 주신" not in intro
+    assert notice not in intro and intro.startswith("오늘의 이야기 한 편 들려드릴게요.")  # 분류 안내는 소리로 하지 않는다
+    assert "보내 주신" not in intro  # 작성자 표기는 출처라 청취자가 보낸 것처럼 말하지 않는다
     assert parsed.body == POST["body"]
 
 
@@ -292,11 +292,11 @@ async def test_generated_intro_preserves_onair_disclosure_and_body(kind):
     llm, tts = ScriptLlm([FRAME]), FakeTts()
     spoken = await GeminiProducer(lambda: llm, tts).speak(request)
     text = " ".join(line.text for line in spoken)
-    assert text.startswith(parsed.disclosure)
+    assert parsed.disclosure not in text  # 분류 안내는 소리로 하지 않는다(앱 화면에 contentKind로)
     assert text.count(parsed.body) == 1
     assert len(tts.calls) == 1
     assert llm.requests[0].data["story"]["contentKind"] == kind
-    assert llm.requests[0].data["story"]["disclosure"] == parsed.disclosure
+    assert "disclosure" not in llm.requests[0].data["story"]
 
 
 async def test_show_returns_onair_content_kind_in_story_metadata(make_radio):
@@ -306,7 +306,7 @@ async def test_show_returns_onair_content_kind_in_story_metadata(make_radio):
     segments = await fetch_all(radio, show)
     payload = next(s.payload() for s in segments if s.story is not None)
     assert payload["story"] == {"id": POST["id"], "title": POST["title"], "fiction": True, "contentKind": "adaptation"}
-    assert payload["text"].startswith(parsed.disclosure)
+    assert parsed.disclosure not in payload["text"]
 
 
 @pytest.mark.parametrize("kind", ["anecdote", "trivia"])
@@ -405,24 +405,6 @@ async def test_a_story_right_after_a_jam_is_rewritten_until_it_mentions_the_jam(
     spoken = await GeminiProducer(lambda: llm, FakeTts()).speak(request)
     assert "길 상황" in llm.requests[1].data["problem"]
     assert spoken[0].text.startswith("올림픽대로가 막히기 시작했네요.")
-
-
-async def test_the_jam_line_comes_before_the_story_disclosure():
-    parsed = parse_story(post(content_kind="fiction", source="user-submitted", rights_status="licensed"))
-    jam = {"route": {"delayMin": 8, "jams": [{"roadName": "올림픽대로", "level": "HEAVY"}]}}
-    request = replace(story_request(), story=parsed, vehicle=jam, hints=("situation_changed",))
-    told = {**FRAME, "intro": "올림픽대로가 막히기 시작했네요. " + FRAME["intro"]}
-    spoken = await GeminiProducer(lambda: ScriptLlm([told]), FakeTts()).speak(request)
-    text = " ".join(line.text for line in spoken)
-    assert text.startswith(f"올림픽대로가 막히기 시작했네요. {parsed.disclosure} {FRAME['intro']}")
-
-
-async def test_the_disclosure_goes_right_before_the_story_is_introduced():
-    parsed = parse_story(post(content_kind="fiction", source="user-submitted", rights_status="licensed"))
-    bridged = {**FRAME, "intro": "방금 들으신 곡, 창밖의 비였어요. " + FRAME["intro"]}
-    spoken = await GeminiProducer(lambda: ScriptLlm([bridged]), FakeTts()).speak(replace(story_request(), story=parsed))
-    text = " ".join(line.text for line in spoken)
-    assert text.startswith(f"방금 들으신 곡, 창밖의 비였어요. {parsed.disclosure} 오늘의 이야기 한 편 들려드릴게요.")
 
 
 async def test_the_previous_corner_reaches_the_script_model():

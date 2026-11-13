@@ -186,3 +186,16 @@ def test_a_bridge_must_not_parrot_the_previous_last_line():
     assert problem is not None and "따라 하지" in problem.message
     fresh = "회사 얘기가 나온 김에 하나 더 해 볼게요. 오늘의 이야기, 팀장님께 사랑한다고 보냈습니다."
     assert check_script(lines(fresh), topic="직장", target_chars=50, has_facts=False, echo=last) is None
+
+
+def test_a_talk_must_not_retell_the_story_before_it():
+    title = "의자 하나 사러 갔다가 면접 봤습니다"
+    retold = "당근 거래하러 갔다가 면접까지 보고 오다니 정말 스펙터클한 저녁이었네요. 회사 다니다 보면 황당한 일이 많죠."
+    problem = check_script(lines(retold), topic="직장", target_chars=50, has_facts=False, retold_story=title)
+    assert problem is not None and "그 얘기 들으니까" in problem.message
+    bridged = "그 얘기 들으니까 생각나는데요. 회사 다니다 보면 퇴근 직전에 꼭 일이 하나 더 생기죠."
+    assert check_script(lines(bridged), topic="직장", target_chars=40, has_facts=False, retold_story=title) is None
+    teamlead = "팀장님에게 사랑한다고 오타를 보내고도 웃으며 퇴근했다니 다행이에요."
+    assert check_script(
+        lines(teamlead), topic="직장", target_chars=30, has_facts=False, retold_story="팀장님께 사랑한다고 보냈습니다"
+    )

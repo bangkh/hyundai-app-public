@@ -139,10 +139,9 @@ def topic_list(labels: list[str]) -> str:
 
 
 def mock_story_frame(story: Story) -> tuple[str, str]:
-    """사연 앞뒤의 고정 소개·반응. 지어낸 사연이면 누가 보냈다고 하지 않는다."""
-    intro = story.disclosure or (
-        "오늘의 이야기 한 편 들려드릴게요." if story.fiction or not story.author else f"{story.author}님이 보내 주신 사연이에요."
-    )
+    """사연 앞뒤의 고정 소개·반응. 지어낸 사연이거나 분류가 있는 사연(작성자는 출처 표기)이면 누가 보냈다고 하지 않는다."""
+    told_by_listener = not story.fiction and story.author and story.content_kind is None
+    intro = f"{story.author}님이 보내 주신 사연이에요." if told_by_listener else "오늘의 이야기 한 편 들려드릴게요."
     return f"{intro} 제목은 {ieyo(story.spoken_title)}.", "듣고 보니 저도 그런 날이 있었던 것 같아요."
 
 
@@ -220,15 +219,10 @@ def _situation(request: ScriptRequest) -> dict[str, Any] | None:
     return situation
 
 
-def _with_disclosure(intro: str, disclosure: str, title: str) -> str:
-    """사연 분류 안내("창작 사연이에요.")를 사연을 소개하는 문장 바로 앞에 붙인다.
-
-    소개는 앞 코너에서 이어 받는 말이나 바뀐 길 상황으로 시작할 수 있다. 안내를 맨 앞에 붙이면
-    "창작 사연이에요. 올림픽대로가 막히기 시작했네요. 오늘의 이야기…"처럼 어색해진다.
-    """
-    sentences = split_sentences(intro)
-    at = next((i for i, s in enumerate(sentences) if title in s or "이야기" in s or "사연" in s), 0)
-    return " ".join([*sentences[:at], disclosure, *sentences[at:]])
+def _story_before_talk(request: ScriptRequest) -> str | None:
+    """토크 바로 앞이 사연이면 그 제목. 토크가 사연을 다시 요약했는지 볼 때 쓴다."""
+    previous = request.previous or {}
+    return previous.get("storyTitle") if request.kind == "talk" and previous.get("kind") == "story" else None
 
 
 def _traffic_just_changed(request: ScriptRequest) -> bool:
@@ -402,6 +396,7 @@ class GeminiProducer:
                 traffic=_has_traffic(request),
                 mention_traffic=_traffic_just_changed(request),
                 echo=(request.previous or {}).get("lastLine"),
+                retold_story=_story_before_talk(request),
             )
             if found is None:
                 return lines
@@ -432,7 +427,8 @@ class GeminiProducer:
                 data["turnsTarget"] = 3
             data["story"] = {"title": story.spoken_title, "body": story.body, "fiction": story.fiction, "author": story.author}
             if story.content_kind is not None:
-                data["story"].update(contentKind=story.content_kind, disclosure=story.disclosure)
+                # 분류(창작·각색 등)는 소리로 안내하지 않는다(11/13 결정: "창작 사연이에요" 빼기). 앱 화면에는 contentKind로 띄운다.
+                data["story"].update(contentKind=story.content_kind)
             result = await self._generate(
                 LlmRequest(
                     task=task,  # type: ignore[arg-type]
@@ -482,8 +478,6 @@ class GeminiProducer:
         # (녹음에서 그렇게 본문을 두 번 읽었다). 지우고 아무것도 안 남으면 고정 문장을 쓴다.
         fixed_intro, fixed_reaction = mock_story_frame(story)
         intro = _without_body(intro, story.body) or fixed_intro  # type: ignore[assignment]
-        if story.disclosure and not intro.startswith(story.disclosure):
-            intro = _with_disclosure(intro, story.disclosure, story.spoken_title)
         reaction = _without_body(reaction, story.body) or fixed_reaction
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
             return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)
