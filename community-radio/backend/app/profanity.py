@@ -26,3 +26,26 @@ def soften(text,limit):
         if rule['action']=='soften' and rule['level']>limit:
             text=pattern.sub(rule['replacement'],text)
     return text
+
+# 라디오로 소리 내어 읽을 본문에서 바꿔 읽는 감탄사. 문장 첫머리에 혼자 쓰이는 말이라 "이런"으로 바꿔도 문장이 깨지지 않는다.
+# (처음 설계도 젠장·빌어먹을·씨발을 "이런"으로 바꿨다. policy.WORDS)
+SPOKEN_INTERJECTIONS = {
+    term: '이런'
+    for term in ('젠장', '옌장', '제길', '제기랄', '빌어먹을', '염병', '옘병', '우라질',
+                 '씨발', '씨팔', '시벌', '시팔', '시발', '쒸발', '씨바', '씨빨')
+}
+
+def soften_for_speech(text,limit):
+    """라디오로 읽을 본문. 수위를 넘는 감탄사는 "이런"으로 바꾸고, 그 밖의 말이 걸리면 None(라디오에 내보내지 않는다).
+
+    soften()의 [순화]는 화면에서 걸러진 자리를 보여 주는 표시라 소리로 읽으면 말이 안 되고("[순화], 그래도 웃고 넘겼다"),
+    문장 가운데 말을 지우면 문장이 깨진다. 그래서 라디오에는 바꿔 읽을 수 있는 감탄사만 바꾸고 나머지는 빼고 보낸다.
+    """
+    text=normalize(text)
+    for rule,pattern in sorted(RULES,key=lambda item:len(item[0]['term']),reverse=True):
+        if rule['action']=='soften' and rule['level']>limit and pattern.search(text):
+            spoken=SPOKEN_INTERJECTIONS.get(rule['term'])
+            if spoken is None:
+                return None
+            text=pattern.sub(spoken,text)
+    return text
