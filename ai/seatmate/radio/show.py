@@ -100,6 +100,7 @@ class Segment:
     bgm: Track | None = None
     reason: str | None = None
     story: Story | None = None  # 사연 코너에서 읽은 온에어 사연
+    topic: str | None = None  # 사연·토크 코너의 주제(사연 바로 뒤 토크가 이어 받는다)
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -355,17 +356,21 @@ class RadioService:
             show.played_tracks.add(track.id)
             return Segment(segment_id, "song", track.duration_sec, track=track, reason=slot.reason)
 
-        # 사연·토크 코너는 고른 주제를 돌아가며 쓴다. 토크는 한 칸 밀어서 시작해 바로 앞 사연과 주제가 겹치지 않게 한다.
+        # 사연은 고른 주제를 돌아가며 쓴다. 사연 바로 뒤 토크는 그 사연의 주제로 이어 간다(주제는 다음 사연에서 바꾼다).
+        # 예전에는 토크를 한 칸 밀어 다른 주제로 시작했는데, 녹음에서 사연("의자 사러 갔다가 면접") 바로 뒤에 갑자기
+        # 연애 이야기가 나와 코너가 따로 노는 라디오처럼 들렸다(11/13).
         # 온에어 사연은 이 코너의 주제를 먼저 찾고, 없으면 다른 고른 주제, 그래도 없으면 온에어 순서대로 고른다.
         # 동승자가 있으면 사적인 주제(연애)는 돌림에서 빼고, 그 태그가 붙은 사연도 고르지 않는다(D 큐시트 요청).
         topics = shared_topics(show.topics, show.vehicle)
         avoid = frozenset(t for t in show.topics if t not in topics)
+        previous = show.produced[-1] if show.produced else None
         topic = topics[0]
         if slot.kind == "story":
             topic = topics[show.stories_made % len(topics)]
             show.stories_made += 1
         elif slot.kind == "talk":
-            topic = topics[(show.talks_made + 1) % len(topics)]
+            after_story = previous is not None and previous.kind == "story" and previous.topic in topics
+            topic = previous.topic if after_story else topics[(show.talks_made + 1) % len(topics)]  # type: ignore[union-attr,assignment]
             show.talks_made += 1
         story = None
         if slot.kind == "story" and self.stories is not None:
@@ -393,6 +398,7 @@ class RadioService:
                 reason=slot.reason,
                 hints=hints,
                 story=story,
+                previous=_previous_info(previous),
                 next_track_title=show.next_track.title if show.next_track else None,
                 next_track_artist=show.next_track.spoken_artist if show.next_track else None,
                 # 앞 코너는 소재만 알면 된다. 코너마다 첫머리 두 문장(사연이면 제목)만 넘긴다(통째로 넘기면 호출당 1,100토큰).
@@ -416,6 +422,7 @@ class RadioService:
             bgm=bgm,
             reason=slot.reason,
             story=story,
+            topic=topic,
         )
 
     # ---------- 도움 ----------
@@ -438,7 +445,11 @@ class RadioService:
         if show.vehicle is None or show.arrival_sec is None:
             return show.vehicle
         starts_at = sum(_length(segment) for segment in show.produced)
-        return {**show.vehicle, "remainingMin": max(0, round((show.arrival_sec - starts_at) / 60))}
+        remaining = max(0, round((show.arrival_sec - starts_at) / 60))
+        if remaining == show.vehicle.get("remainingMin"):
+            return show.vehicle
+        # 남은 시간을 다시 잰 값이면 받은 남은 거리는 옛 값이다. 그대로 넘기면 "3분 뒤 도착, 남은 5.6킬로미터"처럼 어긋난다.
+        return {**{k: v for k, v in show.vehicle.items() if k != "remainingKm"}, "remainingMin": remaining}
 
     def _played_sec(self, show: Show) -> float:
         """도착 시각을 잡을 때 쓰는 지금 재생 위치(편성 길이 단위, 방송 시작부터 초).
@@ -503,6 +514,19 @@ class RadioService:
     def end_all(self) -> None:
         for trip_id in list(self.shows):
             self.end(trip_id)
+
+
+def _previous_info(segment: Segment | None) -> dict[str, Any] | None:
+    """바로 앞 코너. 대본의 첫 문장이 여기서 이어 받는다(곡이면 곡 받는 말, 사연이면 그 장면에서 한 걸음)."""
+    if segment is None or segment.reason == "signal":
+        return None
+    if segment.kind == "song" and segment.track is not None:
+        return {"kind": "song", "song": segment.track.title, "artist": segment.track.spoken_artist}
+    sentences = split_sentences(" ".join(s.text for s in segment.sentences))
+    info: dict[str, Any] = {"kind": segment.kind, "lastLine": sentences[-1] if sentences else None}
+    if segment.story is not None:
+        info["storyTitle"] = segment.story.spoken_title
+    return info
 
 
 def _gist(segment: Segment) -> str:

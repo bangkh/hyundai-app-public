@@ -177,3 +177,12 @@ def test_the_corner_right_after_a_jam_mentions_it():
     assert problem is not None and "길 상황" in problem.message
     told = "올림픽대로가 막히기 시작했네요. " + plain
     assert check_script(lines(told), topic="직장", target_chars=40, has_facts=False, mention_traffic=True) is None
+
+
+def test_a_bridge_must_not_parrot_the_previous_last_line():
+    last = "오늘 하루도 정말 수고 많았어요."
+    text = f"{last} 이어서 오늘의 이야기 한 편 들려드릴게요. 팀장님께 사랑한다고 보냈습니다."
+    problem = check_script(lines(text), topic="직장", target_chars=50, has_facts=False, echo=last)
+    assert problem is not None and "따라 하지" in problem.message
+    fresh = "회사 얘기가 나온 김에 하나 더 해 볼게요. 오늘의 이야기, 팀장님께 사랑한다고 보냈습니다."
+    assert check_script(lines(fresh), topic="직장", target_chars=50, has_facts=False, echo=last) is None

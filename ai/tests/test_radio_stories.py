@@ -415,3 +415,19 @@ async def test_the_jam_line_comes_before_the_story_disclosure():
     spoken = await GeminiProducer(lambda: ScriptLlm([told]), FakeTts()).speak(request)
     text = " ".join(line.text for line in spoken)
     assert text.startswith(f"올림픽대로가 막히기 시작했네요. {parsed.disclosure} {FRAME['intro']}")
+
+
+async def test_the_disclosure_goes_right_before_the_story_is_introduced():
+    parsed = parse_story(post(content_kind="fiction", source="user-submitted", rights_status="licensed"))
+    bridged = {**FRAME, "intro": "방금 들으신 곡, 창밖의 비였어요. " + FRAME["intro"]}
+    spoken = await GeminiProducer(lambda: ScriptLlm([bridged]), FakeTts()).speak(replace(story_request(), story=parsed))
+    text = " ".join(line.text for line in spoken)
+    assert text.startswith(f"방금 들으신 곡, 창밖의 비였어요. {parsed.disclosure} 오늘의 이야기 한 편 들려드릴게요.")
+
+
+async def test_the_previous_corner_reaches_the_script_model():
+    previous = {"kind": "story", "lastLine": "의자는 잘못이 없어요.", "storyTitle": "의자 하나"}
+    llm = ScriptLlm([{"lines": [{"speaker": "A", "text": "의자 얘기 들으니 저도 생각나는 게 있어요. " * 3}]}])
+    await GeminiProducer(lambda: llm, FakeTts()).speak(replace(story_request(), kind="talk", story=None, previous=previous))
+    assert llm.requests[0].data["previous"] == previous
+    assert "previous는 바로 앞 코너다" in llm.requests[0].system

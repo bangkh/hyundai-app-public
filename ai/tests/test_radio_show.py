@@ -188,19 +188,21 @@ async def test_passenger_boarding_mid_show_changes_the_next_corners(tmp_path):
 
 async def test_scripts_get_the_remaining_time_at_air_time(tmp_path):
     """차량이 남은 시간을 다시 보내지 않아도, 뒤에 나가는 멘트일수록 남은 시간이 줄어든 값으로 대본에 넘긴다."""
-    seen = []
+    seen, recorded_vehicles = [], []
 
     class Recording(MockProducer):
         async def speak(self, request):
             seen.append((request.kind, (request.vehicle or {}).get("remainingMin")))
+            recorded_vehicles.append(request.vehicle)
             return await super().speak(request)
 
     store = AudioStore(tmp_path)
     service = RadioService(Recording(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
-    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 20, "destination": "집"})
+    show = service.start("trip-1", ("직장",), "warm_counsel", {"remainingMin": 20, "remainingKm": 9.5, "destination": "집"})
     await play_all(service, show)
     minutes = [minute for _, minute in seen]
     assert seen[0] == ("opening", 20) and seen[-1][0] == "closing"
+    assert "remainingKm" not in (recorded_vehicles[-1] or {})  # 다시 잰 남은 시간과 옛 남은 거리를 같이 넘기지 않는다
     assert minutes == sorted(minutes, reverse=True) and minutes[-1] < 20
     assert show.vehicle["remainingMin"] == 20  # 받은 차량 상황은 그대로 둔다
     service.end_all()
@@ -305,6 +307,30 @@ async def test_a_shorter_drive_skips_to_the_closing_without_replanning(tmp_path)
     service.end_all()
 
 
+async def test_each_corner_gets_the_corner_right_before_it(tmp_path):
+    """코너가 따로 놀지 않게 대본 모델에 바로 앞 코너를 넘긴다(곡이면 곡 받는 말, 사연이면 그 장면에서 이어 감)."""
+    seen = []
+
+    class Recording(MockProducer):
+        async def speak(self, request):
+            seen.append((request.kind, request.topic, request.previous))
+            return await super().speak(request)
+
+    store = AudioStore(tmp_path)
+    service = RadioService(Recording(time_scale=0), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: T0)
+    show = service.start("trip-1", ("자동차", "연애"), "warm_counsel", {"remainingMin": 30})
+    await play_all(service, show)
+    kinds = [kind for kind, _, _ in seen]
+    assert seen[0][2] is None  # 오프닝은 시그널 뒤라 이어 받지 않는다
+    after_song = seen[kinds.index("story")]
+    assert after_song[2]["kind"] == "song" and after_song[2]["song"]  # 곡 뒤 첫 사연은 곡을 받는다
+    story_at = kinds.index("story")
+    story_topic, talk = seen[story_at][1], seen[story_at + 1]
+    assert talk[0] == "talk" and talk[2]["kind"] == "story" and talk[2]["lastLine"]
+    assert talk[1] == story_topic  # 사연 바로 뒤 토크는 같은 주제
+    service.end_all()
+
+
 async def test_end_removes_show_and_its_voice_files(radio):
     show = radio.start("trip-1", ("직장",), "warm_counsel", None)
     await settle(show)
@@ -348,7 +374,7 @@ async def test_segment_without_voice_sends_text_for_on_device_tts(tmp_path):
     service.end_all()
 
 
-async def test_opening_names_all_topics_and_talks_take_turns(radio):
+async def test_opening_names_all_topics_and_a_talk_follows_its_story(radio):
     show = radio.start("trip-1", ("자동차", "연애", "IT"), "warm_counsel", {"remainingMin": 40})
     await settle(show)
     assert "오늘은 자동차, 연애, IT 이야기를 준비했어요." in show.produced[1].payload()["text"]
@@ -361,11 +387,11 @@ async def test_opening_names_all_topics_and_talks_take_turns(radio):
     corners = [s for s in show.produced if s.kind in ("story", "talk")]
     assert len(corners) >= 4
     texts = [c.payload()["text"] for c in corners[:4]]
-    # 사연과 토크는 주제를 따로 돈다. 토크는 한 칸 밀려 시작해서, 종류마다 주제가 하나로 굳지 않는다.
+    # 사연은 주제를 돌아가며 쓰고, 사연 바로 뒤 토크는 그 사연의 주제로 이어 간다(주제는 다음 사연에서 바꾼다).
     assert "중고차" in texts[0]  # 사연 1: 자동차
-    assert "작은 표현" in texts[1]  # 토크 1: 연애
+    assert "나만의 작은 방" in texts[1]  # 토크 1: 자동차(앞 사연에서 이어 감)
     assert "다툰 커플" in texts[2]  # 사연 2: 연애
-    assert "편리한 기술" in texts[3]  # 토크 2: IT
+    assert "작은 표현" in texts[3]  # 토크 2: 연애
 
 
 async def test_two_topics_alternate_within_stories_and_within_talks(radio):

@@ -33,6 +33,7 @@ BASE_PROMPT = """너는 20~30대를 위한 한국 개인 라디오의 대본 작
 - kind에 맞춘다. opening: 인사, 지금 상황 한두 마디, 오늘의 주제(showTopics) 소개. talk: topic에 맞는 이야기 한두 가지. story: "오늘의 이야기 한 편 들려드릴게요"처럼 소개하고 topic에 맞는 지어낸 이야기를 들려준 뒤 짧게 반응한다(누가 보냈다고 하지 않는다). closing: 도착 인사와 마무리.
 - 사연 본문이 없는 코너는 글자 수(targetChars)에 맞추고 많아도 20%를 넘기지 않는다. 사연 본문이 주어진 코너는 소개·반응의 자연스러운 마무리를 우선하고 글자 수를 채우려고 늘이지 않는다.
 - topic.rules를 지킨다. recentTexts(앞서 나간 코너의 첫머리)에서 다룬 소재와 표현은 다시 쓰지 않는다.
+- previous는 바로 앞 코너다. 첫 문장은 거기서 자연스럽게 이어 받는다. 곡이면 방금 나간 곡을 짧게 받고("방금 들으신 곡, 홀리즈나의 Wetlands였어요"), 사연이면 그 장면에서 한 걸음 이어 가고, 토크면 다음 이야기로 넘어가는 한마디를 한다. 이어 받는 말은 한 문장이고 앞 코너를 다시 요약하거나 lastLine을 그대로 따라 하지 않는다. 이 한마디는 recentTexts의 반복 금지에 걸리지 않는다. previous가 없으면(오프닝) 이어 받지 않는다.
 - nextSong이 있으면 마지막 문장에서 제목 그대로 소개한다(nextSongArtist가 있으면 "홀리즈나의 Going Home"처럼). 연주곡일 수 있으니 "부릅니다"라고 하지 않는다. 없으면 노래 이야기를 하지 않고, 곡 제목이나 가수를 지어내지 않는다.
 - 작별 인사와 방송 마무리는 closing에서만 한다.
 - problem이 있으면 앞 대본의 그 문제를 고쳐 다시 쓴다.
@@ -59,7 +60,7 @@ STORY_RULES = """
 사연 코너(story가 주어졌을 때)
 - 본문(story.body)은 프로그램이 따로 그대로 읽는다. 본문 전체를 다시 읽거나 소개에서 줄거리를 미리 요약하지 않는다.
 - angle: 사연의 한 장면을 가볍게 받아주거나 DJ 자신의 관찰·일상 장면으로 이어갈 생각 하나를 짧게 정한다. 각색된 사건을 사실처럼 추가하지 않는다. angle은 제작 메모이며 읽거나 자막에 넣지 않는다.
-- intro: 제목(story.title)을 넣어 한 문장으로 소개하고 줄거리는 말하지 않는다. hints.situationChanged가 있으면 그 앞에 바뀐 길 상황을 한마디 넣는다(예: "올림픽대로가 막히기 시작했네요."). fiction이 true면 "오늘의 이야기"로 소개하고 누가 보냈다고 하지 않는다. fiction이 false고 contentKind가 없으며 author가 있으면 author를 밝혀 소개한다.
+- intro: previous에서 이어 받는 한마디(hints.situationChanged가 있으면 바뀐 길 상황 한마디, 예: "올림픽대로가 막히기 시작했네요.") 다음에, 제목(story.title)을 넣은 소개 한 문장. 줄거리는 말하지 않는다. fiction이 true면 "오늘의 이야기"로 소개하고 누가 보냈다고 하지 않는다. fiction이 false고 contentKind가 없으며 author가 있으면 author를 밝혀 소개한다.
 - story.contentKind가 있으면 story.author는 출처 표기이므로 청취자가 직접 보낸 것처럼 소개하지 않는다. fiction·adaptation은 창작이 포함된 이야기, anecdote는 확인되지 않은 경험담, trivia는 제공 글의 질문이다. 내용과 반응을 검증된 실화·역사·상식으로 단정하지 않는다. story.disclosure는 프로그램이 소개 앞에 붙이므로 대본에 다시 쓰지 않는다.
 - reaction: 본문을 들은 DJ의 짧고 자연스러운 감상과 대화다. 사건·결말이나 인상적인 말을 한 번 가볍게 받아주는 것은 괜찮다. 같은 내용을 여러 문장이나 여러 턴에서 표현만 바꿔 되풀이하지 않는다. angle의 관찰, DJ 자신의 사소한 경험이나 가벼운 농담으로 이어가거나 자연스럽게 마무리한다. 사연 속 인물에게 없는 일을 지어 붙이지 않는다.
 - 1인 DJ는 하나의 감상이나 관찰을 한두 문장으로 말한다. 2인 DJ는 하나의 생각을 2~3턴으로 이어 받아치고 같은 뜻을 다시 말하지 않는다. 각자 사건을 한 번씩 요약하지 않는다. 분량보다 자연스러운 마무리를 우선한다. nextSong이 있으면 마지막에 소개한다.
@@ -181,12 +182,14 @@ def check_script(
     traffic: bool = True,
     max_chars: int | None = None,
     mention_traffic: bool = False,
+    echo: str | None = None,
 ) -> Problem | None:
     """allowed_latin: 영어로 써도 되는 말(다음 곡 제목·아티스트). 그 밖의 영어 단어는 한국어로 바꾸게 한다.
 
     next_song: 이 멘트 뒤에 나갈 곡 제목. 있으면 대본에 그 제목이 그대로 나와야 한다.
     traffic: 정체 정보(trafficDelayMin, jams)가 있는지. 없으면 막히는 길 이야기를 지어내지 않았는지 본다.
     mention_traffic: 길이 막히기 시작한 직후의 코너인지. 그렇다면 정체를 한마디라도 말했는지 본다(시연의 핵심 장면이다).
+    echo: 바로 앞 코너의 마지막 문장. 이어 받는다며 그 문장을 그대로 따라 했는지 본다.
     """
     raw = " ".join(line.text for line in lines)
     text = plain_text(raw)
@@ -208,6 +211,8 @@ def check_script(
         return Problem(f'진행자 상투어나 교훈조("{found.group(0)}")를 빼고, 구체적인 장면으로 다시 쓴다', severe=False)
     if not traffic and _TRAFFIC.search(text):
         return Problem("정체 정보가 없으니 길이 막힌다는 말을 빼고 다시 쓴다", severe=False)
+    if echo and len(plain_text(echo)) >= 8 and plain_text(echo) in text:
+        return Problem("앞 코너의 마지막 말을 그대로 따라 하지 말고, 거기서 이어 받는 새 한마디로 시작한다", severe=False)
     if mention_traffic and not mentions_traffic(text):
         return Problem("길이 막히기 시작했으니 첫머리에 바뀐 길 상황을 한마디 넣는다", severe=False)
     if _SIGNAL_WORDS.search(text):
@@ -322,6 +327,7 @@ def check_story_frame(
     traffic: bool = True,
     content_kind: str | None = None,
     mention_traffic: bool = False,
+    echo: str | None = None,
 ) -> Problem | None:
     reaction = reaction_text(reaction)
     if content_kind is not None and _CLAIMS_REAL_SENDER.search(intro + " " + reaction):
@@ -337,6 +343,7 @@ def check_story_frame(
         next_song=next_song,
         traffic=traffic,
         mention_traffic=mention_traffic,
+        echo=echo,
         # 목표 100자는 대본을 짧게 요청하기 위한 값이다. 제목이 긴 사연·듀오의 자연스러운 반응이나
         # 곡 소개까지 160자로 제한해 불필요하게 여러 번 다시 쓰지 않도록 여유를 둔다.
         max_chars=max(320, len(plain_text(intro)) + 180, int(target_chars * 1.6)),

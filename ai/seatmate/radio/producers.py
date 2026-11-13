@@ -24,7 +24,6 @@ from .script import (
     ScriptLine,
     check_script,
     check_story_frame,
-    mentions_traffic,
     parse_script,
     parse_story_frame,
     plain_text,
@@ -59,6 +58,7 @@ class ScriptRequest:
     next_track_title: str | None = None  # 이 멘트 다음에 나갈 곡
     next_track_artist: str | None = None  # 그 곡의 아티스트(DJ가 읽는 이름)
     recent_texts: tuple[str, ...] = field(default_factory=tuple)  # 이번 방송에서 앞서 한 멘트(반복 방지)
+    previous: dict[str, Any] | None = None  # 바로 앞 코너(kind, lastLine, storyTitle 또는 song·artist). 첫 문장이 이어 받는다
 
 
 @dataclass(frozen=True)
@@ -220,14 +220,15 @@ def _situation(request: ScriptRequest) -> dict[str, Any] | None:
     return situation
 
 
-def _with_disclosure(intro: str, disclosure: str, request: ScriptRequest) -> str:
-    """사연 분류 안내("창작 사연이에요.")를 소개 앞에 붙인다. 길이 막히기 시작한 직후라 소개 첫 문장이 길 상황이면
-    그 뒤에 붙인다("올림픽대로가 막히기 시작했네요. 창작 사연이에요. 오늘의 이야기…").
+def _with_disclosure(intro: str, disclosure: str, title: str) -> str:
+    """사연 분류 안내("창작 사연이에요.")를 사연을 소개하는 문장 바로 앞에 붙인다.
+
+    소개는 앞 코너에서 이어 받는 말이나 바뀐 길 상황으로 시작할 수 있다. 안내를 맨 앞에 붙이면
+    "창작 사연이에요. 올림픽대로가 막히기 시작했네요. 오늘의 이야기…"처럼 어색해진다.
     """
     sentences = split_sentences(intro)
-    if _traffic_just_changed(request) and len(sentences) > 1 and mentions_traffic(sentences[0]):
-        return " ".join([sentences[0], disclosure, *sentences[1:]])
-    return f"{disclosure} {intro}"
+    at = next((i for i, s in enumerate(sentences) if title in s or "이야기" in s or "사연" in s), 0)
+    return " ".join([*sentences[:at], disclosure, *sentences[at:]])
 
 
 def _traffic_just_changed(request: ScriptRequest) -> bool:
@@ -400,6 +401,7 @@ class GeminiProducer:
                 next_song=request.next_track_title,
                 traffic=_has_traffic(request),
                 mention_traffic=_traffic_just_changed(request),
+                echo=(request.previous or {}).get("lastLine"),
             )
             if found is None:
                 return lines
@@ -460,6 +462,7 @@ class GeminiProducer:
                 next_song=request.next_track_title,
                 traffic=_has_traffic(request),
                 mention_traffic=_traffic_just_changed(request),
+                echo=(request.previous or {}).get("lastLine"),
                 content_kind=story.content_kind,
             )
             if found is None:
@@ -480,7 +483,7 @@ class GeminiProducer:
         fixed_intro, fixed_reaction = mock_story_frame(story)
         intro = _without_body(intro, story.body) or fixed_intro  # type: ignore[assignment]
         if story.disclosure and not intro.startswith(story.disclosure):
-            intro = _with_disclosure(intro, story.disclosure, request)
+            intro = _with_disclosure(intro, story.disclosure, story.spoken_title)
         reaction = _without_body(reaction, story.body) or fixed_reaction
         if not isinstance(reaction, str):  # 2인 토크: 사연 뒤 두 DJ가 주고받는 반응
             return _with_next_song([ScriptLine("A", intro), ScriptLine("A", story.body), *reaction], request)
@@ -504,5 +507,6 @@ class GeminiProducer:
             "nextSong": request.next_track_title,
             "nextSongArtist": request.next_track_artist,
             "recentTexts": [text[:RECENT_CHARS] for text in request.recent_texts[-6:]] or None,
+            "previous": request.previous,
             "problem": problem,
         }
