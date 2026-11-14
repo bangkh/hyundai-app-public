@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -22,9 +25,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kr.seatmate.app.radio.VehicleRadioController
 import kr.seatmate.app.vehicle.Gear
 import kr.seatmate.app.vehicle.Jam
 import kr.seatmate.app.vehicle.Maneuver
@@ -42,6 +47,12 @@ import kr.seatmate.app.vehicle.VehicleState
  */
 class MainActivity : ComponentActivity() {
     private val state = mutableStateOf(VehicleState())
+    private val radioStatus = mutableStateOf("라디오 중단")
+    private val radioServer = mutableStateOf("http://10.0.2.2:8000")
+    private val radioToken = mutableStateOf("")
+    private val radioTopic = mutableStateOf("일상")
+    private val radioDuo = mutableStateOf(false)
+    private val radio by lazy { VehicleRadioController(this) { msg -> radioStatus.value = msg } }
     private val log = mutableStateListOf<String>()
     private val useMock = mutableStateOf(false)
     private val mock = MockVehicleSource()
@@ -49,6 +60,7 @@ class MainActivity : ComponentActivity() {
     private val adapter = VehicleEventAdapter { event ->
         Log.i(TAG, "EVENT ${event.type} ${event.state}")
         log.add(0, "★ ${event.type}")
+        radio.onEvent(event)
     }
 
     private val mockActions: List<Pair<String, (VehicleState) -> VehicleState>> = listOf(
@@ -86,7 +98,7 @@ class MainActivity : ComponentActivity() {
         useMock.value = mock
         source = (if (mock) this.mock else PleosVehicleSource(this)).also {
             it.start(
-                onState = { s -> state.value = s; adapter.update(s, SystemClock.elapsedRealtime()) },
+                onState = { s -> state.value = s; radio.onVehicle(s); adapter.update(s, SystemClock.elapsedRealtime()) },
                 onStatus = { msg -> Log.i(TAG, msg); log.add(0, msg) },
             )
         }
@@ -96,7 +108,42 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Screen() {
         val s = state.value
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("맞춤형 라디오", style = MaterialTheme.typography.headlineSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = radioServer.value, onValueChange = { radioServer.value = it },
+                    label = { Text("AI 서버 주소") }, singleLine = true, modifier = Modifier.weight(2f)
+                )
+                OutlinedTextField(
+                    value = radioToken.value, onValueChange = { radioToken.value = it },
+                    label = { Text("토큰") }, singleLine = true, modifier = Modifier.weight(1f),
+                    visualTransformation = PasswordVisualTransformation()
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("주제 " + radioTopic.value)
+                Button(onClick = {
+                    val topics = listOf("일상", "직장", "자동차", "게임", "IT", "군대", "잡학")
+                    val index = topics.indexOf(radioTopic.value)
+                    radioTopic.value = topics[(index + 1).coerceAtLeast(0) % topics.size]
+                }) { Text("주제 변경") }
+                Text("2인 DJ")
+                Switch(checked = radioDuo.value, onCheckedChange = { radioDuo.value = it })
+                Button(onClick = {
+                    radio.start(
+                        radioServer.value, radioToken.value, listOf(radioTopic.value),
+                        if (radioDuo.value) "cheerful_duo" else "warm_counsel"
+                    )
+                }) { Text("라디오 시작") }
+                Button(onClick = { radio.skip() }) { Text("건너뛰기") }
+                Button(onClick = { radio.stop() }) { Text("종료") }
+            }
+            Text("재생 상태: " + radioStatus.value)
+
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("옆자리 · 차량 이벤트", style = MaterialTheme.typography.headlineSmall)
                 Text("Mock")
@@ -121,12 +168,13 @@ class MainActivity : ComponentActivity() {
                 // Two samples back to back = a fast speed drop.
                 Button(onClick = { mock.update { it.copy(gear = Gear.DRIVE, speedKmh = 61.0) }; mock.update { it.copy(speedKmh = 20.0) } }) { Text("급제동") }
             }
-            LazyColumn { items(log) { Text(it) } }
+            log.take(15).forEach { Text(it) }
         }
     }
 
     override fun onDestroy() {
         source?.stop()
+        radio.release()
         super.onDestroy()
     }
 
