@@ -141,3 +141,12 @@ def test_audio_metadata(client):
 def test_recent_rating_cannot_be_spammed(client,radio):
     for _ in range(5):client.post('/api/feedback',json={'post_id':'demo-001','action':'like'})
     assert len(radio.store.get('feedback'))==1
+
+
+def test_spoken_softening_changes_only_standalone_interjections():
+    from app.profanity import soften_for_speech
+    assert soften_for_speech('젠장, 버스를 놓쳤다.', 0) == '이런, 버스를 놓쳤다.'
+    assert soften_for_speech('아침이었다. 씨발, 또 늦었다.', 0) == '아침이었다. 이런, 또 늦었다.'
+    assert soften_for_speech('그는 씨발이라고 말했다.', 0) is None
+    assert soften_for_speech('친구가 씨발, 이라고 했다.', 0) is None
+    assert soften_for_speech('그 씨발놈이 왔다.', 0) is None
