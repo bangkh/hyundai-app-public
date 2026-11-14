@@ -1,7 +1,7 @@
 import hashlib
 import re
 from .models import Profile
-from .profanity import matches, soften
+from .profanity import matches, soften_for_speech
 
 AXES = ('profanity','sexual','violence','dark_humor')
 WORDS = {'profanity': [('젠장',1),('빌어먹을',2),('씨발',3)],
@@ -45,7 +45,8 @@ def eligible(post, profile: Profile):
     allowed = {a:min(limit,getattr(profile.axes,a)) for a in AXES}
     if any(sev[a]>allowed[a] for a in AXES if a!='profanity'): return None
     if sev['profanity']>allowed['profanity']:
-        body=soften(body,allowed['profanity'])
+        body=soften_for_speech(body,allowed['profanity'])  # 라디오로 읽을 글이라 [순화] 표시를 남기지 않는다
+        if body is None: return None
         for word,score in WORDS['profanity']:
             if score>allowed['profanity']: body=body.replace(word,'이런')
         # Title is not rewritten. Exclude titles exceeding policy.

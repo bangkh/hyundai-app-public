@@ -32,6 +32,23 @@ def test_rights_never_bypassed(rights,radio):
 def test_profanity_softening(radio):
     p=copy.deepcopy(radio.posts[0]);p['body']='씨발, 버스를 놓쳤지만 다음 버스를 탔다.';p.update(inspect(p['body']))
     assert '씨발' not in eligible(p,Profile(level=0))
+
+def test_radio_body_never_carries_the_soften_marker(radio):
+    # 라디오는 본문을 소리 내어 읽는다. [순화]는 화면용 표시라 남기지 않고, 감탄사는 '이런'으로 읽는다.
+    p=copy.deepcopy(radio.posts[0]);p['body']='젠장, 그래도 웃고 넘겼다.';p.update(inspect(p['body']))
+    assert eligible(p,Profile(level=0,axes=Axes(profanity=0)))=='이런, 그래도 웃고 넘겼다.'
+
+def test_radio_leaves_out_posts_that_cannot_be_read_cleanly(radio):
+    # 문장 가운데 욕설은 지우면 문장이 깨지므로 라디오 목록에서 뺀다.
+    p=copy.deepcopy(radio.posts[0]);p['body']='그 개새끼가 오늘도 늦었다.';p.update(inspect(p['body']))
+    assert eligible(p,Profile(level=0,axes=Axes(profanity=0))) is None
+
+def test_no_radio_post_contains_the_soften_marker(client):
+    for level in range(3):
+        profile=client.get('/api/profile').json();profile.update(level=level,axes={**profile['axes'],'profanity':0})
+        assert client.patch('/api/profile',json=profile).status_code==200
+        items=client.get('/api/posts',params={'offset':0,'limit':150}).json()['items']
+        assert items and all('[순화]' not in p['body'] for p in items)
 def test_unseen_text_review(radio):
     assert radio.classifier.analyze({'title':'새로운 글','body':'아무 문제도 없어 보이는 문장'})['safety_status']=='review'
 def test_api_failure_closed(radio):
@@ -124,3 +141,12 @@ def test_audio_metadata(client):
 def test_recent_rating_cannot_be_spammed(client,radio):
     for _ in range(5):client.post('/api/feedback',json={'post_id':'demo-001','action':'like'})
     assert len(radio.store.get('feedback'))==1
+
+
+def test_spoken_softening_changes_only_standalone_interjections():
+    from app.profanity import soften_for_speech
+    assert soften_for_speech('젠장, 버스를 놓쳤다.', 0) == '이런, 버스를 놓쳤다.'
+    assert soften_for_speech('아침이었다. 씨발, 또 늦었다.', 0) == '아침이었다. 이런, 또 늦었다.'
+    assert soften_for_speech('그는 씨발이라고 말했다.', 0) is None
+    assert soften_for_speech('친구가 씨발, 이라고 했다.', 0) is None
+    assert soften_for_speech('그 씨발놈이 왔다.', 0) is None
