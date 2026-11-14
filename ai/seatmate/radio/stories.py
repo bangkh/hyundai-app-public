@@ -63,7 +63,11 @@ class StorySource(Protocol):
 
 def parse_story(item: Any) -> Story | None:
     """온에어 PostView 하나를 Story로. 형식이 틀리거나 너무 길면 None."""
-    if not is_plain_object(item) or item.get("safety_status") not in (None, "allow"):
+    if not is_plain_object(item) or item.get("safety_status") != "allow":
+        return None
+    # The upstream OnAir API filters rights and revocations, but a stale or
+    # incorrectly configured feed must never be able to bypass those checks.
+    if item.get("rights_status") not in ("owned_sample", "licensed") or item.get("source_deleted_at"):
         return None
     if not (isinstance(item.get("id"), str) and is_usable_text(item.get("title"), max_length=200)):
         return None
@@ -136,9 +140,12 @@ class OnAirStories:
             logger.warning("온에어 사연 목록 실패 %s", response.status_code)
             return None
         try:
-            items = response.json().get("items", [])
+            payload = response.json()
         except ValueError:
             logger.warning("온에어 응답이 JSON이 아님")
             return None
-        stories = [story for story in map(parse_story, items if isinstance(items, list) else []) if story is not None]
+        if not is_plain_object(payload) or not isinstance(payload.get("items"), list):
+            logger.warning("온에어 응답에 사연 목록(items)이 없음")
+            return None
+        stories = [story for story in map(parse_story, payload["items"]) if story is not None]
         return choose(stories, topics, used_ids, used_clusters, avoid)
