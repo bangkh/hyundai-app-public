@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Screen() {
         val s = state.value
+        val canConfigure = s.gear == Gear.PARK || (s.speedKmh != null && s.speedKmh < 1.0)
         Column(
             Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -116,11 +117,11 @@ class MainActivity : ComponentActivity() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = radioServer.value, onValueChange = { radioServer.value = it },
-                    label = { Text("AI 서버 주소") }, singleLine = true, modifier = Modifier.weight(2f)
+                    label = { Text("AI 서버 주소") }, singleLine = true, enabled = canConfigure, modifier = Modifier.weight(2f)
                 )
                 OutlinedTextField(
                     value = radioToken.value, onValueChange = { radioToken.value = it },
-                    label = { Text("토큰") }, singleLine = true, modifier = Modifier.weight(1f),
+                    label = { Text("토큰") }, singleLine = true, enabled = canConfigure, modifier = Modifier.weight(1f),
                     visualTransformation = PasswordVisualTransformation()
                 )
             }
@@ -130,19 +131,20 @@ class MainActivity : ComponentActivity() {
                     val topics = listOf("일상", "직장", "자동차", "게임", "IT", "군대", "잡학")
                     val index = topics.indexOf(radioTopic.value)
                     radioTopic.value = topics[(index + 1).coerceAtLeast(0) % topics.size]
-                }) { Text("주제 변경") }
+                }, enabled = canConfigure) { Text("주제 변경") }
                 Text("2인 DJ")
-                Switch(checked = radioDuo.value, onCheckedChange = { radioDuo.value = it })
+                Switch(checked = radioDuo.value, onCheckedChange = { radioDuo.value = it }, enabled = canConfigure)
                 Button(onClick = {
                     radio.start(
                         radioServer.value, radioToken.value, listOf(radioTopic.value),
                         if (radioDuo.value) "cheerful_duo" else "warm_counsel"
                     )
-                }) { Text("라디오 시작") }
+                }, enabled = canConfigure) { Text("라디오 시작") }
                 Button(onClick = { radio.skip() }) { Text("건너뛰기") }
                 Button(onClick = { radio.stop() }) { Text("종료") }
             }
             Text("재생 상태: " + radioStatus.value)
+            if (!canConfigure) Text("주행 중에는 서버 설정·DJ·주제 변경을 제한합니다.")
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("옆자리 · 차량 이벤트", style = MaterialTheme.typography.headlineSmall)
