@@ -1,0 +1,54 @@
+name: Radio checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-and-onair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install AI requirements
+        if: ${{ hashFiles('ai/pyproject.toml') != '' }}
+        working-directory: ai
+        run: |
+          python -m pip install -r requirements.txt pytest==9.2.0 pytest-asyncio==1.4.1.post1 ruff==0.17.3
+      - name: Test AI server
+        if: ${{ hashFiles('ai/pyproject.toml') != '' }}
+        working-directory: ai
+        run: |
+          python -m pytest -q
+          ruff check .
+          ruff format --check .
+      - name: Install OnAir requirements
+        if: ${{ hashFiles('community-radio/backend/requirements.txt') != '' }}
+        working-directory: community-radio/backend
+        run: python -m pip install -r requirements.txt
+      - name: Test OnAir filtering
+        if: ${{ hashFiles('community-radio/backend/requirements.txt') != '' }}
+        working-directory: community-radio/backend
+        run: python -m pytest -q
+
+  onair-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        if: ${{ hashFiles('community-radio/web/package-lock.json') != '' }}
+        working-directory: community-radio/web
+        run: npm ci
+      - name: Test frontend
+        if: ${{ hashFiles('community-radio/web/package-lock.json') != '' }}
+        working-directory: community-radio/web
+        run: |
+          npm test
+          npm run build
