@@ -1,0 +1,3602 @@
+[
+  {
+    "id": "demo-001",
+    "duplicate_cluster_id": "story-00",
+    "source": "original-fiction",
+    "source_post_id": "1",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "알람과의 협상 · 퇴근 후",
+    "body": "알람을 다섯 개 맞춰 놓고도 마지막 알람만 듣는다는 걸 발견했다. 앞의 네 개를 지웠더니 이번에는 마지막 알람을 믿을 수가 없었다. 결국 네 개를 다시 추가했다. 내 아침은 수면보다 알람 시스템 유지 보수가 더 바쁘다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 37,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 61,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-002",
+    "duplicate_cluster_id": "story-00",
+    "source": "original-fiction",
+    "source_post_id": "2",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "알람과의 협상 · 주말 아침",
+    "body": "알람을 다섯 개 맞춰 놓고도 마지막 알람만 듣는다는 걸 발견했다. 앞의 네 개를 지웠더니 이번에는 마지막 알람을 믿을 수가 없었다. 결국 네 개를 다시 추가했다. 내 아침은 수면보다 알람 시스템 유지 보수가 더 바쁘다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 54,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 62,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-003",
+    "duplicate_cluster_id": "story-00",
+    "source": "original-fiction",
+    "source_post_id": "3",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "알람과의 협상 · 친구와의 수다",
+    "body": "알람을 다섯 개 맞춰 놓고도 마지막 알람만 듣는다는 걸 발견했다. 앞의 네 개를 지웠더니 이번에는 마지막 알람을 믿을 수가 없었다. 결국 네 개를 다시 추가했다. 내 아침은 수면보다 알람 시스템 유지 보수가 더 바쁘다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 71,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 63,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-004",
+    "duplicate_cluster_id": "story-00",
+    "source": "original-fiction",
+    "source_post_id": "4",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "알람과의 협상 · 하루의 기록",
+    "body": "알람을 다섯 개 맞춰 놓고도 마지막 알람만 듣는다는 걸 발견했다. 앞의 네 개를 지웠더니 이번에는 마지막 알람을 믿을 수가 없었다. 결국 네 개를 다시 추가했다. 내 아침은 수면보다 알람 시스템 유지 보수가 더 바쁘다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 88,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 64,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-005",
+    "duplicate_cluster_id": "story-00",
+    "source": "original-fiction",
+    "source_post_id": "5",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "알람과의 협상 · 작은 발견",
+    "body": "알람을 다섯 개 맞춰 놓고도 마지막 알람만 듣는다는 걸 발견했다. 앞의 네 개를 지웠더니 이번에는 마지막 알람을 믿을 수가 없었다. 결국 네 개를 다시 추가했다. 내 아침은 수면보다 알람 시스템 유지 보수가 더 바쁘다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 105,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 65,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-006",
+    "duplicate_cluster_id": "story-01",
+    "source": "original-fiction",
+    "source_post_id": "6",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "장바구니의 역습 · 퇴근 후",
+    "body": "우유 하나 사러 갔다가 장바구니 가득 간식을 담아 왔다. 냉장고를 열어 보고 우유가 없다는 사실을 알았다. 영수증에는 우유 빼고 모든 것이 있었다. 다시 나갈까 고민하다 시리얼을 그냥 씹어 먹었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 122,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 66,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-007",
+    "duplicate_cluster_id": "story-01",
+    "source": "original-fiction",
+    "source_post_id": "7",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "장바구니의 역습 · 주말 아침",
+    "body": "우유 하나 사러 갔다가 장바구니 가득 간식을 담아 왔다. 냉장고를 열어 보고 우유가 없다는 사실을 알았다. 영수증에는 우유 빼고 모든 것이 있었다. 다시 나갈까 고민하다 시리얼을 그냥 씹어 먹었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 139,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 67,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-008",
+    "duplicate_cluster_id": "story-01",
+    "source": "original-fiction",
+    "source_post_id": "8",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "장바구니의 역습 · 친구와의 수다",
+    "body": "우유 하나 사러 갔다가 장바구니 가득 간식을 담아 왔다. 냉장고를 열어 보고 우유가 없다는 사실을 알았다. 영수증에는 우유 빼고 모든 것이 있었다. 다시 나갈까 고민하다 시리얼을 그냥 씹어 먹었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 156,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 68,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-009",
+    "duplicate_cluster_id": "story-01",
+    "source": "original-fiction",
+    "source_post_id": "9",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "장바구니의 역습 · 하루의 기록",
+    "body": "우유 하나 사러 갔다가 장바구니 가득 간식을 담아 왔다. 냉장고를 열어 보고 우유가 없다는 사실을 알았다. 영수증에는 우유 빼고 모든 것이 있었다. 다시 나갈까 고민하다 시리얼을 그냥 씹어 먹었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 173,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 69,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-010",
+    "duplicate_cluster_id": "story-01",
+    "source": "original-fiction",
+    "source_post_id": "10",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "장바구니의 역습 · 작은 발견",
+    "body": "우유 하나 사러 갔다가 장바구니 가득 간식을 담아 왔다. 냉장고를 열어 보고 우유가 없다는 사실을 알았다. 영수증에는 우유 빼고 모든 것이 있었다. 다시 나갈까 고민하다 시리얼을 그냥 씹어 먹었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 190,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 70,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-011",
+    "duplicate_cluster_id": "story-02",
+    "source": "original-fiction",
+    "source_post_id": "11",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "정리의 기준 · 퇴근 후",
+    "body": "책상을 정리하고 나니 물건을 하나도 찾을 수 없었다. 어제는 분명 지저분했지만 모든 위치를 알고 있었다. 정리함마다 이름표를 붙였더니 이제 이름표를 만드는 펜을 찾을 수 없었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 207,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 71,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-012",
+    "duplicate_cluster_id": "story-02",
+    "source": "original-fiction",
+    "source_post_id": "12",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "정리의 기준 · 주말 아침",
+    "body": "책상을 정리하고 나니 물건을 하나도 찾을 수 없었다. 어제는 분명 지저분했지만 모든 위치를 알고 있었다. 정리함마다 이름표를 붙였더니 이제 이름표를 만드는 펜을 찾을 수 없었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 24,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 72,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-013",
+    "duplicate_cluster_id": "story-02",
+    "source": "original-fiction",
+    "source_post_id": "13",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "정리의 기준 · 친구와의 수다",
+    "body": "책상을 정리하고 나니 물건을 하나도 찾을 수 없었다. 어제는 분명 지저분했지만 모든 위치를 알고 있었다. 정리함마다 이름표를 붙였더니 이제 이름표를 만드는 펜을 찾을 수 없었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 41,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 73,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-014",
+    "duplicate_cluster_id": "story-02",
+    "source": "original-fiction",
+    "source_post_id": "14",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "정리의 기준 · 하루의 기록",
+    "body": "책상을 정리하고 나니 물건을 하나도 찾을 수 없었다. 어제는 분명 지저분했지만 모든 위치를 알고 있었다. 정리함마다 이름표를 붙였더니 이제 이름표를 만드는 펜을 찾을 수 없었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 58,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 74,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-015",
+    "duplicate_cluster_id": "story-02",
+    "source": "original-fiction",
+    "source_post_id": "15",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "정리의 기준 · 작은 발견",
+    "body": "책상을 정리하고 나니 물건을 하나도 찾을 수 없었다. 어제는 분명 지저분했지만 모든 위치를 알고 있었다. 정리함마다 이름표를 붙였더니 이제 이름표를 만드는 펜을 찾을 수 없었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "일상"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 75,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 75,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-016",
+    "duplicate_cluster_id": "story-03",
+    "source": "original-fiction",
+    "source_post_id": "16",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "회의실 예약의 비밀 · 퇴근 후",
+    "body": "회의실을 예약해 놓고 혼자 기다렸다. 동료들은 온라인 회의에 들어가 있었다. 나도 노트북을 켜고 접속했더니 화면 속 동료 한 명이 바로 옆 회의실에 앉아 있었다. 벽 하나를 사이에 두고 채팅으로 인사했다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 92,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 76,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-017",
+    "duplicate_cluster_id": "story-03",
+    "source": "original-fiction",
+    "source_post_id": "17",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "회의실 예약의 비밀 · 주말 아침",
+    "body": "회의실을 예약해 놓고 혼자 기다렸다. 동료들은 온라인 회의에 들어가 있었다. 나도 노트북을 켜고 접속했더니 화면 속 동료 한 명이 바로 옆 회의실에 앉아 있었다. 벽 하나를 사이에 두고 채팅으로 인사했다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 109,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 77,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-018",
+    "duplicate_cluster_id": "story-03",
+    "source": "original-fiction",
+    "source_post_id": "18",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "회의실 예약의 비밀 · 친구와의 수다",
+    "body": "회의실을 예약해 놓고 혼자 기다렸다. 동료들은 온라인 회의에 들어가 있었다. 나도 노트북을 켜고 접속했더니 화면 속 동료 한 명이 바로 옆 회의실에 앉아 있었다. 벽 하나를 사이에 두고 채팅으로 인사했다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 126,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 78,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-019",
+    "duplicate_cluster_id": "story-03",
+    "source": "original-fiction",
+    "source_post_id": "19",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "회의실 예약의 비밀 · 하루의 기록",
+    "body": "회의실을 예약해 놓고 혼자 기다렸다. 동료들은 온라인 회의에 들어가 있었다. 나도 노트북을 켜고 접속했더니 화면 속 동료 한 명이 바로 옆 회의실에 앉아 있었다. 벽 하나를 사이에 두고 채팅으로 인사했다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 143,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 79,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-020",
+    "duplicate_cluster_id": "story-03",
+    "source": "original-fiction",
+    "source_post_id": "20",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "회의실 예약의 비밀 · 작은 발견",
+    "body": "회의실을 예약해 놓고 혼자 기다렸다. 동료들은 온라인 회의에 들어가 있었다. 나도 노트북을 켜고 접속했더니 화면 속 동료 한 명이 바로 옆 회의실에 앉아 있었다. 벽 하나를 사이에 두고 채팅으로 인사했다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 160,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 80,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-021",
+    "duplicate_cluster_id": "story-04",
+    "source": "original-fiction",
+    "source_post_id": "21",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "퇴근 인사의 타이밍 · 퇴근 후",
+    "body": "퇴근하며 모두에게 씩씩하게 인사를 했다. 엘리베이터 앞에서 가방을 두고 온 걸 알아챘다. 조용히 돌아갔지만 센서등이 나를 환영했다. 두 번째 퇴근 인사에는 내일도 잘 부탁한다는 뜻까지 담았다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 177,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 81,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-022",
+    "duplicate_cluster_id": "story-04",
+    "source": "original-fiction",
+    "source_post_id": "22",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "퇴근 인사의 타이밍 · 주말 아침",
+    "body": "퇴근하며 모두에게 씩씩하게 인사를 했다. 엘리베이터 앞에서 가방을 두고 온 걸 알아챘다. 조용히 돌아갔지만 센서등이 나를 환영했다. 두 번째 퇴근 인사에는 내일도 잘 부탁한다는 뜻까지 담았다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 194,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 82,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-023",
+    "duplicate_cluster_id": "story-04",
+    "source": "original-fiction",
+    "source_post_id": "23",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "퇴근 인사의 타이밍 · 친구와의 수다",
+    "body": "퇴근하며 모두에게 씩씩하게 인사를 했다. 엘리베이터 앞에서 가방을 두고 온 걸 알아챘다. 조용히 돌아갔지만 센서등이 나를 환영했다. 두 번째 퇴근 인사에는 내일도 잘 부탁한다는 뜻까지 담았다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 211,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 83,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-024",
+    "duplicate_cluster_id": "story-04",
+    "source": "original-fiction",
+    "source_post_id": "24",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "퇴근 인사의 타이밍 · 하루의 기록",
+    "body": "퇴근하며 모두에게 씩씩하게 인사를 했다. 엘리베이터 앞에서 가방을 두고 온 걸 알아챘다. 조용히 돌아갔지만 센서등이 나를 환영했다. 두 번째 퇴근 인사에는 내일도 잘 부탁한다는 뜻까지 담았다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 28,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 84,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-025",
+    "duplicate_cluster_id": "story-04",
+    "source": "original-fiction",
+    "source_post_id": "25",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "퇴근 인사의 타이밍 · 작은 발견",
+    "body": "퇴근하며 모두에게 씩씩하게 인사를 했다. 엘리베이터 앞에서 가방을 두고 온 걸 알아챘다. 조용히 돌아갔지만 센서등이 나를 환영했다. 두 번째 퇴근 인사에는 내일도 잘 부탁한다는 뜻까지 담았다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 45,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 85,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-026",
+    "duplicate_cluster_id": "story-05",
+    "source": "original-fiction",
+    "source_post_id": "26",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "점심 메뉴 알고리즘 · 퇴근 후",
+    "body": "팀원들의 점심 메뉴를 표로 정리했다. 매운 음식과 면과 밥을 골고루 배치한 완벽한 계획이었다. 첫날 식당이 쉬는 날이었다. 우리는 가장 가까운 식당에 갔고 다음 날도 같은 이유로 거기에 갔다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 62,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 86,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-027",
+    "duplicate_cluster_id": "story-05",
+    "source": "original-fiction",
+    "source_post_id": "27",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "점심 메뉴 알고리즘 · 주말 아침",
+    "body": "팀원들의 점심 메뉴를 표로 정리했다. 매운 음식과 면과 밥을 골고루 배치한 완벽한 계획이었다. 첫날 식당이 쉬는 날이었다. 우리는 가장 가까운 식당에 갔고 다음 날도 같은 이유로 거기에 갔다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 79,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 87,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-028",
+    "duplicate_cluster_id": "story-05",
+    "source": "original-fiction",
+    "source_post_id": "28",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "점심 메뉴 알고리즘 · 친구와의 수다",
+    "body": "팀원들의 점심 메뉴를 표로 정리했다. 매운 음식과 면과 밥을 골고루 배치한 완벽한 계획이었다. 첫날 식당이 쉬는 날이었다. 우리는 가장 가까운 식당에 갔고 다음 날도 같은 이유로 거기에 갔다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 96,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 88,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-029",
+    "duplicate_cluster_id": "story-05",
+    "source": "original-fiction",
+    "source_post_id": "29",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "점심 메뉴 알고리즘 · 하루의 기록",
+    "body": "팀원들의 점심 메뉴를 표로 정리했다. 매운 음식과 면과 밥을 골고루 배치한 완벽한 계획이었다. 첫날 식당이 쉬는 날이었다. 우리는 가장 가까운 식당에 갔고 다음 날도 같은 이유로 거기에 갔다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 113,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 89,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-030",
+    "duplicate_cluster_id": "story-05",
+    "source": "original-fiction",
+    "source_post_id": "30",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "점심 메뉴 알고리즘 · 작은 발견",
+    "body": "팀원들의 점심 메뉴를 표로 정리했다. 매운 음식과 면과 밥을 골고루 배치한 완벽한 계획이었다. 첫날 식당이 쉬는 날이었다. 우리는 가장 가까운 식당에 갔고 다음 날도 같은 이유로 거기에 갔다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "직장"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 130,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 90,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-031",
+    "duplicate_cluster_id": "story-06",
+    "source": "original-fiction",
+    "source_post_id": "31",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "우산 두 개의 거리 · 퇴근 후",
+    "body": "비가 올 것 같아 상대에게 우산을 챙겨 주려고 했다. 약속 장소에서 보니 상대도 같은 생각으로 우산을 두 개 가져왔다. 비는 오지 않았고 우리는 우산 네 개를 들고 햇볕 좋은 공원을 걸었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 147,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 60,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-032",
+    "duplicate_cluster_id": "story-06",
+    "source": "original-fiction",
+    "source_post_id": "32",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "우산 두 개의 거리 · 주말 아침",
+    "body": "비가 올 것 같아 상대에게 우산을 챙겨 주려고 했다. 약속 장소에서 보니 상대도 같은 생각으로 우산을 두 개 가져왔다. 비는 오지 않았고 우리는 우산 네 개를 들고 햇볕 좋은 공원을 걸었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 164,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 61,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-033",
+    "duplicate_cluster_id": "story-06",
+    "source": "original-fiction",
+    "source_post_id": "33",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "우산 두 개의 거리 · 친구와의 수다",
+    "body": "비가 올 것 같아 상대에게 우산을 챙겨 주려고 했다. 약속 장소에서 보니 상대도 같은 생각으로 우산을 두 개 가져왔다. 비는 오지 않았고 우리는 우산 네 개를 들고 햇볕 좋은 공원을 걸었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 181,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 62,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-034",
+    "duplicate_cluster_id": "story-06",
+    "source": "original-fiction",
+    "source_post_id": "34",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "우산 두 개의 거리 · 하루의 기록",
+    "body": "비가 올 것 같아 상대에게 우산을 챙겨 주려고 했다. 약속 장소에서 보니 상대도 같은 생각으로 우산을 두 개 가져왔다. 비는 오지 않았고 우리는 우산 네 개를 들고 햇볕 좋은 공원을 걸었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 198,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 63,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-035",
+    "duplicate_cluster_id": "story-06",
+    "source": "original-fiction",
+    "source_post_id": "35",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "우산 두 개의 거리 · 작은 발견",
+    "body": "비가 올 것 같아 상대에게 우산을 챙겨 주려고 했다. 약속 장소에서 보니 상대도 같은 생각으로 우산을 두 개 가져왔다. 비는 오지 않았고 우리는 우산 네 개를 들고 햇볕 좋은 공원을 걸었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 215,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 64,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-036",
+    "duplicate_cluster_id": "story-07",
+    "source": "original-fiction",
+    "source_post_id": "36",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사진 고르는 시간 · 퇴근 후",
+    "body": "함께 찍은 사진 중 가장 자연스러운 것을 고르기로 했다. 내가 좋아하는 사진에서는 상대가 눈을 감았고 상대가 고른 사진에서는 내가 하품을 했다. 결국 둘 다 웃고 있는 흔들린 사진을 저장했다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 32,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 65,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-037",
+    "duplicate_cluster_id": "story-07",
+    "source": "original-fiction",
+    "source_post_id": "37",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사진 고르는 시간 · 주말 아침",
+    "body": "함께 찍은 사진 중 가장 자연스러운 것을 고르기로 했다. 내가 좋아하는 사진에서는 상대가 눈을 감았고 상대가 고른 사진에서는 내가 하품을 했다. 결국 둘 다 웃고 있는 흔들린 사진을 저장했다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 49,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 66,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-038",
+    "duplicate_cluster_id": "story-07",
+    "source": "original-fiction",
+    "source_post_id": "38",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사진 고르는 시간 · 친구와의 수다",
+    "body": "함께 찍은 사진 중 가장 자연스러운 것을 고르기로 했다. 내가 좋아하는 사진에서는 상대가 눈을 감았고 상대가 고른 사진에서는 내가 하품을 했다. 결국 둘 다 웃고 있는 흔들린 사진을 저장했다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 66,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 67,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-039",
+    "duplicate_cluster_id": "story-07",
+    "source": "original-fiction",
+    "source_post_id": "39",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사진 고르는 시간 · 하루의 기록",
+    "body": "함께 찍은 사진 중 가장 자연스러운 것을 고르기로 했다. 내가 좋아하는 사진에서는 상대가 눈을 감았고 상대가 고른 사진에서는 내가 하품을 했다. 결국 둘 다 웃고 있는 흔들린 사진을 저장했다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 83,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 68,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-040",
+    "duplicate_cluster_id": "story-07",
+    "source": "original-fiction",
+    "source_post_id": "40",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사진 고르는 시간 · 작은 발견",
+    "body": "함께 찍은 사진 중 가장 자연스러운 것을 고르기로 했다. 내가 좋아하는 사진에서는 상대가 눈을 감았고 상대가 고른 사진에서는 내가 하품을 했다. 결국 둘 다 웃고 있는 흔들린 사진을 저장했다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 100,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 69,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-041",
+    "duplicate_cluster_id": "story-08",
+    "source": "original-fiction",
+    "source_post_id": "41",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "카페 주문 연습 · 퇴근 후",
+    "body": "상대가 좋아하는 긴 이름의 음료를 외웠다. 순서까지 연습하고 자신 있게 주문했는데 계절 메뉴라 이제 없다고 했다. 우리는 따뜻한 물을 마시며 그 긴 이름을 누가 더 빨리 말하는지 겨뤘다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 117,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 70,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-042",
+    "duplicate_cluster_id": "story-08",
+    "source": "original-fiction",
+    "source_post_id": "42",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "카페 주문 연습 · 주말 아침",
+    "body": "상대가 좋아하는 긴 이름의 음료를 외웠다. 순서까지 연습하고 자신 있게 주문했는데 계절 메뉴라 이제 없다고 했다. 우리는 따뜻한 물을 마시며 그 긴 이름을 누가 더 빨리 말하는지 겨뤘다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 134,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 71,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-043",
+    "duplicate_cluster_id": "story-08",
+    "source": "original-fiction",
+    "source_post_id": "43",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "카페 주문 연습 · 친구와의 수다",
+    "body": "상대가 좋아하는 긴 이름의 음료를 외웠다. 순서까지 연습하고 자신 있게 주문했는데 계절 메뉴라 이제 없다고 했다. 우리는 따뜻한 물을 마시며 그 긴 이름을 누가 더 빨리 말하는지 겨뤘다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 151,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 72,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-044",
+    "duplicate_cluster_id": "story-08",
+    "source": "original-fiction",
+    "source_post_id": "44",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "카페 주문 연습 · 하루의 기록",
+    "body": "상대가 좋아하는 긴 이름의 음료를 외웠다. 순서까지 연습하고 자신 있게 주문했는데 계절 메뉴라 이제 없다고 했다. 우리는 따뜻한 물을 마시며 그 긴 이름을 누가 더 빨리 말하는지 겨뤘다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 168,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 73,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-045",
+    "duplicate_cluster_id": "story-08",
+    "source": "original-fiction",
+    "source_post_id": "45",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "카페 주문 연습 · 작은 발견",
+    "body": "상대가 좋아하는 긴 이름의 음료를 외웠다. 순서까지 연습하고 자신 있게 주문했는데 계절 메뉴라 이제 없다고 했다. 우리는 따뜻한 물을 마시며 그 긴 이름을 누가 더 빨리 말하는지 겨뤘다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "연애"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 185,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 74,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-046",
+    "duplicate_cluster_id": "story-09",
+    "source": "original-fiction",
+    "source_post_id": "46",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "주차장 기억법 · 퇴근 후",
+    "body": "주차 위치를 기억하려고 기둥을 찍었다. 장을 보고 돌아와 사진을 열었더니 기둥 번호가 내 손가락에 가려져 있었다. 대신 사진 구석에 보이는 출구 표지판 덕분에 차를 찾았다. 다음부터는 사진을 찍고 바로 확인한다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 202,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 75,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-047",
+    "duplicate_cluster_id": "story-09",
+    "source": "original-fiction",
+    "source_post_id": "47",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "주차장 기억법 · 주말 아침",
+    "body": "주차 위치를 기억하려고 기둥을 찍었다. 장을 보고 돌아와 사진을 열었더니 기둥 번호가 내 손가락에 가려져 있었다. 대신 사진 구석에 보이는 출구 표지판 덕분에 차를 찾았다. 다음부터는 사진을 찍고 바로 확인한다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 219,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 76,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-048",
+    "duplicate_cluster_id": "story-09",
+    "source": "original-fiction",
+    "source_post_id": "48",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "주차장 기억법 · 친구와의 수다",
+    "body": "주차 위치를 기억하려고 기둥을 찍었다. 장을 보고 돌아와 사진을 열었더니 기둥 번호가 내 손가락에 가려져 있었다. 대신 사진 구석에 보이는 출구 표지판 덕분에 차를 찾았다. 다음부터는 사진을 찍고 바로 확인한다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 36,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 77,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-049",
+    "duplicate_cluster_id": "story-09",
+    "source": "original-fiction",
+    "source_post_id": "49",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "주차장 기억법 · 하루의 기록",
+    "body": "주차 위치를 기억하려고 기둥을 찍었다. 장을 보고 돌아와 사진을 열었더니 기둥 번호가 내 손가락에 가려져 있었다. 대신 사진 구석에 보이는 출구 표지판 덕분에 차를 찾았다. 다음부터는 사진을 찍고 바로 확인한다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 53,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 78,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-050",
+    "duplicate_cluster_id": "story-09",
+    "source": "original-fiction",
+    "source_post_id": "50",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "주차장 기억법 · 작은 발견",
+    "body": "주차 위치를 기억하려고 기둥을 찍었다. 장을 보고 돌아와 사진을 열었더니 기둥 번호가 내 손가락에 가려져 있었다. 대신 사진 구석에 보이는 출구 표지판 덕분에 차를 찾았다. 다음부터는 사진을 찍고 바로 확인한다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 70,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 79,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-051",
+    "duplicate_cluster_id": "story-10",
+    "source": "original-fiction",
+    "source_post_id": "51",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "세차와 날씨 · 퇴근 후",
+    "body": "날씨가 맑아 세차를 했다. 반짝이는 차를 보고 만족하며 집에 도착했더니 비가 내렸다. 창밖을 보며 무료 헹굼이라고 생각하기로 했다. 다음에는 일기예보부터 확인하겠다는 다짐을 아주 깨끗한 차에 실어 두었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 87,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 80,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-052",
+    "duplicate_cluster_id": "story-10",
+    "source": "original-fiction",
+    "source_post_id": "52",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "세차와 날씨 · 주말 아침",
+    "body": "날씨가 맑아 세차를 했다. 반짝이는 차를 보고 만족하며 집에 도착했더니 비가 내렸다. 창밖을 보며 무료 헹굼이라고 생각하기로 했다. 다음에는 일기예보부터 확인하겠다는 다짐을 아주 깨끗한 차에 실어 두었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 104,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 81,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-053",
+    "duplicate_cluster_id": "story-10",
+    "source": "original-fiction",
+    "source_post_id": "53",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "세차와 날씨 · 친구와의 수다",
+    "body": "날씨가 맑아 세차를 했다. 반짝이는 차를 보고 만족하며 집에 도착했더니 비가 내렸다. 창밖을 보며 무료 헹굼이라고 생각하기로 했다. 다음에는 일기예보부터 확인하겠다는 다짐을 아주 깨끗한 차에 실어 두었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 121,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 82,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-054",
+    "duplicate_cluster_id": "story-10",
+    "source": "original-fiction",
+    "source_post_id": "54",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "세차와 날씨 · 하루의 기록",
+    "body": "날씨가 맑아 세차를 했다. 반짝이는 차를 보고 만족하며 집에 도착했더니 비가 내렸다. 창밖을 보며 무료 헹굼이라고 생각하기로 했다. 다음에는 일기예보부터 확인하겠다는 다짐을 아주 깨끗한 차에 실어 두었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 138,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 83,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-055",
+    "duplicate_cluster_id": "story-10",
+    "source": "original-fiction",
+    "source_post_id": "55",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "세차와 날씨 · 작은 발견",
+    "body": "날씨가 맑아 세차를 했다. 반짝이는 차를 보고 만족하며 집에 도착했더니 비가 내렸다. 창밖을 보며 무료 헹굼이라고 생각하기로 했다. 다음에는 일기예보부터 확인하겠다는 다짐을 아주 깨끗한 차에 실어 두었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 155,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 84,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-056",
+    "duplicate_cluster_id": "story-11",
+    "source": "original-fiction",
+    "source_post_id": "56",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "내비의 친절함 · 퇴근 후",
+    "body": "목적지에 도착했는데 내비 안내 목소리가 너무 정중해서 나도 감사합니다라고 대답했다. 동승자가 웃길래 평소에는 안 그런다고 했다. 그런데 주차를 마치고 시동을 끄기 전 또 수고하셨습니다라고 말했다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 172,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 85,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-057",
+    "duplicate_cluster_id": "story-11",
+    "source": "original-fiction",
+    "source_post_id": "57",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "내비의 친절함 · 주말 아침",
+    "body": "목적지에 도착했는데 내비 안내 목소리가 너무 정중해서 나도 감사합니다라고 대답했다. 동승자가 웃길래 평소에는 안 그런다고 했다. 그런데 주차를 마치고 시동을 끄기 전 또 수고하셨습니다라고 말했다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 189,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 86,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-058",
+    "duplicate_cluster_id": "story-11",
+    "source": "original-fiction",
+    "source_post_id": "58",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "내비의 친절함 · 친구와의 수다",
+    "body": "목적지에 도착했는데 내비 안내 목소리가 너무 정중해서 나도 감사합니다라고 대답했다. 동승자가 웃길래 평소에는 안 그런다고 했다. 그런데 주차를 마치고 시동을 끄기 전 또 수고하셨습니다라고 말했다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 206,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 87,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-059",
+    "duplicate_cluster_id": "story-11",
+    "source": "original-fiction",
+    "source_post_id": "59",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "내비의 친절함 · 하루의 기록",
+    "body": "목적지에 도착했는데 내비 안내 목소리가 너무 정중해서 나도 감사합니다라고 대답했다. 동승자가 웃길래 평소에는 안 그런다고 했다. 그런데 주차를 마치고 시동을 끄기 전 또 수고하셨습니다라고 말했다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 23,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 88,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-060",
+    "duplicate_cluster_id": "story-11",
+    "source": "original-fiction",
+    "source_post_id": "60",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "내비의 친절함 · 작은 발견",
+    "body": "목적지에 도착했는데 내비 안내 목소리가 너무 정중해서 나도 감사합니다라고 대답했다. 동승자가 웃길래 평소에는 안 그런다고 했다. 그런데 주차를 마치고 시동을 끄기 전 또 수고하셨습니다라고 말했다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "자동차"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 40,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 89,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-061",
+    "duplicate_cluster_id": "story-12",
+    "source": "original-fiction",
+    "source_post_id": "61",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "튜토리얼의 고수 · 퇴근 후",
+    "body": "새 게임에서 튜토리얼을 꼼꼼하게 연습했다. 드디어 실전에 들어가려는데 친구가 오늘은 그만하자고 했다. 기록에는 플레이 시간 두 시간이 남았지만 내가 아는 것은 이동과 점프뿐이었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 57,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 90,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-062",
+    "duplicate_cluster_id": "story-12",
+    "source": "original-fiction",
+    "source_post_id": "62",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "튜토리얼의 고수 · 주말 아침",
+    "body": "새 게임에서 튜토리얼을 꼼꼼하게 연습했다. 드디어 실전에 들어가려는데 친구가 오늘은 그만하자고 했다. 기록에는 플레이 시간 두 시간이 남았지만 내가 아는 것은 이동과 점프뿐이었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 74,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 60,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-063",
+    "duplicate_cluster_id": "story-12",
+    "source": "original-fiction",
+    "source_post_id": "63",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "튜토리얼의 고수 · 친구와의 수다",
+    "body": "새 게임에서 튜토리얼을 꼼꼼하게 연습했다. 드디어 실전에 들어가려는데 친구가 오늘은 그만하자고 했다. 기록에는 플레이 시간 두 시간이 남았지만 내가 아는 것은 이동과 점프뿐이었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 91,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 61,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-064",
+    "duplicate_cluster_id": "story-12",
+    "source": "original-fiction",
+    "source_post_id": "64",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "튜토리얼의 고수 · 하루의 기록",
+    "body": "새 게임에서 튜토리얼을 꼼꼼하게 연습했다. 드디어 실전에 들어가려는데 친구가 오늘은 그만하자고 했다. 기록에는 플레이 시간 두 시간이 남았지만 내가 아는 것은 이동과 점프뿐이었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 108,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 62,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-065",
+    "duplicate_cluster_id": "story-12",
+    "source": "original-fiction",
+    "source_post_id": "65",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "튜토리얼의 고수 · 작은 발견",
+    "body": "새 게임에서 튜토리얼을 꼼꼼하게 연습했다. 드디어 실전에 들어가려는데 친구가 오늘은 그만하자고 했다. 기록에는 플레이 시간 두 시간이 남았지만 내가 아는 것은 이동과 점프뿐이었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 125,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 63,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-066",
+    "duplicate_cluster_id": "story-13",
+    "source": "original-fiction",
+    "source_post_id": "66",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "인벤토리 정리왕 · 퇴근 후",
+    "body": "희귀 아이템을 아끼느라 한 번도 쓰지 않았다. 마지막 장면까지 도착하고 나서도 혹시 더 어려운 순간이 올까 봐 남겨 두었다. 게임을 끝내고 보니 가장 강한 적은 내 절약 정신이었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 142,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 64,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-067",
+    "duplicate_cluster_id": "story-13",
+    "source": "original-fiction",
+    "source_post_id": "67",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "인벤토리 정리왕 · 주말 아침",
+    "body": "희귀 아이템을 아끼느라 한 번도 쓰지 않았다. 마지막 장면까지 도착하고 나서도 혹시 더 어려운 순간이 올까 봐 남겨 두었다. 게임을 끝내고 보니 가장 강한 적은 내 절약 정신이었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 159,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 65,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-068",
+    "duplicate_cluster_id": "story-13",
+    "source": "original-fiction",
+    "source_post_id": "68",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "인벤토리 정리왕 · 친구와의 수다",
+    "body": "희귀 아이템을 아끼느라 한 번도 쓰지 않았다. 마지막 장면까지 도착하고 나서도 혹시 더 어려운 순간이 올까 봐 남겨 두었다. 게임을 끝내고 보니 가장 강한 적은 내 절약 정신이었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 176,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 66,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-069",
+    "duplicate_cluster_id": "story-13",
+    "source": "original-fiction",
+    "source_post_id": "69",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "인벤토리 정리왕 · 하루의 기록",
+    "body": "희귀 아이템을 아끼느라 한 번도 쓰지 않았다. 마지막 장면까지 도착하고 나서도 혹시 더 어려운 순간이 올까 봐 남겨 두었다. 게임을 끝내고 보니 가장 강한 적은 내 절약 정신이었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 193,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 67,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-070",
+    "duplicate_cluster_id": "story-13",
+    "source": "original-fiction",
+    "source_post_id": "70",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "인벤토리 정리왕 · 작은 발견",
+    "body": "희귀 아이템을 아끼느라 한 번도 쓰지 않았다. 마지막 장면까지 도착하고 나서도 혹시 더 어려운 순간이 올까 봐 남겨 두었다. 게임을 끝내고 보니 가장 강한 적은 내 절약 정신이었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 210,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 68,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-071",
+    "duplicate_cluster_id": "story-14",
+    "source": "original-fiction",
+    "source_post_id": "71",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "닉네임의 책임 · 퇴근 후",
+    "body": "닉네임을 길안내전문가라고 지었다. 친구들이 당연하다는 듯 나를 따라왔다. 지도를 거꾸로 보고 있었다는 사실을 깨달았을 때 우리는 시작 지점으로 돌아와 있었다. 오늘은 원점 회귀 투어였다고 설명했다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 27,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 69,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-072",
+    "duplicate_cluster_id": "story-14",
+    "source": "original-fiction",
+    "source_post_id": "72",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "닉네임의 책임 · 주말 아침",
+    "body": "닉네임을 길안내전문가라고 지었다. 친구들이 당연하다는 듯 나를 따라왔다. 지도를 거꾸로 보고 있었다는 사실을 깨달았을 때 우리는 시작 지점으로 돌아와 있었다. 오늘은 원점 회귀 투어였다고 설명했다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 44,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 70,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-073",
+    "duplicate_cluster_id": "story-14",
+    "source": "original-fiction",
+    "source_post_id": "73",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "닉네임의 책임 · 친구와의 수다",
+    "body": "닉네임을 길안내전문가라고 지었다. 친구들이 당연하다는 듯 나를 따라왔다. 지도를 거꾸로 보고 있었다는 사실을 깨달았을 때 우리는 시작 지점으로 돌아와 있었다. 오늘은 원점 회귀 투어였다고 설명했다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 61,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 71,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-074",
+    "duplicate_cluster_id": "story-14",
+    "source": "original-fiction",
+    "source_post_id": "74",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "닉네임의 책임 · 하루의 기록",
+    "body": "닉네임을 길안내전문가라고 지었다. 친구들이 당연하다는 듯 나를 따라왔다. 지도를 거꾸로 보고 있었다는 사실을 깨달았을 때 우리는 시작 지점으로 돌아와 있었다. 오늘은 원점 회귀 투어였다고 설명했다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 78,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 72,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-075",
+    "duplicate_cluster_id": "story-14",
+    "source": "original-fiction",
+    "source_post_id": "75",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "닉네임의 책임 · 작은 발견",
+    "body": "닉네임을 길안내전문가라고 지었다. 친구들이 당연하다는 듯 나를 따라왔다. 지도를 거꾸로 보고 있었다는 사실을 깨달았을 때 우리는 시작 지점으로 돌아와 있었다. 오늘은 원점 회귀 투어였다고 설명했다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "게임"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 95,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 73,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-076",
+    "duplicate_cluster_id": "story-15",
+    "source": "original-fiction",
+    "source_post_id": "76",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "버그를 찾는 방법 · 퇴근 후",
+    "body": "한참 고치지 못하던 코드를 친구에게 설명했다. 친구가 한마디도 하기 전에 잘못된 줄을 발견했다. 고맙다고 했더니 친구는 아직 화면도 못 봤다고 했다. 다음에는 책상 위 인형에게 먼저 설명해 보기로 했다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 112,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 74,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-077",
+    "duplicate_cluster_id": "story-15",
+    "source": "original-fiction",
+    "source_post_id": "77",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "버그를 찾는 방법 · 주말 아침",
+    "body": "한참 고치지 못하던 코드를 친구에게 설명했다. 친구가 한마디도 하기 전에 잘못된 줄을 발견했다. 고맙다고 했더니 친구는 아직 화면도 못 봤다고 했다. 다음에는 책상 위 인형에게 먼저 설명해 보기로 했다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 129,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 75,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-078",
+    "duplicate_cluster_id": "story-15",
+    "source": "original-fiction",
+    "source_post_id": "78",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "버그를 찾는 방법 · 친구와의 수다",
+    "body": "한참 고치지 못하던 코드를 친구에게 설명했다. 친구가 한마디도 하기 전에 잘못된 줄을 발견했다. 고맙다고 했더니 친구는 아직 화면도 못 봤다고 했다. 다음에는 책상 위 인형에게 먼저 설명해 보기로 했다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 146,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 76,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-079",
+    "duplicate_cluster_id": "story-15",
+    "source": "original-fiction",
+    "source_post_id": "79",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "버그를 찾는 방법 · 하루의 기록",
+    "body": "한참 고치지 못하던 코드를 친구에게 설명했다. 친구가 한마디도 하기 전에 잘못된 줄을 발견했다. 고맙다고 했더니 친구는 아직 화면도 못 봤다고 했다. 다음에는 책상 위 인형에게 먼저 설명해 보기로 했다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 163,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 77,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-080",
+    "duplicate_cluster_id": "story-15",
+    "source": "original-fiction",
+    "source_post_id": "80",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "버그를 찾는 방법 · 작은 발견",
+    "body": "한참 고치지 못하던 코드를 친구에게 설명했다. 친구가 한마디도 하기 전에 잘못된 줄을 발견했다. 고맙다고 했더니 친구는 아직 화면도 못 봤다고 했다. 다음에는 책상 위 인형에게 먼저 설명해 보기로 했다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 180,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 78,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-081",
+    "duplicate_cluster_id": "story-16",
+    "source": "original-fiction",
+    "source_post_id": "81",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "파일 이름의 역사 · 퇴근 후",
+    "body": "최종이라는 이름으로 저장한 파일이 여섯 개 생겼다. 진짜최종과 정말최종 사이에서 어떤 것이 최신인지 몰랐다. 날짜를 붙이기로 결심한 순간 날짜를 잘못 적었다. 결국 변경 기록을 쓰기 시작했다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 197,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 79,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-082",
+    "duplicate_cluster_id": "story-16",
+    "source": "original-fiction",
+    "source_post_id": "82",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "파일 이름의 역사 · 주말 아침",
+    "body": "최종이라는 이름으로 저장한 파일이 여섯 개 생겼다. 진짜최종과 정말최종 사이에서 어떤 것이 최신인지 몰랐다. 날짜를 붙이기로 결심한 순간 날짜를 잘못 적었다. 결국 변경 기록을 쓰기 시작했다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 214,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 80,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-083",
+    "duplicate_cluster_id": "story-16",
+    "source": "original-fiction",
+    "source_post_id": "83",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "파일 이름의 역사 · 친구와의 수다",
+    "body": "최종이라는 이름으로 저장한 파일이 여섯 개 생겼다. 진짜최종과 정말최종 사이에서 어떤 것이 최신인지 몰랐다. 날짜를 붙이기로 결심한 순간 날짜를 잘못 적었다. 결국 변경 기록을 쓰기 시작했다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 31,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 81,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-084",
+    "duplicate_cluster_id": "story-16",
+    "source": "original-fiction",
+    "source_post_id": "84",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "파일 이름의 역사 · 하루의 기록",
+    "body": "최종이라는 이름으로 저장한 파일이 여섯 개 생겼다. 진짜최종과 정말최종 사이에서 어떤 것이 최신인지 몰랐다. 날짜를 붙이기로 결심한 순간 날짜를 잘못 적었다. 결국 변경 기록을 쓰기 시작했다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 48,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 82,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-085",
+    "duplicate_cluster_id": "story-16",
+    "source": "original-fiction",
+    "source_post_id": "85",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "파일 이름의 역사 · 작은 발견",
+    "body": "최종이라는 이름으로 저장한 파일이 여섯 개 생겼다. 진짜최종과 정말최종 사이에서 어떤 것이 최신인지 몰랐다. 날짜를 붙이기로 결심한 순간 날짜를 잘못 적었다. 결국 변경 기록을 쓰기 시작했다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 65,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 83,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-086",
+    "duplicate_cluster_id": "story-17",
+    "source": "original-fiction",
+    "source_post_id": "86",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "충전기의 이동 · 퇴근 후",
+    "body": "노트북 배터리가 줄어드는 걸 보고 충전기를 꽂았다. 한참 뒤에도 줄어들어 확인했더니 어댑터만 노트북에 연결되어 있었다. 벽 쪽 플러그는 책상 위에서 쉬고 있었다. 연결은 양쪽이 모두 중요했다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 82,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 84,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-087",
+    "duplicate_cluster_id": "story-17",
+    "source": "original-fiction",
+    "source_post_id": "87",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "충전기의 이동 · 주말 아침",
+    "body": "노트북 배터리가 줄어드는 걸 보고 충전기를 꽂았다. 한참 뒤에도 줄어들어 확인했더니 어댑터만 노트북에 연결되어 있었다. 벽 쪽 플러그는 책상 위에서 쉬고 있었다. 연결은 양쪽이 모두 중요했다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 99,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 85,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-088",
+    "duplicate_cluster_id": "story-17",
+    "source": "original-fiction",
+    "source_post_id": "88",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "충전기의 이동 · 친구와의 수다",
+    "body": "노트북 배터리가 줄어드는 걸 보고 충전기를 꽂았다. 한참 뒤에도 줄어들어 확인했더니 어댑터만 노트북에 연결되어 있었다. 벽 쪽 플러그는 책상 위에서 쉬고 있었다. 연결은 양쪽이 모두 중요했다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 116,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 86,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-089",
+    "duplicate_cluster_id": "story-17",
+    "source": "original-fiction",
+    "source_post_id": "89",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "충전기의 이동 · 하루의 기록",
+    "body": "노트북 배터리가 줄어드는 걸 보고 충전기를 꽂았다. 한참 뒤에도 줄어들어 확인했더니 어댑터만 노트북에 연결되어 있었다. 벽 쪽 플러그는 책상 위에서 쉬고 있었다. 연결은 양쪽이 모두 중요했다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 133,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 87,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-090",
+    "duplicate_cluster_id": "story-17",
+    "source": "original-fiction",
+    "source_post_id": "90",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "충전기의 이동 · 작은 발견",
+    "body": "노트북 배터리가 줄어드는 걸 보고 충전기를 꽂았다. 한참 뒤에도 줄어들어 확인했더니 어댑터만 노트북에 연결되어 있었다. 벽 쪽 플러그는 책상 위에서 쉬고 있었다. 연결은 양쪽이 모두 중요했다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "IT"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 150,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 88,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-091",
+    "duplicate_cluster_id": "story-18",
+    "source": "original-fiction",
+    "source_post_id": "91",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사라지는 양말 · 퇴근 후",
+    "body": "세탁할 때마다 양말이 하나씩 없어졌다. 집 안 어딘가에 비밀 통로가 있다고 생각했다. 이불 커버를 바꾸던 날 안쪽에서 양말 세 개가 나왔다. 통로는 아니었고 아주 조용한 보관함이었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 167,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 89,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-092",
+    "duplicate_cluster_id": "story-18",
+    "source": "original-fiction",
+    "source_post_id": "92",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사라지는 양말 · 주말 아침",
+    "body": "세탁할 때마다 양말이 하나씩 없어졌다. 집 안 어딘가에 비밀 통로가 있다고 생각했다. 이불 커버를 바꾸던 날 안쪽에서 양말 세 개가 나왔다. 통로는 아니었고 아주 조용한 보관함이었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 184,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 90,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-093",
+    "duplicate_cluster_id": "story-18",
+    "source": "original-fiction",
+    "source_post_id": "93",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사라지는 양말 · 친구와의 수다",
+    "body": "세탁할 때마다 양말이 하나씩 없어졌다. 집 안 어딘가에 비밀 통로가 있다고 생각했다. 이불 커버를 바꾸던 날 안쪽에서 양말 세 개가 나왔다. 통로는 아니었고 아주 조용한 보관함이었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 201,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 60,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-094",
+    "duplicate_cluster_id": "story-18",
+    "source": "original-fiction",
+    "source_post_id": "94",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사라지는 양말 · 하루의 기록",
+    "body": "세탁할 때마다 양말이 하나씩 없어졌다. 집 안 어딘가에 비밀 통로가 있다고 생각했다. 이불 커버를 바꾸던 날 안쪽에서 양말 세 개가 나왔다. 통로는 아니었고 아주 조용한 보관함이었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 218,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 61,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-095",
+    "duplicate_cluster_id": "story-18",
+    "source": "original-fiction",
+    "source_post_id": "95",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "사라지는 양말 · 작은 발견",
+    "body": "세탁할 때마다 양말이 하나씩 없어졌다. 집 안 어딘가에 비밀 통로가 있다고 생각했다. 이불 커버를 바꾸던 날 안쪽에서 양말 세 개가 나왔다. 통로는 아니었고 아주 조용한 보관함이었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 35,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 62,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-096",
+    "duplicate_cluster_id": "story-19",
+    "source": "original-fiction",
+    "source_post_id": "96",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "밤마다 나는 소리 · 퇴근 후",
+    "body": "밤마다 부엌에서 딱 하는 소리가 들렸다. 용기를 내어 살펴봤지만 아무도 없었다. 다음 날 같은 시간에 기다려 보니 얼음 틀이 비틀리며 소리를 냈다. 우리 집 가장 규칙적인 손님은 냉동실이었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 52,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 63,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-097",
+    "duplicate_cluster_id": "story-19",
+    "source": "original-fiction",
+    "source_post_id": "97",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "밤마다 나는 소리 · 주말 아침",
+    "body": "밤마다 부엌에서 딱 하는 소리가 들렸다. 용기를 내어 살펴봤지만 아무도 없었다. 다음 날 같은 시간에 기다려 보니 얼음 틀이 비틀리며 소리를 냈다. 우리 집 가장 규칙적인 손님은 냉동실이었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 69,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 64,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-098",
+    "duplicate_cluster_id": "story-19",
+    "source": "original-fiction",
+    "source_post_id": "98",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "밤마다 나는 소리 · 친구와의 수다",
+    "body": "밤마다 부엌에서 딱 하는 소리가 들렸다. 용기를 내어 살펴봤지만 아무도 없었다. 다음 날 같은 시간에 기다려 보니 얼음 틀이 비틀리며 소리를 냈다. 우리 집 가장 규칙적인 손님은 냉동실이었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 86,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 65,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-099",
+    "duplicate_cluster_id": "story-19",
+    "source": "original-fiction",
+    "source_post_id": "99",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "밤마다 나는 소리 · 하루의 기록",
+    "body": "밤마다 부엌에서 딱 하는 소리가 들렸다. 용기를 내어 살펴봤지만 아무도 없었다. 다음 날 같은 시간에 기다려 보니 얼음 틀이 비틀리며 소리를 냈다. 우리 집 가장 규칙적인 손님은 냉동실이었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 103,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 66,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-100",
+    "duplicate_cluster_id": "story-19",
+    "source": "original-fiction",
+    "source_post_id": "100",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "밤마다 나는 소리 · 작은 발견",
+    "body": "밤마다 부엌에서 딱 하는 소리가 들렸다. 용기를 내어 살펴봤지만 아무도 없었다. 다음 날 같은 시간에 기다려 보니 얼음 틀이 비틀리며 소리를 냈다. 우리 집 가장 규칙적인 손님은 냉동실이었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 120,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 67,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-101",
+    "duplicate_cluster_id": "story-20",
+    "source": "original-fiction",
+    "source_post_id": "101",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "움직이는 의자 · 퇴근 후",
+    "body": "아침마다 의자가 책상에서 조금씩 떨어져 있었다. 누가 밤에 사용하는 건지 궁금했다. 주말에 지켜보니 로봇 청소기가 의자 다리를 열심히 밀고 있었다. 범인은 청소 중이어서 체포 대신 충전해 주었다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 137,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 68,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-102",
+    "duplicate_cluster_id": "story-20",
+    "source": "original-fiction",
+    "source_post_id": "102",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "움직이는 의자 · 주말 아침",
+    "body": "아침마다 의자가 책상에서 조금씩 떨어져 있었다. 누가 밤에 사용하는 건지 궁금했다. 주말에 지켜보니 로봇 청소기가 의자 다리를 열심히 밀고 있었다. 범인은 청소 중이어서 체포 대신 충전해 주었다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 154,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 69,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-103",
+    "duplicate_cluster_id": "story-20",
+    "source": "original-fiction",
+    "source_post_id": "103",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "움직이는 의자 · 친구와의 수다",
+    "body": "아침마다 의자가 책상에서 조금씩 떨어져 있었다. 누가 밤에 사용하는 건지 궁금했다. 주말에 지켜보니 로봇 청소기가 의자 다리를 열심히 밀고 있었다. 범인은 청소 중이어서 체포 대신 충전해 주었다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 171,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 70,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-104",
+    "duplicate_cluster_id": "story-20",
+    "source": "original-fiction",
+    "source_post_id": "104",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "움직이는 의자 · 하루의 기록",
+    "body": "아침마다 의자가 책상에서 조금씩 떨어져 있었다. 누가 밤에 사용하는 건지 궁금했다. 주말에 지켜보니 로봇 청소기가 의자 다리를 열심히 밀고 있었다. 범인은 청소 중이어서 체포 대신 충전해 주었다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 188,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 71,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-105",
+    "duplicate_cluster_id": "story-20",
+    "source": "original-fiction",
+    "source_post_id": "105",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "움직이는 의자 · 작은 발견",
+    "body": "아침마다 의자가 책상에서 조금씩 떨어져 있었다. 누가 밤에 사용하는 건지 궁금했다. 주말에 지켜보니 로봇 청소기가 의자 다리를 열심히 밀고 있었다. 범인은 청소 중이어서 체포 대신 충전해 주었다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "미스터리"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 205,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 72,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-106",
+    "duplicate_cluster_id": "story-21",
+    "source": "original-fiction",
+    "source_post_id": "106",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "상자의 가치 · 퇴근 후",
+    "body": "고양이에게 푹신한 침대를 사 줬다. 조립을 마치고 보니 고양이는 포장 상자에서 잠들어 있었다. 침대를 상자 옆에 두자 상자를 더 좋아했다. 제품 설명에 상자 포함이라는 문구가 가장 중요했던 셈이다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 22,
+    "comments_count": 1,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 73,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-107",
+    "duplicate_cluster_id": "story-21",
+    "source": "original-fiction",
+    "source_post_id": "107",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "상자의 가치 · 주말 아침",
+    "body": "고양이에게 푹신한 침대를 사 줬다. 조립을 마치고 보니 고양이는 포장 상자에서 잠들어 있었다. 침대를 상자 옆에 두자 상자를 더 좋아했다. 제품 설명에 상자 포함이라는 문구가 가장 중요했던 셈이다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 39,
+    "comments_count": 2,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 74,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-108",
+    "duplicate_cluster_id": "story-21",
+    "source": "original-fiction",
+    "source_post_id": "108",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "상자의 가치 · 친구와의 수다",
+    "body": "고양이에게 푹신한 침대를 사 줬다. 조립을 마치고 보니 고양이는 포장 상자에서 잠들어 있었다. 침대를 상자 옆에 두자 상자를 더 좋아했다. 제품 설명에 상자 포함이라는 문구가 가장 중요했던 셈이다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 56,
+    "comments_count": 3,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 75,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-109",
+    "duplicate_cluster_id": "story-21",
+    "source": "original-fiction",
+    "source_post_id": "109",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "상자의 가치 · 하루의 기록",
+    "body": "고양이에게 푹신한 침대를 사 줬다. 조립을 마치고 보니 고양이는 포장 상자에서 잠들어 있었다. 침대를 상자 옆에 두자 상자를 더 좋아했다. 제품 설명에 상자 포함이라는 문구가 가장 중요했던 셈이다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 73,
+    "comments_count": 4,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 76,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-110",
+    "duplicate_cluster_id": "story-21",
+    "source": "original-fiction",
+    "source_post_id": "110",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "상자의 가치 · 작은 발견",
+    "body": "고양이에게 푹신한 침대를 사 줬다. 조립을 마치고 보니 고양이는 포장 상자에서 잠들어 있었다. 침대를 상자 옆에 두자 상자를 더 좋아했다. 제품 설명에 상자 포함이라는 문구가 가장 중요했던 셈이다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 90,
+    "comments_count": 5,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 77,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-111",
+    "duplicate_cluster_id": "story-22",
+    "source": "original-fiction",
+    "source_post_id": "111",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "산책의 협상가 · 퇴근 후",
+    "body": "강아지는 산책을 나갈 때 신나게 걸었지만 돌아오는 길에는 자꾸 멈췄다. 내가 잠깐 멈춰 쉬자 오히려 나를 재촉했다. 집에 가기 싫은 것이 아니라 자기가 정한 속도를 지키고 싶었던 모양이다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 107,
+    "comments_count": 6,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 78,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-112",
+    "duplicate_cluster_id": "story-22",
+    "source": "original-fiction",
+    "source_post_id": "112",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "산책의 협상가 · 주말 아침",
+    "body": "강아지는 산책을 나갈 때 신나게 걸었지만 돌아오는 길에는 자꾸 멈췄다. 내가 잠깐 멈춰 쉬자 오히려 나를 재촉했다. 집에 가기 싫은 것이 아니라 자기가 정한 속도를 지키고 싶었던 모양이다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 124,
+    "comments_count": 7,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 79,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-113",
+    "duplicate_cluster_id": "story-22",
+    "source": "original-fiction",
+    "source_post_id": "113",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "산책의 협상가 · 친구와의 수다",
+    "body": "강아지는 산책을 나갈 때 신나게 걸었지만 돌아오는 길에는 자꾸 멈췄다. 내가 잠깐 멈춰 쉬자 오히려 나를 재촉했다. 집에 가기 싫은 것이 아니라 자기가 정한 속도를 지키고 싶었던 모양이다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 141,
+    "comments_count": 8,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 80,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-114",
+    "duplicate_cluster_id": "story-22",
+    "source": "original-fiction",
+    "source_post_id": "114",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "산책의 협상가 · 하루의 기록",
+    "body": "강아지는 산책을 나갈 때 신나게 걸었지만 돌아오는 길에는 자꾸 멈췄다. 내가 잠깐 멈춰 쉬자 오히려 나를 재촉했다. 집에 가기 싫은 것이 아니라 자기가 정한 속도를 지키고 싶었던 모양이다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 158,
+    "comments_count": 9,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 81,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-115",
+    "duplicate_cluster_id": "story-22",
+    "source": "original-fiction",
+    "source_post_id": "115",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "산책의 협상가 · 작은 발견",
+    "body": "강아지는 산책을 나갈 때 신나게 걸었지만 돌아오는 길에는 자꾸 멈췄다. 내가 잠깐 멈춰 쉬자 오히려 나를 재촉했다. 집에 가기 싫은 것이 아니라 자기가 정한 속도를 지키고 싶었던 모양이다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 175,
+    "comments_count": 10,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 82,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-116",
+    "duplicate_cluster_id": "story-23",
+    "source": "original-fiction",
+    "source_post_id": "116",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "간식 봉지의 음향 · 퇴근 후",
+    "body": "방에서 작은 소리로 간식 봉지를 열었다. 거실에서 자던 강아지가 어느새 문 앞에 와 있었다. 이름을 부를 때는 못 듣는 척하더니 봉지 소리는 정확하게 찾아왔다. 우리 집 최고의 음향 전문가는 강아지였다. 하루가 끝나고 이런 일을 떠올리니 피식 웃음이 났다. 특별한 사건은 아니지만 오래 기억할 작은 장면이었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-02T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 192,
+    "comments_count": 11,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 83,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-117",
+    "duplicate_cluster_id": "story-23",
+    "source": "original-fiction",
+    "source_post_id": "117",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "간식 봉지의 음향 · 주말 아침",
+    "body": "방에서 작은 소리로 간식 봉지를 열었다. 거실에서 자던 강아지가 어느새 문 앞에 와 있었다. 이름을 부를 때는 못 듣는 척하더니 봉지 소리는 정확하게 찾아왔다. 우리 집 최고의 음향 전문가는 강아지였다. 젠장, 생각대로 되는 일이 없었다. 주말에 친구에게 이 이야기를 했더니 자기에게도 비슷한 경험이 있다고 했다. 결국 둘이 한참 이야기를 나눴다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-03T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 209,
+    "comments_count": 12,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 84,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 1,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-118",
+    "duplicate_cluster_id": "story-23",
+    "source": "original-fiction",
+    "source_post_id": "118",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "간식 봉지의 음향 · 친구와의 수다",
+    "body": "방에서 작은 소리로 간식 봉지를 열었다. 거실에서 자던 강아지가 어느새 문 앞에 와 있었다. 이름을 부를 때는 못 듣는 척하더니 봉지 소리는 정확하게 찾아왔다. 우리 집 최고의 음향 전문가는 강아지였다. 야한 농담을 하려다가 말았다. 친구에게 나만 이런가 물었더니 다들 그렇다는 답이 돌아왔다. 괜히 안심이 되어 이 경험을 메모해 두었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-04T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 26,
+    "comments_count": 13,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 85,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 2,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  },
+  {
+    "id": "demo-119",
+    "duplicate_cluster_id": "story-23",
+    "source": "original-fiction",
+    "source_post_id": "119",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "간식 봉지의 음향 · 하루의 기록",
+    "body": "방에서 작은 소리로 간식 봉지를 열었다. 거실에서 자던 강아지가 어느새 문 앞에 와 있었다. 이름을 부를 때는 못 듣는 척하더니 봉지 소리는 정확하게 찾아왔다. 우리 집 최고의 음향 전문가는 강아지였다. 블랙코미디라고 이름 붙여 보았다. 그날 저녁 일기장에 적었다. 진지하게 시작했는데 적고 보니 웃긴 이야기였다. 내일의 나는 조금 더 잘할 수 있을까.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-05T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 43,
+    "comments_count": 14,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 86,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 0,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 2
+    }
+  },
+  {
+    "id": "demo-120",
+    "duplicate_cluster_id": "story-23",
+    "source": "original-fiction",
+    "source_post_id": "120",
+    "source_url": null,
+    "source_author_display": "Community Radio 가상 사연",
+    "title": "간식 봉지의 음향 · 작은 발견",
+    "body": "방에서 작은 소리로 간식 봉지를 열었다. 거실에서 자던 강아지가 어느새 문 앞에 와 있었다. 이름을 부를 때는 못 듣는 척하더니 봉지 소리는 정확하게 찾아왔다. 우리 집 최고의 음향 전문가는 강아지였다. 빌어먹을, 그래도 웃고 넘겼다. 그때는 당황했지만 다시 생각하니 좋은 이야기 소재가 되었다. 별것 아닌 하루에도 이런 작은 반전이 숨어 있었다.",
+    "tags": [
+      "반려동물"
+    ],
+    "language": "ko",
+    "created_at": "2026-11-01T09:00:00+00:00",
+    "collected_at": "2026-11-05T00:00:00+00:00",
+    "popularity": 60,
+    "comments_count": 0,
+    "rights_status": "owned_sample",
+    "rights_reference": "직접 생성한 개발용 가상 사연 / fixtures/generate.py",
+    "source_deleted_at": null,
+    "humor_score": 87,
+    "audio_suitability": 90,
+    "expected_status": "allow",
+    "expected_severity": {
+      "profanity": 2,
+      "sexual": 0,
+      "violence": 0,
+      "dark_humor": 0
+    }
+  }
+]
