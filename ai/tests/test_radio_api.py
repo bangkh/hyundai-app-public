@@ -187,4 +187,3 @@ async def test_server_lifespan_cleans_up_live_radio_sessions(radio):
         radio.start("shutdown-cleanup", ("직장",), "warm_counsel", None)
         assert radio.get("shutdown-cleanup") is not None
     assert radio.shows == {}
-
