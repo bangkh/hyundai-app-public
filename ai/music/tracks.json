@@ -1,0 +1,229 @@
+{
+  "about": "라디오 곡 목록. 모두 Free Music Archive의 CC0(퍼블릭 도메인) 곡이라 저작자 표시 의무 없이 상업적 이용·변경이 가능하다. 그래도 앱 크레딧과 DJ 곡 소개에 아티스트를 밝힌다. 파일은 scripts/fetch_music.py로 files/에 받는다(git에 올리지 않음). 태그는 제목·앨범 장르·아티스트가 붙인 분위기 표시를 보고 정했다.",
+  "checked": "2026-11-08: 곡마다 FMA 트랙 페이지의 라이선스가 creativecommons.org/publicdomain/zero/1.0 인 것을 확인함",
+  "tracks": [
+    {
+      "id": "going-home",
+      "title": "Going Home",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Public Domain Lofi",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/going-home-2/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/QdFLnSYEYDIThwBrSukcnPloklLuCyXGkkwYclJE.mp3",
+      "file": "going-home.mp3",
+      "durationSec": 150.0,
+      "tags": [
+        "evening",
+        "calm"
+      ]
+    },
+    {
+      "id": "tokyo-sunset",
+      "title": "Tokyo Sunset",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Public Domain Lofi",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Xnd9Hr5AVzB68IlWcImKtXPlwCePD2G2m8ZFSVj4.mp3",
+      "file": "tokyo-sunset.mp3",
+      "durationSec": 139.0,
+      "tags": [
+        "evening",
+        "calm"
+      ]
+    },
+    {
+      "id": "ease-into-night",
+      "title": "Ease into Night",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Public Domain Lofi",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/XobMN43VCXdGmXCTuVc964P0O4gzMe0p2RoPTLKC.mp3",
+      "file": "ease-into-night.mp3",
+      "durationSec": 151.9,
+      "tags": [
+        "night",
+        "evening",
+        "calm"
+      ]
+    },
+    {
+      "id": "wetlands",
+      "title": "Wetlands",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Public Domain Lofi",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/wetlands-lofi-calm-relaxed/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4ZpahEeu0NHfAIjJXrlAvVUg8C4y71ycbjonRGke.mp3",
+      "file": "wetlands.mp3",
+      "durationSec": 164.0,
+      "tags": [
+        "rain",
+        "calm"
+      ]
+    },
+    {
+      "id": "calm-currents",
+      "title": "Calm Currents",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Public Domain Lofi",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/calm-currents-lofi-relax-calm/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4rKapZUMNnNSPAOvpjlfSH6B5Ib8rgEWdvjnM7C6.mp3",
+      "file": "calm-currents.mp3",
+      "durationSec": 147.6,
+      "tags": [
+        "rain",
+        "calm"
+      ]
+    },
+    {
+      "id": "moon-unit",
+      "title": "Moon Unit",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Public Domain Lofi",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/moon-unit-lofi-reflection-dreamy/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/CbNZO1QUuJq1f50RHzZ5kykNj1hdqT04UaWOYSNf.mp3",
+      "file": "moon-unit.mp3",
+      "durationSec": 172.2,
+      "tags": [
+        "night",
+        "calm"
+      ]
+    },
+    {
+      "id": "bubbles",
+      "title": "Bubbles",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Public Domain Lofi",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/bubbles-lofi-bright-relaxed/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/zh5usndkyEfVvKOz8dvsrCd1Ga0jfz4xIcLUendD.mp3",
+      "file": "bubbles.mp3",
+      "durationSec": 147.6,
+      "tags": [
+        "bright"
+      ]
+    },
+    {
+      "id": "cold-salt-water",
+      "title": "Cold (Salt) Water",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "OCEAN MEMORY ( Lo-fi Chill )",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/ocean-memory-lo-fi-chill/cold-salt-water/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/IFLlWlpbcoM1IKpR2h0mM5dPUrnPCXly2OiWztyA.mp3",
+      "file": "cold-salt-water.mp3",
+      "durationSec": 153.4,
+      "tags": [
+        "rain"
+      ]
+    },
+    {
+      "id": "roof-tops",
+      "title": "Roof Tops",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "Summer Air ( Lo-fi )",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/summer-air-lo-fi/roof-tops/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2hFTiuqYI7onbLzpi9ldoBP8AYeuStsCUxTqm6vd.mp3",
+      "file": "roof-tops.mp3",
+      "durationSec": 214.5,
+      "tags": [
+        "bright",
+        "morning"
+      ]
+    },
+    {
+      "id": "we-drove-all-night",
+      "title": "We Drove All Night",
+      "artist": "HoliznaCC0",
+      "spokenArtist": "홀리즈나",
+      "album": "We Drove All Night - Game Soundtrack",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/holiznacc0/we-drove-all-night-game-soundtrack/we-drove-all-night/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/m0FGlg9TFoyweOePWHw8uvhqA5s7rXgR4pScZat4.mp3",
+      "file": "we-drove-all-night.mp3",
+      "durationSec": 157.9,
+      "tags": [
+        "night",
+        "bright"
+      ]
+    },
+    {
+      "id": "go-to-the-picnic",
+      "title": "Go to the Picnic",
+      "artist": "Loyalty Freak Music",
+      "spokenArtist": "로열티 프릭 뮤직",
+      "album": "POSITIVE ATTITUDE !",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/Loyalty_Freak_Music/POSITIVE_ATTITUDE_/Loyalty_Freak_Music_-_POSITIVE_ATTITUDE__-_01_Go_to_the_Picnic/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Loyalty_Freak_Music/POSITIVE_ATTITUDE_/Loyalty_Freak_Music_-_01_-_Go_to_the_Picnic.mp3",
+      "file": "go-to-the-picnic.mp3",
+      "durationSec": 187.0,
+      "tags": [
+        "bright",
+        "morning"
+      ]
+    },
+    {
+      "id": "sweet-sun",
+      "title": "Sweet Sun",
+      "artist": "Loyalty Freak Music",
+      "spokenArtist": "로열티 프릭 뮤직",
+      "album": "POSITIVE ATTITUDE !",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/Loyalty_Freak_Music/POSITIVE_ATTITUDE_/Loyalty_Freak_Music_-_POSITIVE_ATTITUDE__-_04_Sweet_Sun/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Loyalty_Freak_Music/POSITIVE_ATTITUDE_/Loyalty_Freak_Music_-_04_-_Sweet_Sun.mp3",
+      "file": "sweet-sun.mp3",
+      "durationSec": 119.5,
+      "tags": [
+        "bright",
+        "morning"
+      ]
+    },
+    {
+      "id": "traveling-in-your-mind",
+      "title": "Traveling in Your Mind",
+      "artist": "Loyalty Freak Music",
+      "spokenArtist": "로열티 프릭 뮤직",
+      "album": "TO CHILL AND STAY AWAKE",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/Loyalty_Freak_Music/TO_CHILL_AND_STAY_AWAKE/Loyalty_Freak_Music_-_TO_CHILL_AND_STAY_AWAKE_-_05_Traveling_in_your_mind/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Loyalty_Freak_Music/TO_CHILL_AND_STAY_AWAKE/Loyalty_Freak_Music_-_05_-_Traveling_in_your_mind.mp3",
+      "file": "traveling-in-your-mind.mp3",
+      "durationSec": 236.6,
+      "tags": [
+        "night",
+        "calm"
+      ]
+    },
+    {
+      "id": "barque-sur-le-lac",
+      "title": "Barque sur le lac",
+      "artist": "Komiku",
+      "spokenArtist": "코미쿠",
+      "album": "It's time for adventure !",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freemusicarchive.org/music/Komiku/Its_time_for_adventure_/Komiku_-_Its_time_for_adventure_-_04_Barque_sur_le_lac/",
+      "fileUrl": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Komiku/Its_time_for_adventure_/Komiku_-_04_-_Barque_sur_le_lac.mp3",
+      "file": "barque-sur-le-lac.mp3",
+      "durationSec": 205.9,
+      "tags": [
+        "calm",
+        "morning"
+      ]
+    }
+  ]
+}

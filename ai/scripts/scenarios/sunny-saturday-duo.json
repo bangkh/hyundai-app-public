@@ -1,0 +1,22 @@
+{
+  "name": "sunny-saturday-duo",
+  "title": "맑은 토요일 오후, 친구 만나러 가는 길",
+  "summary": "신나는 2인 토크 맛보기. 맑은 토요일 오후, 혼자 친구 집에 가는 9분 남짓한 길. 곡은 미리 듣기 파일에서 앞부분만 넣는다(RADIO_PREVIEW_SONG_SEC).",
+  "clockStart": "2026-11-07T14:20",
+  "topics": ["일상", "직장"],
+  "dj": "cheerful_duo",
+  "mix": "talk",
+  "vehicle": {
+    "remainingMin": 9,
+    "remainingKm": 4.8,
+    "destination": "친구 집",
+    "region": "마포구 연남동",
+    "wiperOn": false,
+    "outsideTempC": 16,
+    "occupants": 1,
+    "passengerSeated": false,
+    "gear": "DRIVE",
+    "source": "mock"
+  },
+  "events": []
+}

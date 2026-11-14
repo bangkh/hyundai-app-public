@@ -1,0 +1,9 @@
+# 키가 든 파일(.env, deploy/.env)이 이미지에 들어가지 않게 한다.
+**/.env*
+deploy
+.venv
+tests
+scripts
+**/__pycache__
+.pytest_cache
+.ruff_cache

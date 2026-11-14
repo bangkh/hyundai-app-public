@@ -1,0 +1,11 @@
+# SITE_ADDRESS가 도메인(예: api.example.com)이면 Caddy가 HTTPS 인증서를 자동으로 받는다.
+# 도메인이 없으면 :80으로 두고 HTTP로만 연다.
+#
+# 대답은 SSE(text/event-stream)로 문장마다 보낸다. Caddy는 이 형식을 버퍼링 없이 바로 넘기므로
+# 따로 설정하지 않는다. encode(압축)는 스트림을 묶을 수 있어 넣지 않는다.
+{$SITE_ADDRESS} {
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy ai:8000
+}

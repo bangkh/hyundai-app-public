@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-asyncio==1.4.1.post1
+ruff==0.17.3
+miniaudio==1.71  # scripts/radio_preview.py가 MP3 곡을 섞을 때만 쓴다(서버는 쓰지 않음)

@@ -1,0 +1,44 @@
+{
+  "name": "rainy-friday-short",
+  "title": "비 오는 금요일 퇴근길(짧은 판)",
+  "summary": "비 오는 금요일 퇴근길을 10분 운행으로 줄인 판. 3분째 정체로 3분 늦어지고, 도착 5분 전에 클로징한다. 곡은 미리 듣기 파일에서 앞부분만 넣는다(RADIO_PREVIEW_SONG_SEC). 음성 합성은 7번 안팎.",
+  "clockStart": "2026-11-06T18:40",
+  "topics": ["직장", "연애"],
+  "dj": "warm_counsel",
+  "vehicle": {
+    "remainingMin": 10,
+    "remainingKm": 5.6,
+    "destination": "집",
+    "region": "강남구 역삼동",
+    "wiperOn": true,
+    "outsideTempC": 11,
+    "occupants": 1,
+    "passengerSeated": false,
+    "gear": "DRIVE",
+    "source": "mock"
+  },
+  "events": [
+    {
+      "atMin": 3,
+      "type": "TRAFFIC_AHEAD",
+      "note": "올림픽대로 정체로 도착이 3분 늦어짐",
+      "vehicle": {
+        "remainingMin": 10,
+        "remainingKm": 4.1,
+        "region": "강남구 압구정동",
+        "route": { "delayMin": 3, "jams": [{ "level": "HEAVY", "roadName": "올림픽대로" }] }
+      }
+    },
+    {
+      "atMin": 8,
+      "type": "ARRIVING_SOON",
+      "note": "도착 5분 전",
+      "vehicle": {
+        "remainingMin": 5,
+        "remainingKm": 2.0,
+        "region": "강동구 천호동",
+        "route": { "delayMin": 0, "jams": [] }
+      }
+    }
+  ]
+}

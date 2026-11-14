@@ -20,3 +20,11 @@ local.properties
 __pycache__/
 .venv/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+
+# 라디오 시제품 결과물
+ai/prototype/out/
+
+# 라디오 곡 파일(ai/scripts/fetch_music.py로 받는다. 목록과 라이선스는 ai/music/tracks.json)
+ai/music/files/
