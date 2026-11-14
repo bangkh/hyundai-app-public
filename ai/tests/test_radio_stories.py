@@ -72,20 +72,15 @@ def test_parse_story_fails_closed_if_rights_or_moderation_are_not_approved(chang
 
 @pytest.mark.parametrize("payload", [None, [], {"items": None}, {"items": {}}, {"items": "not a list"}])
 async def test_onair_client_handles_malformed_successful_responses(payload):
-    async with httpx.AsyncClient(
-        transport=httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
-    ) as http:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(200, json=payload))) as http:
         source = OnAirStories("http://127.0.0.1:8001", http=http)
         assert await source.pick(("일상",), set(), set()) is None
 
 
 async def test_onair_client_handles_non_json_success_response():
-    async with httpx.AsyncClient(
-        transport=httpx.MockTransport(lambda request: httpx.Response(200, text="{broken"))
-    ) as http:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(200, text="{broken"))) as http:
         source = OnAirStories("http://127.0.0.1:8001", http=http)
         assert await source.pick(("일상",), set(), set()) is None
-
 
 @pytest.mark.parametrize(
     ("kind", "fiction", "notice"),
