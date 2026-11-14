@@ -68,8 +68,8 @@ class VehicleRadioController(
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var ttsSpeaking = false
+    private var ttsUtteranceKey: String? = null
     private var ttsStartedAt = 0L
-    private var focused = false
     private var hasFocus = false
     private var completedSec = 0.0
     private var serverDone = false
@@ -195,7 +195,6 @@ class VehicleRadioController(
         reportedRule = null
         audioManager.abandonAudioFocusRequest(focusRequest)
         hasFocus = false
-        focused = false
         api = null
         tripId = null
         if (oldApi != null && oldId != null) {
@@ -292,11 +291,11 @@ class VehicleRadioController(
                         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                             override fun onStart(utteranceId: String?) {}
                             override fun onDone(utteranceId: String?) {
-                                main.post { if (utteranceId == current?.segmentId && ttsSpeaking) finishClip("음성 완료") }
+                                main.post { if (utteranceId == ttsUtteranceKey && ttsSpeaking) finishClip("음성 완료") }
                             }
                             @Deprecated("Deprecated in Java")
                             override fun onError(utteranceId: String?) {
-                                main.post { if (utteranceId == current?.segmentId && ttsSpeaking) finishClip("TTS 오류") }
+                                main.post { if (utteranceId == ttsUtteranceKey && ttsSpeaking) finishClip("TTS 오류") }
                             }
                         })
                         applyPolicy()
@@ -331,7 +330,8 @@ class VehicleRadioController(
                 } else if (clip.url == null && ttsReady && !ttsSpeaking) {
                     ttsSpeaking = true
                     ttsStartedAt = SystemClock.elapsedRealtime()
-                    tts?.speak(clip.text, TextToSpeech.QUEUE_FLUSH, null, clip.segmentId)
+                    ttsUtteranceKey = UUID.randomUUID().toString()
+                    tts?.speak(clip.text, TextToSpeech.QUEUE_FLUSH, null, ttsUtteranceKey)
                 }
             }
             RadioAction.HOLD -> {
@@ -377,6 +377,7 @@ class VehicleRadioController(
 
     private fun clearAudio() {
         ttsSpeaking = false
+        ttsUtteranceKey = null
         tts?.stop()
         player?.run {
             try { stop() } catch (_: Exception) {}
