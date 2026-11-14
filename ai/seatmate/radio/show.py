@@ -242,6 +242,8 @@ class RadioService:
         return show
 
     def get(self, trip_id: str) -> Show | None:
+        # A single abandoned trip must expire even when the next request is not /start.
+        self.cleanup_expired()
         return self.shows.get(trip_id)
 
     def note_position(self, show: Show, position_sec: float) -> None:
@@ -506,6 +508,10 @@ class RadioService:
         if extra:
             logger.info("도착까지 %.0f초 남아 편성을 늘림 %s: %s", gap, show.trip_id, [slot.kind for slot in extra])
             show.pending = extra + show.pending
+
+    def cleanup_expired(self) -> None:
+        """Remove idle sessions and their generated audio, including without new starts."""
+        self._sweep(self.now())
 
     def _sweep(self, now: int) -> None:
         for trip_id in [t for t, s in self.shows.items() if now - s.last_activity_at >= IDLE_TTL_MS]:
