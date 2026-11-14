@@ -1,117 +1,118 @@
-# 옆자리 (Seatmate)
+# 사담
 
-> 혼자 운전해도, 혼자가 아닌 시간.
+> 청취자는 나 한 명. 차 안의 사적인 라디오.
 
-동승자가 없거나 졸릴 때 동승자 역할을 해 주는 Pleos Connect 차량용 앱입니다. 차량 데이터로 안전하게 주행 중인지 판단하고, 그런 순간에만 먼저 말을 걸고 대화를 나눕니다.
+**내 관심사와 지금 내 운행에 맞춰 AI DJ가 나 한 사람에게만 말을 거는, 20~30대를 위한 차 안의 사적인 라디오입니다.**
 
-현대자동차그룹 차량용 앱 개발 공모전 출품작이며, 현재 개발을 시작하는 단계입니다.
+현대자동차그룹 차량용 앱 개발 공모전 출품작이며, Pleos Connect에서 동작하는 차량용 앱과 AI 방송 서버로 이루어져 있습니다. 이름 '사담(私談)'은 나와 DJ가 나누는 사적인 이야기라는 뜻입니다.
 
-## 핵심 아이디어
+## 무엇을 하나요
 
-- **동승자 역할:** 혼자 운전하거나 졸릴 때 대화 상대가 되어 준다.
-- **말할 타이밍은 차량 데이터로 정한다:** 착석, 문, 속도, 기어 같은 차량 데이터를 보고 지금 말해도 되는지 판단한다.
-- **필요한 기능을 실행한다:** 대화 중에 필요한 기능을 도구 호출(Tool Calling)로 수행한다.
+- **내 취향으로 짜는 방송:** 관심사 11개 중 고른 주제로 사연과 토크를 채우고, DJ는 차분한 1인 DJ와 주고받는 2인 DJ 중에서 고릅니다. 곡은 날씨와 시간대에 맞춰 고릅니다.
+- **나에게만 하는 말:** DJ는 "여러분"처럼 여럿을 부르지 않고 한 사람에게 말합니다. 남은 시간, 지나는 동네, 막히는 길처럼 지금 나만 겪는 상황을 말에 담고, 코너마다 앞 코너를 이어 받습니다.
+- **지금 내 운행에 맞춘 편성:** 목적지까지 남은 시간으로 오프닝·사연·토크·음악·클로징을 편성하고 도착 직전에 끝맺습니다. 각 멘트는 나가기 약 90초 전에 그 순간의 차량 상황으로 만듭니다.
+- **사적인 시간을 지키는 방송:** 동승자가 타면 함께 듣는 분위기로 바꾸고 사적인 주제를 줄입니다. 정확한 위치(위도·경도)는 서버로 보내지 않습니다.
+- **운전이 먼저인 재생:** 방향지시등이나 안내 지점에서는 멘트만 잠시 멈추고, 급제동·경고등·후진 때는 소리를 모두 멈춥니다. 이 판단은 서버가 아니라 차 안의 앱이 합니다.
 
-## 기존 서비스와 다른 점
+## 구성
 
-| 서비스 | 성격 | 먼저 말 걸기 | 동승자 유무 인식 | 말하면 안 되는 순간 판단 | 운행 간 기억 |
-|---|---|---|---|---|---|
-| **옆자리** | 빈 조수석을 채우는 대화 상대 | ○ 안부·대화 | ○ 착석 데이터 | ○ 회전·차선 변경·길 안내·경고 때 침묵 | ○ |
-| Gleo AI (현대, Pleos 기본 탑재) | 부르면 명령을 수행하는 비서 | 확인 못 함 | 말한 사람의 좌석 구분 | 언급 없음 | 언급 없음 |
-| 에이닷 오토 (SKT, 르노 필랑트) | 정보·업무를 먼저 챙겨 주는 비서 | ○ 일정 기반 목적지, 미세먼지 시 창문 닫기 | 언급 없음 | 언급 없음 | ✕ 한 대화 안에서만 |
-| Grok (테슬라) | 성격을 고를 수 있는 대화형 AI | 확인 못 함 | 언급 없음 | 언급 없음 | 언급 없음 |
-| 에너자이 | 자동차 회사에 납품하는 온디바이스 음성 비서 기술 | ✕ | 언급 없음 | 언급 없음 | 언급 없음 |
-
-음성으로 공조·창문·내비게이션을 조작하는 기능은 위 서비스 대부분이 이미 제공한다. 옆자리는 기능 실행을 동승자 역할에 필요한 범위로만 쓴다. 예: 졸릴 때 휴게소를 경유지로 추가, 환기.
-
-**차별점**
-
-1. 착석 데이터로 **동승자가 없을 때만** 대화 상대가 된다.
-2. 차량 데이터로 **말하면 안 되는 순간을 판단해 침묵**한다.
-3. **운행과 운행 사이를 기억**한다. 출근길에 나눈 이야기를 퇴근길 안부로 잇는다.
-
-> Gleo AI는 부르면 오는 비서, 옆자리는 상황을 보고 먼저 말을 거는 동승자.
-
-출처: [Gleo AI](https://www.heraldk.com/article/2026052016554565137) · [에이닷 오토](https://news.sktelecom.com/221639) · [Grok](https://insideevs.com/news/765676/tesla-grok-ai-launch-july/) · [에너자이](https://enerzai.com/ko/resources/blog/%EC%B0%A8%EB%9F%89%EC%9A%A9-%EC%98%A8%EB%94%94%EB%B0%94%EC%9D%B4%EC%8A%A4-%EC%9D%8C%EC%84%B1-ai-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8-%EC%9A%B4%EC%A0%84-%EA%B2%BD%ED%97%98%EC%9D%84-%ED%98%81%EC%8B%A0%ED%95%98%EB%8B%A4) (2026년 11월 확인. "언급 없음"은 공개 자료에 설명이 없다는 뜻이다.)
-
-## 동작 흐름
-
-**이벤트 감지 → 정책 판단 → 컨텍스트 구성 → LLM 행동 결정 → 실행 → 사용자 피드백**
-
-| 단계 | 내용 | 담당 |
+| 구성 | 폴더 | 하는 일 |
 |---|---|---|
-| 이벤트 감지 | 차량 데이터(착석, 문, 속도·기어 등)를 표준 이벤트로 바꾼다. 예: `PASSENGER_BOARDED` | A |
-| 정책 판단 | 이벤트 정책 엔진이 지금 말해도 되는 상황인지 결정한다. | D |
-| 컨텍스트 구성 | 차량 상황, 대화 맥락, 사용자 취향을 모은다. | B |
-| LLM 행동 결정 | `speak`, `silent`, `ask_permission` 중 하나를 고른다. | B |
-| 실행 | 음성으로 말하고 화면에 표시한다. | C |
-| 사용자 피드백 | 사용자 응답을 다음 대화와 취향 저장에 반영한다. | B |
+| 차량 앱 | `app/` | Kotlin, Jetpack Compose. 차량·내비 신호를 이벤트로 바꾸고, 서버에서 받은 멘트와 곡을 차례로 재생합니다. 재생 판단(멈춤·대기·음소거)은 앱 안에서 합니다. |
+| AI 방송 서버 | `ai/` | Python, FastAPI. 편성, 멘트 직전 생성(Gemini), DJ 음성 합성을 합니다. 키가 없으면 Mock으로 동작합니다. |
+| 사연 서비스 '온에어' | `community-radio/` | 사연을 모으고 관심사·수위 필터와 비속어 순화를 거쳐 방송용 목록을 줍니다. |
+| 문서 | `docs/` | API 형식, 실행 안내, Pleos 메모 |
 
-화면에는 평소 작은 상태 카드만 보이고, 필요할 때만 대화가 열린다.
+내부 코드명은 `seatmate`입니다(패키지 `kr.seatmate.app`, 서버 패키지 `ai/seatmate`).
 
-## 기술 스택
+## 사용한 Pleos SDK와 API
 
-| 영역 | 사용 기술 |
-|---|---|
-| 차량 앱 | Kotlin + Jetpack Compose |
-| 차량 연동 | Pleos Vehicle SDK |
-| 음성 입출력 | Pleos SpeechToText · TextToSpeech SDK |
-| AI 서버 | Python + FastAPI (`ai/`) |
-| LLM | Gemini API (대화: 3.5 Flash-Lite, 운행 요약·기억: 3.6 Flash) |
-| 에이전트 | Python으로 직접 작성한 상태 머신 + Tool Calling |
-| 데이터 저장 | 로컬 우선, 필요하면 Supabase |
-| 테스트 | Pleos Emulator + Virtual Console + Mock Events |
+| SDK·API | 쓰는 신호 | 방송에서의 쓰임 |
+|---|---|---|
+| Vehicle SDK 2.3.2 | 좌석 착석, 문 | 동승자가 타면 함께 듣는 분위기, 사적인 주제 줄이기 |
+| | 방향지시등 | 멘트 잠시 대기 |
+| | 경고등 | 소리 모두 멈춤 |
+| | 와이퍼 | 비 오는 날 이야기와 선곡 |
+| | 주행 시간 | 오래 운전하면 쉬어 가기 권유 |
+| 차량 속성 API(CarPropertyManager) | 속도, 기어 | 급제동·후진 때 소리 멈춤, 멈춰 있을 때만 설정 변경 |
+| | 바깥 기온 | 멘트 속 날씨 묘사 |
+| NaviHelper SDK 3.0.5 | 목적지, 남은 시간·거리 | 방송 길이와 클로징 시점 |
+| | 턴바이턴 안내 지점 | 안내 직전 멘트 대기 |
+| | 경로 정체 | 정체 언급, 코너 추가 |
 
-- 차량 앱은 Kotlin 네이티브로 만든다. 공식 개발 환경이 Java/Kotlin 기반이고 Android API 28 이상이며, 차량 SDK와 음성 기능을 구현하기에 유리하다.
-- 에이전트 프레임워크(LangGraph, 멀티 에이전트 등)는 쓰지 않는다. 직접 작성한 상태 머신으로 충분하다.
-
-## 역할 분담
-
-일정 기준: D1 = 11/4(시작일), D3 = 11/6, D7 = 11/10. 공모전 접수 마감은 11/15.
-
-| 역할 | 기술 | 맡는 일 | D3(11/6)까지 산출물 |
-|---|---|---|---|
-| **A** 차량 SDK / Android 시스템 | Kotlin, Pleos SDK, Android Automotive | 착석(Seat Occupancy), 문, 속도·기어 등 차량 데이터를 읽어 표준 이벤트로 변환 | 에뮬레이터에서 탑승자를 추가하면 `PASSENGER_BOARDED` 이벤트 발생. 차량 API 실패에 대비한 Mock Provider |
-| **B** LLM / 에이전트 백엔드 | Python, FastAPI, LLM API | 대화 생성, 사용자 취향 저장, 에이전트 행동 결정, LLM 도구 호출. 차량 상황과 대화 맥락을 LLM에 전달하고 구조화된 응답을 돌려주는 서버 | 차량 상태 JSON을 보내면 `speak` / `silent` / `ask_permission` 중 하나를 반환하는 API. 사용자 응답을 반영한 2~3턴 대화 |
-| **C** 차량 UI / 음성 인터페이스 | Kotlin, Jetpack Compose, STT/TTS SDK | 운전자에게 보이는 화면과 음성 상호작용 | 에뮬레이터에서 실행되는 차량용 UI, 음성 출력, 버튼이나 명시적인 음성 입력으로 시작하는 대화 |
-| **D** 에이전트 오케스트레이션 / 통합 / 시연 | 상태 머신, 이벤트 정책, 테스트, DevOps | A·B·C 연결. 말해도 되는 상황을 정하는 이벤트 정책 엔진, Mock 시나리오, 통합 테스트. D7(11/10) 이후 데모 영상과 기획서 주도 | 이벤트 정책 엔진, 시나리오 테스트 하네스, 첫 통합 테스트 |
+DJ 음성은 서버에서 합성하고, 실패하면 앱이 기기의 TTS(Android)로 대본을 읽습니다. 듣기 전용 방송이라 음성 인식(STT)은 쓰지 않습니다.
 
 ## 실행 방법
 
-```
-app/   Kotlin 차량 앱 (Jetpack Compose, Pleos Vehicle·NaviHelper SDK)
-ai/    Python AI 서버 (FastAPI). 차량 상태 JSON → speak / silent / ask_permission
-```
+키 없이 Mock으로 끝까지 돌려 볼 수 있습니다. 아래는 macOS·Linux 기준이고, Windows PowerShell 명령은 [Android 연결 안내](docs/radio-android-run.md)에 있습니다.
 
-준비물: JDK 17, Android SDK(platform 36, build-tools 35), Python 3.11 이상. SDK 경로는 `local.properties`의 `sdk.dir`에 적는다(커밋하지 않는다). 처음 설치하는 방법은 [Pleos 개발 참고 → 에뮬레이터](docs/pleos-notes.md#에뮬레이터)에 있다.
+**1. 사연 서비스(온에어)** · 선택. 띄우지 않으면 서버가 사연 코너의 이야기를 직접 만듭니다.
 
-**차량 앱**
-
-```powershell
-.\gradlew.bat :app:assembleDebug
-adb install -r app\build\outputs\apk\debug\app-debug.apk
-adb shell pm grant --user current kr.seatmate.app android.car.permission.CAR_SPEED
-adb shell am start --user current -n kr.seatmate.app/.MainActivity
+```bash
+cd community-radio/backend
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
-Virtual Console: `adb forward tcp:8088 tcp:8088`을 실행한 뒤 브라우저에서 `http://127.0.0.1:8088/`을 연다.
+**2. AI 방송 서버** · Python 3.11 이상
 
-**AI 서버**
-
-```powershell
+```bash
 cd ai
-python -m venv .venv
-.venv\Scripts\pip install -r requirements-dev.txt
-Copy-Item .env.example .env      # Gemini 키를 넣거나, 비워 두면 Mock 모드
-.venv\Scripts\uvicorn main:app --reload
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env                    # 그대로 두면 Mock 모드
+.venv/bin/python scripts/fetch_music.py # CC0 곡 받기. 안 받으면 임시 곡이 나갑니다
+RADIO_PRODUCER=mock ONAIR_URL=http://127.0.0.1:8001 APP_TOKEN=local-radio-demo \
+  .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+curl http://127.0.0.1:8000/health
 ```
 
-`GET /health`, `POST /trip/start`, `POST /decide`, `POST /trip/end`. 요청·응답 형식은 [API 계약](docs/api-contract.md), 설정·구조·테스트는 [ai/README.md](ai/README.md)에 있다.
+**3. 앱**
 
-공모전 제출 규격: release APK를 `apk/팀명_앱이름_release.apk`로 넣는다. 용량이 크면 GitHub Releases에 올리고 링크를 적는다.
+1. Pleos Connect 에뮬레이터를 띄웁니다(아래 테스트 환경 참고).
+2. APK를 설치하거나(`adb install <APK 경로>`) Android Studio에서 `app` 모듈을 실행합니다.
+3. 앱에서 AI 서버 주소 `http://10.0.2.2:8000`과 토큰 `local-radio-demo`를 입력합니다. 에뮬레이터에서 개발 PC의 localhost는 `10.0.2.2`입니다.
+4. 주제와 DJ를 고르고, 주차하거나 멈춘 상태에서 `라디오 시작`을 누릅니다.
+5. `Mock` 스위치를 켜고 `경로 시작`, `D · 60km/h`, `정체 발생`, `도착 5분 전`, `급제동`, `후진`으로 운행 상황을 바꿔 봅니다.
 
-## 참고 문서
+**실제 대본과 음성으로 듣기** · `ai/.env`에 `RADIO_PRODUCER=gemini`와 Gemini API 키를 넣고 서버를 다시 띄웁니다. 키는 서버에만 두고 APK나 저장소에 넣지 않습니다.
 
-- [앱 ↔ AI 서버 API 계약](docs/api-contract.md): 운행 시작, 대화 한 턴, 운행 끝의 요청·응답 형식(팀 합의 전 초안)
-- [AI 서버 배포](ai/deploy/README.md): 네이버 클라우드 서버에 Docker로 띄우는 순서
-- [Pleos 개발 참고](docs/pleos-notes.md): SDK 문서, Maven 저장소, 에뮬레이터 설정, AAOS 권한 주의점, 다시 쓸 수 있는 이전 코드 위치
+## 테스트 환경
+
+| 항목 | 내용 |
+|---|---|
+| 에뮬레이터 | Pleos Connect 시스템 이미지(Android API 34, Automotive x86_64), 기기 프로필 `Pleos_Connect_v2_0`, RAM 4GB, 콜드 부팅. 이미지 버전: [확인 필요] |
+| 화면 | 가로 고정. 화면 규격: [확인 필요] |
+| 앱 | minSdk 28, targetSdk 34, compileSdk 36, Kotlin, Jetpack Compose, JDK 17 |
+| 서버 | Python 3.11 이상, FastAPI |
+| 권한 | 인터넷, 차량 속도·파워트레인, Pleos 좌석·문·조명·주행·안전·에너지·내비 경로. 에뮬레이터에서 속도 권한은 `adb shell pm grant --user current kr.seatmate.app android.car.permission.CAR_SPEED`로 줍니다 |
+| 네트워크 | debug 빌드만 HTTP(로컬 서버)를 허용합니다. release 빌드는 HTTPS 서버 주소가 필요합니다 |
+
+에뮬레이터 설치 방법은 [Pleos 메모](docs/pleos-notes.md)에 있습니다.
+
+## APK
+
+- release: `apk/[팀명]_사담_release.apk`
+- debug: GitHub Actions `Radio checks`의 `pleos-radio-debug` 아티팩트
+
+## 테스트
+
+```bash
+cd ai && .venv/bin/python -m pytest -q
+```
+
+PR마다 GitHub Actions `Radio checks`가 AI 서버 테스트, 온에어 필터 테스트, 웹 테스트, Android 빌드와 단위 테스트를 돌립니다.
+
+## 콘텐츠와 개인정보
+
+- 곡은 CC0 음원을 씁니다. 목록과 출처는 [ai/music](ai/music/README.md)에 있습니다.
+- DJ는 합성 음성이며, 실존 진행자의 이름이나 목소리를 쓰지 않습니다.
+- 정확한 위치는 서버로 보내지 않고 동네 이름만 보냅니다. 대본 생성에도 위도·경도를 넘기지 않습니다.
+
+## 문서
+
+- [라디오 API](docs/radio-api.md): 방송 시작, 조각 조회, 차량 이벤트, 종료
+- [Android 연결 안내](docs/radio-android-run.md): Windows 실행 명령, 기술 사항과 한계
+- [라디오 설계](ai/docs/radio-plan.md): 편성, 멘트 직전 생성, 대본 검사
+- [AI 서버](ai/README.md), [온에어](community-radio/README.md)
