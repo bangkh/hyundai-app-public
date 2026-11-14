@@ -36,16 +36,29 @@ SPOKEN_INTERJECTIONS = {
 }
 
 def soften_for_speech(text,limit):
-    """라디오로 읽을 본문. 수위를 넘는 감탄사는 "이런"으로 바꾸고, 그 밖의 말이 걸리면 None(라디오에 내보내지 않는다).
+    """Speech-safe profanity handling.
 
-    soften()의 [순화]는 화면에서 걸러진 자리를 보여 주는 표시라 소리로 읽으면 말이 안 되고("[순화], 그래도 웃고 넘겼다"),
-    문장 가운데 말을 지우면 문장이 깨진다. 그래서 라디오에는 바꿔 읽을 수 있는 감탄사만 바꾸고 나머지는 빼고 보낸다.
+    Replace only independent sentence-opening interjections. A matching word
+    inside a quotation, compound expression or the middle of a sentence can
+    change meaning if replaced; exclude such posts instead of guessing.
     """
     text=normalize(text)
     for rule,pattern in sorted(RULES,key=lambda item:len(item[0]['term']),reverse=True):
-        if rule['action']=='soften' and rule['level']>limit and pattern.search(text):
-            spoken=SPOKEN_INTERJECTIONS.get(rule['term'])
-            if spoken is None:
+        if rule['action']!='soften' or rule['level']<=limit:
+            continue
+        occurrences=list(pattern.finditer(text))
+        if not occurrences:
+            continue
+        spoken=SPOKEN_INTERJECTIONS.get(rule['term'])
+        if spoken is None:
+            return None
+        # Check every occurrence against its original context, before replacing.
+        for match in occurrences:
+            before=text[:match.start()].rstrip(' \t')
+            after=text[match.end():].lstrip(' \t')
+            sentence_start=not before or before.endswith(('.', '!', '?', '…', '\n'))
+            interjection_end=not after or after[0] in ',.!?…~'
+            if not (sentence_start and interjection_end):
                 return None
-            text=pattern.sub(spoken,text)
+        text=pattern.sub(spoken,text)
     return text
