@@ -128,7 +128,7 @@ class MainActivity : ComponentActivity() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("주제 " + radioTopic.value)
                 Button(onClick = {
-                    val topics = listOf("일상", "직장", "자동차", "게임", "IT", "군대", "잡학")
+                    val topics = listOf("일상", "직장", "연애", "자동차", "게임", "IT", "미스터리", "반려동물", "군대", "역사소설", "잡학")
                     val index = topics.indexOf(radioTopic.value)
                     radioTopic.value = topics[(index + 1).coerceAtLeast(0) % topics.size]
                 }, enabled = canConfigure) { Text("주제 변경") }
@@ -147,7 +147,7 @@ class MainActivity : ComponentActivity() {
             if (!canConfigure) Text("주행 중에는 서버 설정·DJ·주제 변경을 제한합니다.")
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("옆자리 · 차량 이벤트", style = MaterialTheme.typography.headlineSmall)
+                Text("차량 상태 · Mock 시뮬레이션", style = MaterialTheme.typography.headlineSmall)
                 Text("Mock")
                 Switch(useMock.value, onCheckedChange = { switchSource(it) })
                 if (!useMock.value) Button(onClick = { (source as? PleosVehicleSource)?.requestRoute("판교역", 37.3947, 127.1112) }) { Text("판교역 안내") }
