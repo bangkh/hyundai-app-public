@@ -179,3 +179,12 @@ async def test_an_event_can_carry_the_playback_position(radio):
         assert reply.json() == {"ok": True, "change": "updated"}
         assert show.position_sec == 200
         assert show.arrival_sec >= 10 * 60  # 재생 위치 200초 뒤로 10분
+
+
+async def test_server_lifespan_cleans_up_live_radio_sessions(radio):
+    app = create_app(AppDeps(sessions=SessionStore(), llm=MockLlmClient, radio=radio))
+    async with app.router.lifespan_context(app):
+        radio.start("shutdown-cleanup", ("직장",), "warm_counsel", None)
+        assert radio.get("shutdown-cleanup") is not None
+    assert radio.shows == {}
+
