@@ -56,6 +56,37 @@ def test_parse_story_from_onair_post():
     assert parse_story(post(title="[순화] 퇴근길")) is None
 
 
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"safety_status": None},
+        {"rights_status": "prohibited"},
+        {"rights_status": "unknown"},
+        {"source_deleted_at": "2026-11-13T12:00:00Z"},
+    ],
+)
+def test_parse_story_fails_closed_if_rights_or_moderation_are_not_approved(changes):
+    assert parse_story(post(**changes)) is None
+
+
+@pytest.mark.parametrize("payload", [None, [], {"items": None}, {"items": {}}, {"items": "not a list"}])
+async def test_onair_client_handles_malformed_successful_responses(payload):
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+    ) as http:
+        source = OnAirStories("http://127.0.0.1:8001", http=http)
+        assert await source.pick(("일상",), set(), set()) is None
+
+
+async def test_onair_client_handles_non_json_success_response():
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, text="{broken"))
+    ) as http:
+        source = OnAirStories("http://127.0.0.1:8001", http=http)
+        assert await source.pick(("일상",), set(), set()) is None
+
+
 @pytest.mark.parametrize(
     ("kind", "fiction", "notice"),
     [
