@@ -516,3 +516,19 @@ async def test_arriving_soon_while_the_closing_is_being_made_does_not_add_anothe
     gate.set()
     await play_all(service, show)
     assert sum(1 for s in show.produced if s.kind == "closing") == 1
+
+
+async def test_idle_trip_expires_without_another_start(tmp_path):
+    from seatmate.radio.show import IDLE_TTL_MS
+    clock = [T0]
+    store = AudioStore(tmp_path)
+    service = RadioService(MockProducer(time_scale=0.05), store, MusicLibrary.placeholder(store, seconds=0.2), now=lambda: clock[0])
+    show = service.start("abandoned", ("직장",), "warm_counsel", None)
+    await settle(show)
+    generated = list(show.files)
+    assert generated
+    clock[0] += IDLE_TTL_MS
+    assert service.get("abandoned") is None
+    assert not any(store.path(filename) for filename in generated)
+    assert not service.shows
+

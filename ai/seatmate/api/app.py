@@ -11,6 +11,7 @@ import json
 import logging
 import time
 from collections.abc import AsyncGenerator, Callable
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from typing import Any
 
@@ -100,7 +101,26 @@ def _log_summary(trip_id: str, outcome: TripSummaryOutcome) -> None:
 
 
 def create_app(deps: AppDeps) -> FastAPI:
-    app = FastAPI(title="Seatmate AI", docs_url=None, redoc_url=None, openapi_url=None)
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+        async def sweep_radio() -> None:
+            while True:
+                await asyncio.sleep(60)
+                if deps.radio is not None:
+                    deps.radio.cleanup_expired()
+
+        cleaner = asyncio.create_task(sweep_radio()) if deps.radio is not None else None
+        try:
+            yield
+        finally:
+            if cleaner is not None:
+                cleaner.cancel()
+                with suppress(asyncio.CancelledError):
+                    await cleaner
+            if deps.radio is not None:
+                deps.radio.end_all()
+
+    app = FastAPI(title="Seatmate AI", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     on_trip_summary = deps.on_trip_summary or _log_summary
     background: set[asyncio.Task[None]] = set()
 
