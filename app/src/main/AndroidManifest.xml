@@ -16,7 +16,7 @@
     <uses-permission android:name="pleos.car.permission.CAR_WINDOWS" />
     <uses-permission android:name="pleos.car.permission.CAR_CLIMATE" />
     <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
-    <application android:label="옆자리" android:theme="@style/Theme.Seatmate" android:allowBackup="false" android:supportsRtl="true">
+    <application android:label="맞춤형 라디오" android:theme="@style/Theme.Seatmate" android:allowBackup="false" android:supportsRtl="true">
         <uses-library android:name="android.car" android:required="false" />
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
             <intent-filter>
