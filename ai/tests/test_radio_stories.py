@@ -56,7 +56,6 @@ def test_parse_story_from_onair_post():
     assert parse_story(post(title="[순화] 퇴근길")) is None
 
 
-
 @pytest.mark.parametrize(
     "changes",
     [
@@ -81,6 +80,7 @@ async def test_onair_client_handles_non_json_success_response():
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(200, text="{broken"))) as http:
         source = OnAirStories("http://127.0.0.1:8001", http=http)
         assert await source.pick(("일상",), set(), set()) is None
+
 
 @pytest.mark.parametrize(
     ("kind", "fiction", "notice"),
