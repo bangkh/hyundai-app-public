@@ -14,7 +14,6 @@ local.properties
 !.env.example
 
 # Personal
-/고종한 계획서.md
 
 # Python
 __pycache__/

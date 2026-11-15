@@ -58,7 +58,6 @@ community-radio/
     src/                React UI / 오디오 엔진 / 단위 테스트
     e2e/                실제 API를 사용하는 브라우저 테스트
     dist/               미리 빌드한 배포 파일
-  vehicle-app/          빌드 미검증 AAOS Media3 초기 코드
   docs/                 구조·정책·권리·API·테스트·Pleos 계획
 ```
 
